@@ -164,7 +164,7 @@ body.dark .grid .hint,body.dark .editbar,body.dark .banner{background:#4a3d12;co
 body.dark #motoMsg{background:var(--card);color:var(--ink)}
 body.dark header[data-cor=branco]:not(.img){background-color:#211d1a;color:var(--ink)}
 body.dark header[data-cor=branco]:not(.img) .gear{background:rgba(255,255,255,.12);color:var(--ink)}
-body.dark .paper{background:#fffef8;color:#111}
+body.dark .paper{background:transparent;color:var(--ink)}body.dark .paper .hr{border-top-color:var(--mut)}body.dark .paper img.qr{background:#fff;padding:6px;border-radius:6px}
 body.dark #papel{filter:brightness(.6)}
 #paga button:disabled{opacity:.35}
 #paga button.on[data-p=sim]{background:#d9f5e3;color:#1e7e44;box-shadow:inset 0 0 0 2px #27ae60}
@@ -394,8 +394,7 @@ body.dark #paga button.on[data-p=nao]{background:#4a2420;color:#ff9d90}
  <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin-top:12px"><input type="checkbox" id="cFag" style="width:auto"> 🔥 Fagulhas e vapor subindo na barra do topo</label>
  <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin-top:12px"><input type="checkbox" id="cBuz" style="width:auto"> 🏍️ Som de buzina ao escolher Delivery</label>
 
- <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin-top:12px"><input type="checkbox" id="cNat" style="width:auto"> 🎄 Tema natalino (neve caindo e enfeites)</label>
- <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin-top:8px"><input type="checkbox" id="cNeve" style="width:auto"> ❄️ Neve caindo na tela (pode ligar ou desligar sem o resto do tema)</label>
+ <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin-top:12px"><input type="checkbox" id="cNeve" style="width:auto"> ❄️ Neve caindo na tela</label>
 
 
  <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin-top:12px"><input type="checkbox" id="cMusOn" style="width:auto"> 🎵 Música ambiente (botão de música na tela)</label>
@@ -758,6 +757,7 @@ function entraEdicao(o){
  $('#editTxt').textContent='Editando o pedido #'+o.num;
  $('#editBar').classList.remove('hide');$('#btnFinal').textContent='Salvar alterações';
  vaiPara('pedido');
+ setTimeout(()=>{const c=$('#editBar').closest('.card');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},60);
 }
 $('#editX').onclick=saiEdicao;
 $('#btnLimpar').onclick=()=>{if(!cart.length||confirm('Limpar o pedido atual?')){if(editPed)saiEdicao();else resetForm()}};
@@ -1347,7 +1347,7 @@ function cfgRender(){
  thumbSet($('#cFundoTh'),cf.fundo,'🖼');$('#cFundoRm').classList.toggle('hide',!cf.fundo);
  const corAt=['laranja','preto','branco'].includes(cf.corTopo)?cf.corTopo:'vermelho';
  document.querySelectorAll('#cCores button').forEach(b=>b.classList.toggle('on',!cf.fundo&&b.dataset.c===corAt));
- $('#cBuz').checked=cf.buzina!==false;$('#cEscuro').checked=cf.escuro===true;$('#cMusOn')&&($('#cMusOn').checked=cf.musOk!==false);$('#cFag')&&($('#cFag').checked=cf.fagulhas===true);thumbSet($('#cPapelTh'),cf.papel,'🖼');$('#cPapelRm').classList.toggle('hide',!cf.papel);{const px=cf.pix||{};$('#cPixChave').value=px.chave||'';$('#cPixNome').value=px.nome||'';$('#cPixCid').value=px.cidade||''}$('#cNat').checked=cf.natal===true;$('#cNeve').checked=cf.neve!==undefined?cf.neve===true:cf.natal===true;
+ $('#cBuz').checked=cf.buzina!==false;$('#cEscuro').checked=cf.escuro===true;$('#cMusOn')&&($('#cMusOn').checked=cf.musOk!==false);$('#cFag')&&($('#cFag').checked=cf.fagulhas===true);thumbSet($('#cPapelTh'),cf.papel,'🖼');$('#cPapelRm').classList.toggle('hide',!cf.papel);{const px=cf.pix||{};$('#cPixChave').value=px.chave||'';$('#cPixNome').value=px.nome||'';$('#cPixCid').value=px.cidade||''}$('#cNeve').checked=cf.neve!==undefined?cf.neve===true:cf.natal===true;
  $('#iTipo').value=ip.tipo;$('#iLarg').value=String(ip.largura);$('#iAcc').value=ip.acentos;
  $('#iCort').checked=!!ip.cortar;$('#iBaud').value=String(ip.baud);
  $('#iSerial').classList.toggle('hide',ip.tipo!=='serial');
@@ -1556,9 +1556,9 @@ $('#cFag').onchange=()=>{S.config.fagulhas=$('#cFag').checked;save();FAG.set(S.c
 FAG.set((S.config||{}).fagulhas===true);
 const neveOn=()=>{const c=S.config||{};return c.neve!==undefined?c.neve===true:c.natal===true};
 const tema=on=>document.body.classList.toggle('natal',on);
-$('#cNat').onchange=()=>{const v=$('#cNat').checked;S.config.natal=v;S.config.neve=v;save();tema(v);NEVE.set(v);$('#cNeve').checked=v};
+
 $('#cNeve').onchange=()=>{S.config.neve=$('#cNeve').checked;save();NEVE.set(S.config.neve)};
-tema((S.config||{}).natal===true);NEVE.set(neveOn());$('#cNeve').checked=neveOn();
+tema(false);NEVE.set(neveOn());$('#cNeve').checked=neveOn();
 $('#musMin').onclick=()=>{S.config.musMin=true;save();MUS.ui()};$('#musMini').onclick=()=>{S.config.musMin=false;save();MUS.ui()};
 /* botão da música: dá para arrastar e deixar em qualquer lugar da tela */
 (function(){const b=$('#mus');let d=null,mv=false,ult=0;
