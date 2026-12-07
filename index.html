@@ -204,7 +204,7 @@ body.dark #paga button.on[data-p=nao]{background:#4a2420;color:#ff9d90}
   <div id="boxEnd" class="hide"><label>Endereço / telefone</label><input id="end"><label>Taxa de entrega (R$)</label><input id="taxa" inputmode="decimal" placeholder="0,00"></div>
   <div class="row">
    <div><label>Pagamento</label>
-    <select id="pag"><option>Dinheiro</option><option>Pix</option><option>Cartão débito</option><option>Cartão crédito</option><option>A Pagar</option></select></div>
+    <select id="pag"><option>Dinheiro</option><option>Pix</option><option>Cartão débito</option><option>Cartão crédito</option><option value="A pagar">A Pagar</option></select></div>
    <div><label id="lblRec">Valor recebido</label><input id="rec" inputmode="decimal" placeholder="0,00"></div>
   </div>
   <label>Pedido pago?</label>
@@ -515,7 +515,7 @@ let paga='sim',cart=[],cat='Todos',editId=null,filtroFila='ativos',editPed=null,
 
 /* pagamento */
 function calcPag(total,pag,r,paga){
- const pago=paga==='nao'?Math.min(Math.max(r,0),total):total;
+ const pago=pag===APAGAR?0:(paga==='nao'?Math.min(Math.max(r,0),total):total);
  return {pago:r2(pago),troco:(paga!=='nao'&&pag==='Dinheiro'&&r>total)?r2(r-total):0,falta:Math.max(0,r2(total-pago))};
 }
 const pagoDe=o=>o.pago!=null?o.pago:(o.pag===APAGAR?0:o.total);
@@ -831,7 +831,7 @@ function ticketLines(o){
  if(o.rec>0)L.push({k:'lr',a:'Recebido',r:brl(o.rec)});
  if(o.troco>0)L.push({k:'lr',a:'Troco',r:brl(o.troco)});
  if(o.pag==='Pix'){}else if(falta>0){if(pago>0&&pago!==o.rec)L.push({k:'lr',a:'Já pago',r:brl(pago)});L.push({k:'lr',a:'A PAGAR',r:brl(falta),bold:1})}
- else L.push({k:'c',t:'** PAGO **',bold:1});
+ else if(o.pag!==APAGAR)L.push({k:'c',t:'** PAGO **',bold:1});
  const pxp=pixPayload(o);if(pxp&&QRC.make(pxp))L.push({k:'hr'},{k:'c',t:'PAGUE COM PIX',bold:1},{k:'qr',v:pxp},{k:'c',t:'Valor: '+brl(falta>0?falta:o.total),bold:1});
  if(o.obs){L.push({k:'hr'});L.push({k:'t',t:'Obs: '+o.obs})}
  L.push({k:'hr'},{k:'c',t:'Obrigado pela preferência!',bold:1,it:1},{k:'c',t:'Bom apetite!',bold:1,it:1});
