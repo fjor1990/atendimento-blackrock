@@ -164,7 +164,8 @@ body.dark .grid .hint,body.dark .editbar,body.dark .banner{background:#4a3d12;co
 body.dark #motoMsg{background:var(--card);color:var(--ink)}
 body.dark header[data-cor=branco]:not(.img){background-color:#211d1a;color:var(--ink)}
 body.dark header[data-cor=branco]:not(.img) .gear{background:rgba(255,255,255,.12);color:var(--ink)}
-body.dark .paper{background:transparent;color:var(--ink)}body.dark .paper .hr{border-top-color:var(--mut)}body.dark .paper img.qr{background:#fff;padding:6px;border-radius:6px}
+body.dark .paper{background:#fffef8;color:#111}
+body.dark #cardPedido{background:rgba(255,255,255,.12)}body.dark #cardPedido input,body.dark #cardPedido select{background:rgba(255,255,255,.10)}
 body.dark #papel{filter:brightness(.6)}
 #paga button:disabled{opacity:.35}
 #paga button.on[data-p=sim]{background:#d9f5e3;color:#1e7e44;box-shadow:inset 0 0 0 2px #27ae60}
@@ -191,7 +192,7 @@ body.dark #paga button.on[data-p=nao]{background:#4a2420;color:#ff9d90}
   <div class="chips" id="cats"></div>
   <div class="grid" id="prods"></div>
  </div>
- <div class="card">
+ <div class="card" id="cardPedido">
   <div class="editbar hide" id="editBar"><span id="editTxt"></span><button class="btn sm sec" id="editX">Descartar edição</button></div>
   <h2>Pedido atual</h2>
   <div id="cart"></div>
