@@ -418,7 +418,7 @@ body{padding-bottom:92px}
    <div><label id="lblRef">Nome do cliente *</label><input id="ref" placeholder="Obrigatório"></div>
   </div>
   <div id="boxEnd" class="hide"><label>Endereço / telefone</label><input id="end"><label>Taxa de entrega (R$)</label><input id="taxa" inputmode="decimal" placeholder="0,00"></div>
-  <div class="row">
+  <div class="row hide">
    <div><label>Pagamento</label>
     <select id="pag"><option>Dinheiro</option><option>Pix</option><option>Cartão débito</option><option>Cartão crédito</option><option value="A pagar">A Pagar</option></select></div>
    <div class="hide"><label id="lblRec">Valor recebido</label><input id="rec" inputmode="decimal" placeholder="0,00"></div>
@@ -597,6 +597,18 @@ body{padding-bottom:92px}
  <button class="btn grn full" id="cmBaixa" style="margin-top:12px">💰 Dar baixa e finalizar</button>
  <button class="btn sec full" id="cmSem" style="margin-top:8px">Finalizar sem baixa (pagar depois)</button>
  <button class="btn sec full" id="cmFimX" style="margin-top:8px">← Voltar</button>
+</div></div>
+
+<div class="modal hide z25" id="pgFim"><div class="sheet">
+ <h2><span id="pgFimT">Pagamento</span></h2>
+ <div class="sum" style="border:0;margin:0"><div class="r tot"><span id="pgFimL">Total</span><span id="pgFimTot"></span></div></div>
+ <label>Forma de pagamento</label>
+ <select id="pgPag"><option>Dinheiro</option><option>Pix</option><option>Cartão débito</option><option>Cartão crédito</option></select>
+ <div id="pgBoxRec"><label>Valor recebido (calcula o troco)</label><input id="pgRec" inputmode="decimal" placeholder="0,00"></div>
+ <div class="sum"><div class="r troco hide" id="pgTrocoR"><span>Troco</span><span id="pgTroco"></span></div></div>
+ <button class="btn grn full" id="pgBaixa" style="margin-top:12px">💰 Dar baixa</button>
+ <button class="btn sec full" id="pgDepois" style="margin-top:8px">Dar baixa depois</button>
+ <button class="btn sec full" id="pgFimX" style="margin-top:8px">← Voltar</button>
 </div></div>
 
 <!-- COMPROVANTE -->
@@ -1187,7 +1199,7 @@ function setPaga(v){paga='nao';syncPaga();updTot()}
 document.querySelectorAll('#paga button').forEach(b=>b.onclick=()=>setPaga('nao'));
 function resetForm(){
  cart=[];['#ref','#end','#taxa','#rec','#obsPed'].forEach(s=>$(s).value='');
- $('#tipo').value='balcao';$('#pag').value='Dinheiro';paga='nao';syncPaga();
+ $('#tipo').value='balcao';$('#pag').value='A pagar';paga='nao';syncPaga();
  aplicaTipo();renderCart();
 }
 function saiEdicao(){
@@ -1215,7 +1227,7 @@ function montaDados(){
  if(!$('#ref').value.trim()){alert('Informe o nome do cliente para continuar.');$('#ref').focus();return null}
  const tipo=$('#tipo').value;
  if(tipo==='delivery'&&!$('#end').value.trim()){alert('Informe o endereço/telefone.');return null}
- syncPaga();const sub=subtotal(),tx=r2(taxa()),total=r2(sub+tx),pag=$('#pag').value,rec=0,c=pagoBase(total);
+ syncPaga();const sub=subtotal(),tx=r2(taxa()),total=r2(sub+tx),pag=editPed?$('#pag').value:APAGAR,rec=0,c=pagoBase(total);
  const dados={tipo,ref:$('#ref').value.trim(),end:$('#end').value.trim(),
   itens:cart.map(x=>x.kg?{nome:x.nome,preco:x.preco,qtd:1,obs:x.obs.trim(),kg:1,gramas:x.gramas,precoKg:x.precoKg}:{nome:x.nome,preco:x.preco,qtd:x.qtd,obs:x.obs.trim()}),
   sub,taxa:tx,total,pag,rec,pago:c.pago,troco:c.troco,obs:$('#obsPed').value.trim()};
@@ -1649,7 +1661,7 @@ function renderFila(){
   <div class="acts">
    ${nxt?`<button class="btn sm ${nxt[2]}" data-a="${nxt[0]}" data-id="${o.id}">${nxt[1]}</button>`:''}
    ${(!canc&&falta>0&&o.status==='entregue')?`<button class="btn sm grn" data-rc="${o.id}">💰 Receber / dar baixa</button>`:''}
-   <button class="btn sm sec" data-pr="${o.id}">🧾 Comprovante</button>
+   <button class="btn sm sec" data-pr="${o.id}">🧾 Resumo do pedido</button>
    <button class="btn sm sec" data-ed="${o.id}">✏️ Editar</button>
    ${canc?`<button class="btn sm sec" data-a="novo" data-id="${o.id}">Reabrir</button>`:(o.status!=='entregue'?`<button class="btn sm sec" data-a="cancelado" data-id="${o.id}">Cancelar</button>`:'')}
   </div></div>`}).join(''):'<div class="empty">Nenhum pedido '+(filtroFila==='ativos'?'em andamento':'finalizado hoje')+'</div>';
@@ -1658,24 +1670,41 @@ function renderFila(){
   const o=get(b.dataset.id);
   if(b.dataset.a==='cancelado'&&!confirm('Cancelar '+(o.comanda?'a comanda':'o pedido')+' #'+nn(o.num)+'?'))return;
   o.status=b.dataset.a;save();renderFila();updBadge();
+  if(o.status==='entregue'&&faltaDe(o)>0)abrePgto(o);
  });
  $('#fila').querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>abrirTicket(get(b.dataset.pr)));
  $('#fila').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>entraEdicao(get(b.dataset.ed)));
- $('#fila').querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{
-  const o=get(b.dataset.rc),f=faltaDe(o);
-  let forma=o.pag;
-  if(o.pag===APAGAR){
-   const k=prompt('Forma de pagamento:\n1 = Dinheiro\n2 = Pix\n3 = Cartão débito\n4 = Cartão crédito','1');
-   forma={'1':'Dinheiro','2':'Pix','3':'Cartão débito','4':'Cartão crédito'}[String(k||'').trim()];
-   if(!forma)return;
-  }
-  const v=num(prompt('Quanto foi recebido agora? (R$)',String(f).replace('.',',')));
-  if(!(v>0))return;
-  if(forma==='Dinheiro'&&v>f)alert('Troco: '+brl(r2(v-f)));
-  o.pag=forma;o.pago=Math.min(o.total,r2(pagoDe(o)+v));o.rec=o.pago;save();renderFila();updBadge();
- });
+ $('#fila').querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>abrePgto(get(b.dataset.rc)));
 }
 
+
+
+/* PAGAMENTO DO PEDIDO (após entregar ou depois) */
+let pgId=null;
+function abrePgto(o){
+ if(!o)return;pgId=o.id;const f=faltaDe(o);
+ $('#pgFimT').textContent=(o.comanda?'Comanda':'Pedido')+' #'+nn(o.num)+' · '+o.ref;
+ $('#pgFimL').textContent=pagoDe(o)>0?'Falta pagar':'Total';$('#pgFimTot').textContent=brl(f);
+ $('#pgPag').value=(o.pag&&o.pag!==APAGAR&&[...$('#pgPag').options].some(x=>x.value===o.pag))?o.pag:'Dinheiro';
+ $('#pgRec').value='';pgCalc();$('#pgFim').classList.remove('hide');
+}
+function pgCalc(){
+ const o=S.orders.find(x=>x.id===pgId);if(!o)return;
+ const f=faltaDe(o),pag=$('#pgPag').value,r=num($('#pgRec').value);
+ $('#pgBoxRec').classList.toggle('hide',pag!=='Dinheiro');
+ const tr=(pag==='Dinheiro'&&r>f)?r2(r-f):0;
+ $('#pgTroco').textContent=brl(tr);$('#pgTrocoR').classList.toggle('hide',!tr);
+}
+$('#pgPag').onchange=pgCalc;$('#pgRec').oninput=pgCalc;
+function pgFecha(){$('#pgFim').classList.add('hide');pgId=null}
+$('#pgFimX').onclick=pgFecha;$('#pgDepois').onclick=pgFecha;
+$('#pgBaixa').onclick=()=>{
+ const o=S.orders.find(x=>x.id===pgId);if(!o)return;
+ const f=faltaDe(o),pag=$('#pgPag').value,r=num($('#pgRec').value);let v=f;
+ if(pag==='Dinheiro'&&r>0){v=Math.min(r,f);if(r<f&&!confirm('Valor recebido menor que o total. Registrar o restante como "a pagar"?'))return}
+ o.pag=pag;o.pago=Math.min(o.total,r2(pagoDe(o)+v));o.rec=o.pago;
+ save();pgFecha();renderFila();updBadge();
+};
 
 /* COMANDA (consumo no local até fechar a loja) */
 function proxNum(){const hoje=dkey();if(!S.seqC||S.seqC.d!==hoje)S.seqC={d:hoje,n:0};return ++S.seqC.n}
