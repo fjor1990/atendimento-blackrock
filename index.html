@@ -350,9 +350,11 @@ nav button[data-v=home]{background:#e06a1f!important;color:#111!important;box-sh
 #mus #musCtl button{color:var(--ink)}
 .brand>div{min-width:0}
 #tituloTxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100vw - 168px);font-size:17px!important}
-.fcmrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-top:6px}
-.fcmrow .acts.col{min-width:0;width:160px;gap:6px}
-.fcmrow .acts.col .btn{padding:8px 6px;font-size:13px}
+.fcmrow{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
+.fcmrow .fcmtot{flex:1 1 auto;min-width:0;border:0;margin:0;padding:0;font-size:18px;text-align:center;align-self:center}
+.fcmrow .cmIcon{flex:none}
+.fcmrow .acts.col{flex:none;min-width:0;width:138px;gap:6px}
+.fcmrow .acts.col .btn{padding:8px 4px;font-size:12px;white-space:nowrap}
 .fcmtot{text-align:center;font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:10px;padding-top:6px;border-top:1px dashed var(--bd)}
 .resTg{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:8px 0 4px;padding:10px 14px;border:1px solid var(--bd);border-radius:12px;background:color-mix(in srgb,var(--mut) 8%,transparent);color:var(--ink);font:700 14px/1 inherit;font-family:inherit;text-align:left}
 .resTg:active{transform:scale(.98)}
@@ -1612,7 +1614,7 @@ const cmResAb=new Set();
 function renderFila(){
  if(filtroFila==='comandas'){
   const l=S.comandas||[];
-  $('#fila').innerHTML=l.length?l.map(c=>`<div class="card ord fcm"><h3><span>Comanda #${nn(c.num)} · ${esc(c.nome)}</span></h3><div class="obs">Aberta às ${c.hora} · ${c.itens.reduce((s,i)=>s+(i.kg?1:i.qtd),0)} item(ns)</div><button type="button" class="resTg" data-rs="${c.id}" aria-expanded="${cmResAb.has(c.id)}"><span>Resumo da comanda</span><svg class="resCh" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5l6 6 6-6M6 12l6 6 6-6"/></svg></button><div class="resBox${cmResAb.has(c.id)?'':' hide'}"><ul>${c.itens.map(i=>`<li>${esc(itemTxt(i))}${i.obs?` <span class="obs">(${esc(i.obs)})</span>`:''}</li>`).join('')}</ul></div><div class="fcmrow"><div class="cmIcon"><img src="${COMANDA_IMG}" alt=""><div><small>COMANDA</small><b>#${nn(c.num)}</b></div></div><div class="acts col" style="margin:0"><button class="btn sm" data-oc="${c.id}" style="background:#e67e22;color:#fff">Abrir comanda</button><button class="btn sm grn" data-fc="${c.id}">💰 Finalizar comanda</button></div></div><div class="fcmtot">${brl(cmTotal(c))}</div></div>`).join(''):'<div class="empty">Nenhuma comanda aberta</div>';
+  $('#fila').innerHTML=l.length?l.map(c=>`<div class="card ord fcm"><h3><span>Comanda #${nn(c.num)} · ${esc(c.nome)}</span></h3><div class="obs">Aberta às ${c.hora} · ${c.itens.reduce((s,i)=>s+(i.kg?1:i.qtd),0)} item(ns)</div><button type="button" class="resTg" data-rs="${c.id}" aria-expanded="${cmResAb.has(c.id)}"><span>Resumo da comanda</span><svg class="resCh" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5l6 6 6-6M6 12l6 6 6-6"/></svg></button><div class="resBox${cmResAb.has(c.id)?'':' hide'}"><ul>${c.itens.map(i=>`<li>${esc(itemTxt(i))}${i.obs?` <span class="obs">(${esc(i.obs)})</span>`:''}</li>`).join('')}</ul></div><div class="fcmrow"><div class="cmIcon sm"><img src="${COMANDA_IMG}" alt=""><div><small>COMANDA</small><b>#${nn(c.num)}</b></div></div><div class="fcmtot">${brl(cmTotal(c))}</div><div class="acts col" style="margin:0"><button class="btn sm" data-oc="${c.id}" style="background:#e67e22;color:#fff">Abrir comanda</button><button class="btn sm grn" data-fc="${c.id}">💰 Finalizar comanda</button></div></div></div>`).join(''):'<div class="empty">Nenhuma comanda aberta</div>';
   $('#fila').querySelectorAll('.resTg').forEach(b=>b.onclick=()=>{
    const id=b.dataset.rs,aberto=!cmResAb.has(id);
    if(aberto)cmResAb.add(id);else cmResAb.delete(id);
