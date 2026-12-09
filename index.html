@@ -183,6 +183,25 @@ body.dark .cmitem{background:var(--card)}
 .cmitem .nm{flex:1}
 .cmitem .nm small{color:var(--mut);display:block}
 nav button{font-size:11px;padding:12px 2px}
+nav button:not([data-v=home]){display:none}
+nav button[data-v=home]{font-size:18px;font-weight:800;padding:16px 4px;color:#fff;background:var(--red);border-top:0}
+nav button[data-v=home].on{border-top:0;padding-top:16px}
+body.home nav{display:none}
+body.home #mus{bottom:20px}
+main{padding-bottom:84px}
+.brand{cursor:pointer}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding-top:6px}
+.tile{position:relative;border:0;border-radius:22px;min-height:150px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;box-shadow:0 4px 12px rgba(0,0,0,.35);font-family:inherit;padding:10px;-webkit-tap-highlight-color:transparent}
+.tile:active{transform:scale(.96)}
+.tile .ti{font-size:56px;line-height:1}
+.tile b{font-size:19px;font-weight:800;text-align:center;line-height:1.15}
+.tile .tb{position:absolute;top:10px;right:12px;min-width:30px;height:30px;box-sizing:border-box;padding:0 8px;border-radius:15px;background:#fff;color:#c0392b;font:800 17px/30px system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.t-ped{background:linear-gradient(145deg,#e74c3c,#a93226)}
+.t-fila{background:linear-gradient(145deg,#3498db,#1f6391)}
+.t-cm{background:linear-gradient(145deg,#e67e22,#b9600f)}
+.t-card{background:linear-gradient(145deg,#9b59b6,#6c3483)}
+.t-est{background:linear-gradient(145deg,#27ae60,#1a7a43)}
+.t-res{background:linear-gradient(145deg,#546e7a,#34454d)}
 .prod{position:relative}
 .prod .qb{position:absolute;top:-7px;right:-5px;min-width:24px;height:24px;padding:0 6px;box-sizing:border-box;border-radius:12px;background:#e53935;color:#fff;border:2px solid #fff;font:800 13px/20px system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 2px 5px rgba(0,0,0,.4);pointer-events:none}
 .prod .rest{display:block;font-size:11px;font-style:normal;color:var(--mut);margin-top:2px}
@@ -190,6 +209,7 @@ nav button{font-size:11px;padding:12px 2px}
 .estAviso{background:#fff3cd;color:#664d03;border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:13px;font-weight:600}
 body.dark .estAviso{background:#4a3d12;color:#ffe69c}
 #fabDown{position:fixed;right:12px;bottom:140px;width:48px;height:48px;border-radius:50%;border:0;background:var(--grn);color:#fff;z-index:9;box-shadow:0 3px 10px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:0}
+#fabDown{transition:opacity .2s,transform .2s}#fabDown.off{opacity:0;transform:translateX(70px);pointer-events:none}
 #fabDown svg{width:26px;height:26px}
 #toastEst{position:fixed;left:12px;right:12px;top:70px;z-index:60;background:#e67e22;color:#fff;font-weight:700;font-size:14px;padding:10px 14px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.4);white-space:pre-line;text-align:center}
 .estit{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--bd)}
@@ -203,7 +223,7 @@ body.dark .estAviso{background:#4a3d12;color:#ffe69c}
 .cmIcon b{font-size:15px;font-weight:900}
 </style>
 </head>
-<body>
+<body class="home">
 <header id="topo">
  <canvas id="fag" class="hide"></canvas>
  <div class="brand">
@@ -216,7 +236,18 @@ body.dark .estAviso{background:#4a3d12;color:#ffe69c}
 <main>
 
 <!-- PEDIDO -->
-<section id="v-pedido">
+<section id="v-home">
+ <div class="tiles">
+  <button class="tile t-ped" data-go="pedido"><span class="ti">🛒</span><b>Novo pedido</b></button>
+  <button class="tile t-fila" data-go="fila"><span class="ti">📋</span><b>Fila</b><i class="tb hide" id="tbFila">0</i></button>
+  <button class="tile t-cm" data-go="comanda"><span class="ti">🍽</span><b>Comandas</b><i class="tb hide" id="tbCm">0</i></button>
+  <button class="tile t-card" data-go="cardapio"><span class="ti">📖</span><b>Cardápio</b></button>
+  <button class="tile t-est" data-go="estoque"><span class="ti">📦</span><b>Estoque do dia</b><i class="tb hide" id="tbEst">0</i></button>
+  <button class="tile t-res" data-go="resumo"><span class="ti">📊</span><b>Resumo e backup</b></button>
+ </div>
+</section>
+
+<section id="v-pedido" class="hide">
  <div class="estAviso hide" id="estAv1"></div>
  <div class="card">
   <div class="chips" id="cats"></div>
@@ -229,7 +260,7 @@ body.dark .estAviso{background:#4a3d12;color:#ffe69c}
   <div class="row">
    <div><label>Tipo</label>
     <select id="tipo"><option value="balcao">Consumo/Retirada no local</option><option value="delivery">Delivery</option></select></div>
-   <div><label id="lblRef">Nome do cliente</label><input id="ref" placeholder=""></div>
+   <div><label id="lblRef">Nome do cliente *</label><input id="ref" placeholder="Obrigatório"></div>
   </div>
   <div id="boxEnd" class="hide"><label>Endereço / telefone</label><input id="end"><label>Taxa de entrega (R$)</label><input id="taxa" inputmode="decimal" placeholder="0,00"></div>
   <div class="row">
@@ -262,7 +293,7 @@ body.dark .estAviso{background:#4a3d12;color:#ffe69c}
  <div class="row" style="margin-bottom:10px">
   <button class="chip on" id="fAtivos">Pedidos em andamento</button>
   <button class="chip" id="fComandas">Comandas abertas</button>
-  <button class="chip" id="fTodos">Todos de hoje</button>
+  <button class="chip" id="fTodos">Finalizados</button>
  </div>
  <div id="fila"></div>
 </section>
@@ -273,7 +304,7 @@ body.dark .estAviso{background:#4a3d12;color:#ffe69c}
  <div id="cmLista">
   <div class="card">
    <h2>Nova comanda</h2>
-   <div class="row"><input id="cmNome" placeholder="Mesa ou nome (ex.: Mesa 3, João)" autocomplete="off"><button class="btn" id="cmNova" style="flex:none">Abrir</button></div>
+   <div class="row"><input id="cmNome" placeholder="Mesa ou nome (ex.: Mesa 3, João)" autocomplete="off"><button class="btn" id="cmNova" style="flex:none">Gerar</button></div>
   </div>
   <div class="card"><h2>Comandas abertas</h2><div id="cmAbertas"></div></div>
  </div>
@@ -335,7 +366,7 @@ body.dark .estAviso{background:#4a3d12;color:#ffe69c}
  <div class="card">
   <h2>Estoque do dia</h2>
   <p class="hintbox" style="margin-top:0">Informe quanto tem de cada produto. O estoque baixa sozinho a cada pedido ou item de comanda. Aviso quando restarem 3 unidades ou menos, ou menos de 1 kg.</p>
-  <label>Produto</label><select id="esProd"></select>
+  <label>Produto</label><input id="esBusca" placeholder="Digite o nome do produto" autocomplete="off"><input type="hidden" id="esProd"><div id="esSug"></div>
   <label id="esLbl">Quantidade (unidades)</label><input id="esQtd" inputmode="decimal" placeholder="0">
   <button class="btn full" id="esAdd" style="margin-top:12px">Adicionar ao estoque</button>
  </div>
@@ -350,6 +381,7 @@ body.dark .estAviso{background:#4a3d12;color:#ffe69c}
   <div class="stat" style="margin-top:10px">
    <div><b id="rTotal">R$ 0,00</b><span>Total vendido</span></div>
    <div><b id="rQtd">0</b><span>Pedidos</span></div>
+   <div><b id="rQtdCm">0</b><span>Comandas</span></div>
    <div><b id="rRecebido">R$ 0,00</b><span>Já recebido</span></div>
    <div><b id="rAReceber">R$ 0,00</b><span>A receber</span></div>
    <div><b id="rTicket">R$ 0,00</b><span>Ticket médio</span></div>
@@ -378,7 +410,8 @@ body.dark .estAviso{background:#4a3d12;color:#ffe69c}
 
 <button id="fabDown" class="hide" type="button" aria-label="Ir para finalizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5l6 6 6-6"/><path d="M6 12l6 6 6-6"/></svg></button>
 <nav>
- <button data-v="pedido" class="on">🛒 Pedido</button>
+ <button data-v="home" class="on">🏠 Início</button>
+ <button data-v="pedido">🛒 Pedido</button>
  <button data-v="fila">📋 Fila<span class="badge hide" id="bdg">0</span></button>
  <button data-v="comanda">🍽 Comanda<span class="badge hide" id="bdgCm">0</span></button>
  <button data-v="cardapio">📖 Cardápio</button>
@@ -653,16 +686,19 @@ function lerImg(file,max,png,q){
 function vaiPara(v){document.querySelector('nav button[data-v="'+v+'"]').click()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
- ['pedido','fila','comanda','cardapio','estoque','resumo'].forEach(v=>$('#v-'+v).classList.toggle('hide',v!==b.dataset.v));
+ ['home','pedido','fila','comanda','cardapio','estoque','resumo'].forEach(v=>$('#v-'+v).classList.toggle('hide',v!==b.dataset.v));
  if(b.dataset.v==='fila')renderFila();
  if(b.dataset.v==='comanda')renderComanda();
  if(b.dataset.v==='estoque')renderEstoque();
  if(b.dataset.v==='pedido')renderProds();
+ document.body.classList.toggle('home',b.dataset.v==='home');
  updFab();updAvisos();
  if(b.dataset.v==='resumo')renderResumo();
  if(b.dataset.v==='cardapio')renderMenu();
  window.scrollTo(0,0);
 });
+document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>vaiPara(t.dataset.go));
+$('.brand').onclick=()=>vaiPara('home');
 $('#hoje').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'});
 
 /* PEDIDO */
@@ -869,6 +905,7 @@ $('#btnLimpar').onclick=()=>{if(!cart.length||confirm('Limpar o pedido atual?'))
 function montaDados(){
  if(!cart.length){alert('Adicione itens ao pedido.');return null}
  if(cart.some(c=>c.kg&&!(c.gramas>0))){alert('Informe o peso (em gramas) dos assados.');return null}
+ if(!$('#ref').value.trim()){alert('Informe o nome do cliente para continuar.');$('#ref').focus();return null}
  const tipo=$('#tipo').value;
  if(tipo==='delivery'&&!$('#end').value.trim()){alert('Informe o endereço/telefone.');return null}
  syncPaga();const sub=subtotal(),tx=r2(taxa()),total=r2(sub+tx),pag=$('#pag').value,rec=0,c=pagoBase(total);
@@ -1261,7 +1298,7 @@ $('#mCanc').onclick=()=>{
 
 /* FILA */
 function ativos(){return S.orders.filter(o=>o.dia===dkey()&&['novo','preparo','pronto'].includes(o.status))}
-function updBadge(){updAvisos();const n=ativos().length;const b=$('#bdg');b.textContent=n;b.classList.toggle('hide',!n);const nc=(S.comandas||[]).length,bc=$('#bdgCm');if(bc){bc.textContent=nc;bc.classList.toggle('hide',!nc)}checkBanner()}
+function updBadge(){updAvisos();const n=ativos().length;const b=$('#bdg');b.textContent=n;b.classList.toggle('hide',!n);const nc=(S.comandas||[]).length,bc=$('#bdgCm');const tf=$('#tbFila'),tc=$('#tbCm');if(tf){tf.textContent=n;tf.classList.toggle('hide',!n)}if(tc){tc.textContent=nc;tc.classList.toggle('hide',!nc)}if(bc){bc.textContent=nc;bc.classList.toggle('hide',!nc)}checkBanner()}
 const fChips=()=>{$('#fAtivos').classList.toggle('on',filtroFila==='ativos');$('#fComandas').classList.toggle('on',filtroFila==='comandas');$('#fTodos').classList.toggle('on',filtroFila==='todos')};
 $('#fAtivos').onclick=()=>{filtroFila='ativos';fChips();renderFila()};
 $('#fComandas').onclick=()=>{filtroFila='comandas';fChips();renderFila()};
@@ -1275,7 +1312,8 @@ function renderFila(){
  }
  const hoje=dkey();
  let l=S.orders.filter(o=>o.dia===hoje);
- if(filtroFila==='ativos')l=l.filter(o=>['novo','preparo','pronto'].includes(o.status)||(o.status==='entregue'&&faltaDe(o)>0));
+ if(filtroFila==='ativos')l=l.filter(o=>['novo','preparo','pronto'].includes(o.status));
+ else l=l.filter(o=>o.status==='entregue');
  l=l.slice().sort((a,b)=>filtroFila==='ativos'?a.num-b.num:b.num-a.num);
  $('#fila').innerHTML=l.length?l.map(o=>{
   const who=esc(o.ref||tipoDe(o));
@@ -1293,7 +1331,7 @@ function renderFila(){
    <button class="btn sm sec" data-pr="${o.id}">🧾 Comprovante</button>
    <button class="btn sm sec" data-ed="${o.id}">✏️ Editar</button>
    ${canc?`<button class="btn sm sec" data-a="novo" data-id="${o.id}">Reabrir</button>`:(o.status!=='entregue'?`<button class="btn sm sec" data-a="cancelado" data-id="${o.id}">Cancelar</button>`:'')}
-  </div></div>`}).join(''):'<div class="empty">Nenhum pedido '+(filtroFila==='ativos'?'em andamento':'hoje')+'</div>';
+  </div></div>`}).join(''):'<div class="empty">Nenhum pedido '+(filtroFila==='ativos'?'em andamento':'finalizado hoje')+'</div>';
  const get=id=>S.orders.find(x=>x.id===id);
  $('#fila').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
   const o=get(b.dataset.id);
@@ -1319,7 +1357,7 @@ function renderFila(){
 
 
 /* COMANDA (consumo no local até fechar a loja) */
-function proxNum(){const hoje=dkey();if(!S.seq||S.seq.d!==hoje)S.seq={d:hoje,n:0};return ++S.seq.n}
+function proxNum(){const hoje=dkey();if(!S.seqC||S.seqC.d!==hoje)S.seqC={d:hoje,n:0};return ++S.seqC.n}
 const cmAtual=()=>(S.comandas||[]).find(c=>c.id===cmId);
 const cmTotal=c=>r2(c.itens.reduce((s,i)=>s+i.preco*i.qtd,0));
 function renderComanda(){
@@ -1401,7 +1439,6 @@ function fechaComanda(baixa){
   else{pago=t;rec=t}
  }
  const hoje=dkey();
- if(S.seq.d!==hoje)S.seq={d:hoje,n:Math.max(S.seq.n||0,c.num)};
  const o={id:uid(),ts:c.ts||Date.now(),num:c.num,dia:hoje,hora:new Date().toTimeString().slice(0,5),status:'entregue',tipo:'balcao',ref:c.nome,end:'',
   itens:c.itens.map(x=>x.kg?{nome:x.nome,preco:x.preco,qtd:1,obs:(x.obs||'').trim(),kg:1,gramas:x.gramas,precoKg:x.precoKg}:{nome:x.nome,preco:x.preco,qtd:x.qtd,obs:(x.obs||'').trim()}),
   sub:t,taxa:0,total:t,pag,rec,pago:r2(pago),troco,obs:'Comanda aberta às '+c.hora,comanda:1};
@@ -1439,7 +1476,7 @@ function linhasAviso(filtro){
  });
 }
 function updAvisos(){
- const l=linhasAviso();
+ const l=linhasAviso();const te=$('#tbEst');if(te){te.textContent=l.length;te.classList.toggle('hide',!l.length)}
  ['#estAv1','#estAv2','#estAv3'].forEach(id=>{const el=$(id);if(!el)return;el.textContent=l.length?'⚠ Acabando — '+l.join(' · '):'';el.classList.toggle('hide',!l.length)});
 }
 let toastT=null;
@@ -1451,9 +1488,7 @@ function checaEstoque(nomes){
  if(navigator.vibrate)navigator.vibrate(120);
 }
 function renderEstoque(){
- const usados=new Set(S.estoque.map(e=>e.pid));
- const livres=S.menu.filter(m=>!usados.has(m.id));
- $('#esProd').innerHTML=livres.length?livres.map(m=>`<option value="${m.id}">${esc(String(m.nome).replace(/\s*\n\s*/g,' '))}${m.venda==='kg'?' (kg)':''}</option>`).join(''):'<option value="">Todos os produtos já estão no estoque</option>';
+ esSugere();
  ajustaEsLbl();
  const ord={out:0,low:1,ok:2};
  const l=S.estoque.slice().sort((a,b)=>ord[stEst(a)]-ord[stEst(b)]);
@@ -1479,17 +1514,29 @@ function renderEstoque(){
   S.estoque=S.estoque.filter(x=>x.id!==b.dataset.ex);save();renderEstoque();updAvisos();
  });
 }
+function esSugere(){
+ const usados=new Set(S.estoque.map(e=>e.pid)),q=norm($('#esBusca').value);
+ const sel=$('#esProd').value;
+ if(!q){$('#esSug').innerHTML='';return}
+ const l=S.menu.filter(m=>!usados.has(m.id)&&(!q||norm(m.nome).includes(q))&&!(sel&&m.id===sel&&norm(m.nome)===q)).slice(0,8);
+ $('#esSug').innerHTML=l.map(m=>`<button type="button" class="chip" style="display:block;width:100%;text-align:left;margin-top:4px;border-radius:10px" data-sp="${m.id}">${esc(String(m.nome).replace(/\s*\n\s*/g,' '))}${m.venda==='kg'?' <small>(kg)</small>':''}</button>`).join('');
+ $('#esSug').querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{
+  const m=S.menu.find(x=>x.id===b.dataset.sp);
+  $('#esProd').value=m.id;$('#esBusca').value=String(m.nome).replace(/\s*\n\s*/g,' ');
+  $('#esSug').innerHTML='';ajustaEsLbl();$('#esQtd').focus();
+ });
+}
+$('#esBusca').oninput=()=>{$('#esProd').value='';ajustaEsLbl();esSugere()};
 function ajustaEsLbl(){
  const m=S.menu.find(x=>x.id===$('#esProd').value);
  $('#esLbl').textContent=m&&m.venda==='kg'?'Peso total (kg) — ex.: 5,5':'Quantidade (unidades)';
 }
-$('#esProd').onchange=ajustaEsLbl;
 $('#esAdd').onclick=()=>{
- const m=S.menu.find(x=>x.id===$('#esProd').value);if(!m){alert('Escolha um produto.');return}
+ const m=S.menu.find(x=>x.id===$('#esProd').value);if(!m){alert('Digite e escolha um produto da lista.');return}
  const v=num($('#esQtd').value);if(!(v>0)){alert('Digite a quantidade.');return}
  const kg=m.venda==='kg';
  S.estoque.push({id:uid(),pid:m.id,nome:m.nome,kg,ini:kg?Math.round(v*1000):Math.round(v),desde:Date.now()});
- save();$('#esQtd').value='';renderEstoque();updAvisos();
+ save();$('#esQtd').value='';$('#esBusca').value='';$('#esProd').value='';renderEstoque();updAvisos();
 };
 $('#esZera').onclick=()=>{if(!confirm('Limpar todo o estoque do dia?'))return;S.estoque=[];save();renderEstoque();updAvisos()};
 
@@ -1498,6 +1545,13 @@ function updFab(){
  const pe=!$('#v-pedido').classList.contains('hide'),co=!$('#v-comanda').classList.contains('hide')&&!$('#cmDet').classList.contains('hide');
  $('#fabDown').classList.toggle('hide',!(pe||co));
 }
+let fabAnc=0;
+window.addEventListener('scroll',()=>{
+ const y=window.scrollY||document.documentElement.scrollTop||0,f=$('#fabDown');
+ if(y<=5){f.classList.remove('off');fabAnc=y;return}
+ if(y>fabAnc+10){f.classList.add('off');fabAnc=y}
+ else if(y<fabAnc-10){f.classList.remove('off');fabAnc=y}
+},{passive:true,capture:true});
 $('#fabDown').onclick=()=>{
  const t=!$('#v-pedido').classList.contains('hide')?$('#btnFinal'):$('#cmFinal');
  t.scrollIntoView({behavior:'smooth',block:'center'});
@@ -1603,7 +1657,7 @@ function renderResumo(){
  const ok=all.filter(o=>o.status!=='cancelado');
  const tot=r2(ok.reduce((s,o)=>s+o.total,0));
  const rec=r2(ok.reduce((s,o)=>s+pagoDe(o),0)),falta=r2(ok.reduce((s,o)=>s+faltaDe(o),0));
- $('#rTotal').textContent=brl(tot);$('#rQtd').textContent=ok.length;
+ $('#rTotal').textContent=brl(tot);$('#rQtd').textContent=ok.filter(o=>!o.comanda).length;$('#rQtdCm').textContent=ok.filter(o=>o.comanda).length;
  $('#rRecebido').textContent=brl(rec);$('#rAReceber').textContent=brl(falta);
  $('#rTicket').textContent=brl(ok.length?tot/ok.length:0);
  $('#rCanc').textContent=all.length-ok.length;
