@@ -339,6 +339,7 @@ body.cfgVolta main{padding-top:58px}
 nav button[data-v=home]{background:#e06a1f!important;color:#111!important;box-shadow:0 3px 10px rgba(0,0,0,.25)}
 .qm{position:absolute;top:-8px;left:-6px;width:30px;height:30px;border-radius:50%;background:#111;color:#fff;border:2px solid #fff;font:800 20px/24px system-ui,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.45);z-index:2;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 .qm:active{transform:scale(.88);background:#e06a1f}
+.tile.t-res{grid-column:1/-1;min-height:120px}
 main>*{animation:subir .28s ease both}
 @keyframes subir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){main>*{animation:none}}
@@ -365,7 +366,7 @@ body{padding-bottom:92px}
   <button class="tile t-cm" data-go="comanda" data-icon="home:comanda"><span class="ti" data-def="🍽">🍽</span><b>Comandas</b><i class="tb hide" id="tbCm">0</i></button>
   <button class="tile t-card hide" data-go="cardapio" data-icon="home:cardapio"><span class="ti" data-def="📖">📖</span><b>Cardápio</b></button>
   <button class="tile t-est" data-go="estoque" data-icon="home:estoque"><span class="ti" data-def="📦">📦</span><b>Estoque do dia</b><i class="tb hide" id="tbEst">0</i></button>
-  <button class="tile t-res hide" data-go="resumo" data-icon="home:resumo"><span class="ti" data-def="📊">📊</span><b>Resumo e backup</b></button>
+  <button class="tile t-res" data-go="resumo" data-icon="home:resumo"><span class="ti" data-def="📊">📊</span><b>Resumo e backup</b></button>
  </div>
  <div style="text-align:center;margin-top:16px"></div>
 </section>
