@@ -1015,7 +1015,11 @@ function renderProds(){
  let h=cat==='Assados'?'<div class="hint">Produtos “/kg”: toque, digite o peso em gramas e o valor é calculado pelo preço do quilo.</div>':'';
  h+=l.length?l.map(m=>`<button class="prod" data-id="${m.id}">${m.foto?`<img src="${esc(m.foto)}" alt="">`:''}<b>${esc(m.nome)}</b><span>${precoTxt(m)}</span>${restTxt(m)}</button>`).join(''):(cat==='Assados'?'<div class="empty">Nenhum assado cadastrado. Cadastre na aba Cardápio com a categoria Assados.</div>':(cat!=='Todos'?'<div class="empty">Nenhum produto em '+esc(cat)+'. Cadastre na aba Cardápio com a categoria '+esc(cat)+'.</div>':'<div class="empty">Cardápio vazio. Cadastre produtos na aba Cardápio.</div>'));
  $('#prods').innerHTML=h;
- $('#prods').querySelectorAll('.prod').forEach(b=>b.onclick=()=>addItem(b.dataset.id));
+ $('#prods').querySelectorAll('.prod').forEach(b=>b.onclick=()=>{
+  const m=S.menu.find(x=>x.id===b.dataset.id);
+  if(m&&m.venda==='kg'){pedUltBtn=b;addItem(b.dataset.id);return}
+  const v=cmVoa(b);addItem(b.dataset.id);pedVoa(v);
+ });
  updSel();updAvisos();
 }
 const cartPid=c=>c.kg?(c.pid||(S.menu.find(m=>m.nome===c.nome)||{}).id):c.id;
@@ -1050,6 +1054,7 @@ $('#pAdd').onclick=()=>{
  $('#pesoModal').classList.add('hide');pesoProd=null;
  if(pesoCm){pesoCm=false;const c=cmAtual();if(c){c.itens.push(it);cmTocou=true;const voo=cmVoa(cmUltBtn);save();renderComandaDet();checaEstoque([it.nome]);cmDesce(voo)}return}
  cart.push(it);renderCart();
+ const vp=cmVoa(pedUltBtn);pedVoa(vp);
 };
 
 function taxa(){return $('#tipo').value==='delivery'?num($('#taxa').value):0}
@@ -1666,7 +1671,23 @@ $('#cmDesc').onclick=()=>{
 };
 $('#cmFinal').onclick=()=>{save();cmId=null;renderComanda();window.scrollTo(0,0)};
 /* comanda: produto voa até o consumo e a tela desce */
-let cmUltBtn=null;
+let cmUltBtn=null,pedUltBtn=null;
+function pedVoa(v){
+ if(!v)return;
+ const bar=$('#barAdd');let tx=innerWidth/2,ty=innerHeight-90;
+ if(bar&&!bar.classList.contains('hide')){const r=bar.getBoundingClientRect();tx=r.left+r.width/2;ty=r.top+r.height/2}
+ const el=v.el,dx=tx-v.x,dy=ty-v.y;
+ el.style.transition='none';
+ try{
+  const an=el.animate([
+   {transform:'translate(0,0) scale(1)',opacity:1,offset:0},
+   {transform:'translate('+dx*.3+'px,'+(dy*.3-60)+'px) scale(.8)',opacity:1,offset:.35},
+   {transform:'translate('+dx+'px,'+dy+'px) scale(.15)',opacity:.1,offset:1}
+  ],{duration:800,easing:'cubic-bezier(.4,.05,.3,1)',fill:'forwards'});
+  an.onfinish=()=>{el.remove();if(bar)bar.animate([{transform:'scale(1)'},{transform:'scale(1.05)'},{transform:'scale(1)'}],{duration:280})};
+ }catch(e){el.remove()}
+ setTimeout(()=>el.remove(),1500);
+}
 function cmVoa(b){
  try{
   if(!b||!b.isConnected)return null;
