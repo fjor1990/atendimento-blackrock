@@ -353,7 +353,7 @@ nav button[data-v=home]{background:#e06a1f!important;color:#111!important;box-sh
 .fcmrow{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-top:6px}
 .fcmrow .acts.col{min-width:0;width:160px;gap:6px}
 .fcmrow .acts.col .btn{padding:8px 6px;font-size:13px}
-.fcmtot{text-align:center;font-size:26px;font-weight:800;letter-spacing:-.02em;margin-top:10px;padding-top:6px;border-top:1px dashed var(--bd)}
+.fcmtot{width:100%;text-align:center;font-size:19px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;line-height:1.2;padding-bottom:2px}
 main>*{animation:subir .28s ease both}
 @keyframes subir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){main>*{animation:none}}
@@ -1606,7 +1606,7 @@ $('#fTodos').onclick=()=>{filtroFila='todos';fChips();renderFila()};
 function renderFila(){
  if(filtroFila==='comandas'){
   const l=S.comandas||[];
-  $('#fila').innerHTML=l.length?l.map(c=>`<div class="card ord fcm"><h3><span>Comanda #${nn(c.num)} · ${esc(c.nome)}</span></h3><div class="obs">Aberta às ${c.hora} · ${c.itens.reduce((s,i)=>s+(i.kg?1:i.qtd),0)} item(ns)</div><ul>${c.itens.map(i=>`<li>${esc(itemTxt(i))}${i.obs?` <span class="obs">(${esc(i.obs)})</span>`:''}</li>`).join('')}</ul><div class="fcmrow"><div class="cmIcon"><img src="${COMANDA_IMG}" alt=""><div><small>COMANDA</small><b>#${nn(c.num)}</b></div></div><div class="acts col" style="margin:0"><button class="btn sm" data-oc="${c.id}" style="background:#e67e22;color:#fff">Abrir comanda</button><button class="btn sm grn" data-fc="${c.id}">💰 Finalizar comanda</button></div></div><div class="fcmtot">${brl(cmTotal(c))}</div></div>`).join(''):'<div class="empty">Nenhuma comanda aberta</div>';
+  $('#fila').innerHTML=l.length?l.map(c=>`<div class="card ord fcm"><h3><span>Comanda #${nn(c.num)} · ${esc(c.nome)}</span></h3><div class="obs">Aberta às ${c.hora} · ${c.itens.reduce((s,i)=>s+(i.kg?1:i.qtd),0)} item(ns)</div><ul>${c.itens.map(i=>`<li>${esc(itemTxt(i))}${i.obs?` <span class="obs">(${esc(i.obs)})</span>`:''}</li>`).join('')}</ul><div class="fcmrow"><div class="cmIcon"><img src="${COMANDA_IMG}" alt=""><div><small>COMANDA</small><b>#${nn(c.num)}</b></div></div><div class="acts col" style="margin:0"><div class="fcmtot">${brl(cmTotal(c))}</div><button class="btn sm" data-oc="${c.id}" style="background:#e67e22;color:#fff">Abrir comanda</button><button class="btn sm grn" data-fc="${c.id}">💰 Finalizar comanda</button></div></div></div>`).join(''):'<div class="empty">Nenhuma comanda aberta</div>';
   $('#fila').querySelectorAll('[data-fc]').forEach(b=>b.onclick=()=>{cmId=b.dataset.fc;abreFim()});
   $('#fila').querySelectorAll('[data-oc]').forEach(b=>b.onclick=()=>{cmId=b.dataset.oc;cmCat='Todos';vaiPara('comanda')});
   return;
