@@ -308,6 +308,18 @@ nav button[data-v=home] .ci{width:26px;height:26px;font-size:19px;margin-right:6
 .btn:not(.sec):not(.dng){box-shadow:0 3px 10px rgba(0,0,0,.18)}
 .row>*{min-width:0}
 input[type=date]{min-width:0;max-width:100%}
+div:empty{display:none}
+details.cfgs{border:1px solid var(--bd);border-radius:14px;margin:10px 0;padding:0 14px;background:color-mix(in srgb,var(--mut) 5%,transparent)}
+details.cfgs>summary{padding:14px 0;font-weight:800;font-size:16px;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.cfgs>summary::-webkit-details-marker{display:none}
+details.cfgs>summary::after{content:"›";font-size:22px;color:var(--mut);transition:transform .2s}
+details.cfgs[open]>summary::after{transform:rotate(90deg)}
+details.cfgs[open]{padding-bottom:12px}
+.gatalhos{display:grid;gap:8px;margin-bottom:6px}
+.gbtn{text-align:left;border:1px solid var(--bd);background:var(--card);color:var(--ink);border-radius:14px;padding:12px 14px;font:inherit;box-shadow:var(--sh)}
+.gbtn b{display:block;font-size:15px}.gbtn small{color:var(--mut);font-size:12px}
+.gbtn:active{transform:scale(.98)}
+.modal.z30#pinModal{align-items:center}
 main>*{animation:subir .28s ease both}
 @keyframes subir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){main>*{animation:none}}
@@ -332,17 +344,17 @@ body{padding-bottom:92px}
   <button class="tile t-ped" data-go="pedido" data-icon="home:pedido"><span class="ti" data-def="🛒">🛒</span><b>Novo pedido</b></button>
   <button class="tile t-fila" data-go="fila" data-icon="home:fila"><span class="ti" data-def="📋">📋</span><b>Fila</b><i class="tb hide" id="tbFila">0</i></button>
   <button class="tile t-cm" data-go="comanda" data-icon="home:comanda"><span class="ti" data-def="🍽">🍽</span><b>Comandas</b><i class="tb hide" id="tbCm">0</i></button>
-  <button class="tile t-card" data-go="cardapio" data-icon="home:cardapio"><span class="ti" data-def="📖">📖</span><b>Cardápio</b></button>
+  <button class="tile t-card hide" data-go="cardapio" data-icon="home:cardapio"><span class="ti" data-def="📖">📖</span><b>Cardápio</b></button>
   <button class="tile t-est" data-go="estoque" data-icon="home:estoque"><span class="ti" data-def="📦">📦</span><b>Estoque do dia</b><i class="tb hide" id="tbEst">0</i></button>
-  <button class="tile t-res" data-go="resumo" data-icon="home:resumo"><span class="ti" data-def="📊">📊</span><b>Resumo e backup</b></button>
+  <button class="tile t-res hide" data-go="resumo" data-icon="home:resumo"><span class="ti" data-def="📊">📊</span><b>Resumo e backup</b></button>
  </div>
- <div style="text-align:center;margin-top:16px"><button class="btn sm sec icoToggle" type="button">✏️ Editar ícones dos botões</button></div>
+ <div style="text-align:center;margin-top:16px"></div>
 </section>
 
 <section id="v-pedido" class="hide">
  <div class="estAviso hide" id="estAv1"></div>
  <div class="card" id="catCard">
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">Categorias</h2><button class="btn sm sec icoToggle" type="button">✏️ Editar ícones</button></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">Categorias</h2></div>
   <div class="catgrid" id="cats"></div>
  </div>
  <div class="card hide" id="prodCard">
@@ -395,7 +407,7 @@ body{padding-bottom:92px}
   <button class="fbtn" id="fComandas" data-icon="fila:comandas"><span class="ci" data-def="🍽">🍽</span><b>Comandas abertas</b><i class="tb2 hide" id="fbC">0</i></button>
   <button class="fbtn" id="fTodos" data-icon="fila:final"><span class="ci" data-def="✅">✅</span><b>Finalizados</b></button>
  </div>
- <div style="text-align:right;margin-bottom:8px"><button class="btn sm sec icoToggle" type="button">✏️ Editar ícones</button></div>
+ <div style="text-align:right;margin-bottom:8px"></div>
  <div id="fila"></div>
 </section>
 
@@ -415,7 +427,7 @@ body{padding-bottom:92px}
    <b id="cmTitulo" style="flex:1;text-align:right;font-size:17px"></b>
   </div>
   <div class="card" id="cmCatCard">
-   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">Categorias</h2><button class="btn sm sec icoToggle" type="button">✏️ Editar ícones</button></div>
+   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">Categorias</h2></div>
    <div class="catgrid" id="cmCats"></div>
   </div>
   <div class="card hide" id="cmProdCard">
@@ -583,10 +595,28 @@ body{padding-bottom:92px}
 </div></div>
 
 <!-- AJUSTES -->
+<div class="modal hide z30" id="pinModal"><div class="sheet" style="max-width:320px">
+ <h2>🔒 Área do gerente</h2>
+ <p class="hintbox" style="margin-top:0">Digite a senha para abrir os ajustes.</p>
+ <input id="pinIn" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="Senha" style="text-align:center;font-size:22px;letter-spacing:6px">
+ <p class="hintbox hide" id="pinErr" style="color:var(--red);font-weight:700;margin:8px 0 0">Senha incorreta.</p>
+ <div class="row" style="margin-top:12px"><button class="btn sec" id="pinX" type="button">Cancelar</button><button class="btn" id="pinOk" type="button">Entrar</button></div>
+</div></div>
 <div class="modal hide z30" id="cfgModal"><div class="sheet">
  <h2><span>⚙ Ajustes</span><button class="btn sm sec" id="cfgX">Fechar</button></h2>
 
- <label>Título do topo</label>
+ 
+ <p class="hintbox" style="margin-top:0">Área do gerente. Tudo que muda a aparência ou o cardápio fica aqui, para os atendentes não mexerem sem querer.</p>
+ <h3 class="sec" style="margin-top:6px">🛠 Atalhos de edição</h3>
+ <div class="gatalhos">
+  <button class="gbtn" id="gCard" type="button"><b>📖 Editar cardápio</b><small>Produtos, preços e fotos</small></button>
+  <button class="gbtn" id="gIcoHome" type="button"><b>🖼 Imagens da tela inicial</b><small>Troque a figura de cada botão</small></button>
+  <button class="gbtn" id="gIcoCat" type="button"><b>🖼 Imagens das categorias</b><small>Lanches, Bebidas, Assados...</small></button>
+  <button class="gbtn" id="gIcoFila" type="button"><b>🖼 Imagens da Fila</b><small>Botões de pedidos e comandas</small></button>
+  <button class="gbtn" id="gRes" type="button"><b>📊 Resumo e backup</b><small>Vendas do dia, Excel, PDF e cópia de segurança</small></button>
+ </div>
+<details class="cfgs"><summary>🎨 Aparência</summary>
+<label>Título do topo</label>
  <input id="cTitulo" placeholder="Atendimento Black Rock">
 
  <label>Cor da faixa do topo</label>
@@ -630,10 +660,12 @@ body{padding-bottom:92px}
  </div>
  <input type="file" id="cPapel" accept="image/*" class="hide">
  <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin-top:12px"><input type="checkbox" id="cFag" style="width:auto"> 🔥 Fagulhas e vapor subindo na barra do topo</label>
- <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin-top:12px"><input type="checkbox" id="cBuz" style="width:auto"> 🏍️ Som de buzina ao escolher Delivery</label>
-
  <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin-top:12px"><input type="checkbox" id="cNeve" style="width:auto"> ❄️ Neve caindo na tela</label>
 
+
+ </details>
+<details class="cfgs"><summary>🔊 Sons e música</summary>
+<label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin-top:12px"><input type="checkbox" id="cBuz" style="width:auto"> 🏍️ Som de buzina ao escolher Delivery</label>
 
  <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin-top:12px"><input type="checkbox" id="cMusOn" style="width:auto"> 🎵 Música ambiente (botão de música na tela)</label>
  <label>🎵 Minha música de fundo (opcional)</label>
@@ -641,12 +673,14 @@ body{padding-bottom:92px}
   <div style="flex:2"><button class="btn sec sm full" id="cMusBtn" type="button">Escolher música</button><button class="btn sec sm full hide" id="cMusRm" type="button" style="margin-top:6px">Remover música</button></div></div>
  <input type="file" id="cMus" accept="audio/*" class="hide">
 
- <h3 class="sec">💠 Pix (QR no ticket)</h3>
+ </details>
+<details class="cfgs"><summary>💠 Pix (QR no ticket)</summary>
  <p class="hintbox">Cole a chave Pix exatamente como está cadastrada (telefone com +55). O QR sai no ticket quando o pagamento for Pix ou "A pagar", já com o valor.</p>
  <label>Chave Pix</label><input id="cPixChave" autocomplete="off" placeholder="CPF, CNPJ, e-mail, +55... ou chave aleatória">
  <div class="row"><div><label>Nome do recebedor</label><input id="cPixNome" maxlength="25" placeholder="Black Rock"></div><div><label>Cidade</label><input id="cPixCid" maxlength="15"></div></div>
 
- <h3 class="sec">🖨 Impressora</h3>
+ </details>
+<details class="cfgs"><summary>🖨 Impressora</summary>
  <label>Conexão</label>
  <select id="iTipo">
   <option value="sistema">Impressora do aparelho (janela de impressão)</option>
@@ -666,7 +700,13 @@ body{padding-bottom:92px}
   <button class="btn sec sm" id="iConectar">Conectar impressora</button>
   <button class="btn blu sm" id="iTeste">Imprimir teste</button>
  </div>
+</details>
+<details class="cfgs"><summary>🔒 Senha do gerente</summary>
+ <p class="hintbox">Senha pedida ao tocar na engrenagem. Padrão: 1234 — troque por uma só sua. Deixe em branco para não pedir senha.</p>
+ <label>Senha (números)</label><input id="cPin" inputmode="numeric" maxlength="8" autocomplete="off">
+</details>
 </div></div>
+
 
 <div id="report"></div>
 
@@ -847,7 +887,7 @@ function abreIcoEl(el){
 }
 let lpT=null,lpFired=false,lpX=0,lpY=0;
 document.addEventListener('pointerdown',e=>{
- const el=e.target.closest('[data-icon]');if(!el||el.closest('#cats'))return;
+ const el=e.target.closest('[data-icon]');if(!el||el.closest('#cats')||!icoEdit)return;
  lpFired=false;clearTimeout(lpT);lpX=e.clientX;lpY=e.clientY;
  lpT=setTimeout(()=>{lpFired=true;if(navigator.vibrate)navigator.vibrate(30);abreIcoEl(el)},700);
 },true);
@@ -1896,7 +1936,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 function thumbSet(el,url,vazio){el.style.backgroundImage=url?'url("'+url+'")':'';el.textContent=url?'':vazio}
 function cfgRender(){
  const cf=S.config,ip=impCfg();
- $('#cTitulo').value=cf.titulo||'';
+ $('#cTitulo').value=cf.titulo||'';$('#cPin').value=cf.pin===undefined?'1234':cf.pin;
  thumbSet($('#cLogoTh'),cf.logo,'🖼');$('#cLogoRm').classList.toggle('hide',!cf.logo);
  thumbSet($('#cFundoTh'),cf.fundo,'🖼');$('#cFundoRm').classList.toggle('hide',!cf.fundo);
  const corAt=['laranja','preto','branco'].includes(cf.corTopo)?cf.corTopo:'vermelho';
@@ -1909,7 +1949,20 @@ function cfgRender(){
  impStatus();
 }
 function abreCfg(){cfgRender();$('#cfgModal').classList.remove('hide');$('#cfgModal').scrollTop=0}
-$('#btnCfg').onclick=abreCfg;
+const pinAtual=()=>{const p=S.config.pin;return p===undefined?'1234':String(p)};
+$('#btnCfg').onclick=()=>{
+ if(!pinAtual()){abreCfg();return}
+ $('#pinIn').value='';$('#pinErr').classList.add('hide');$('#pinModal').classList.remove('hide');setTimeout(()=>$('#pinIn').focus(),60)};
+$('#pinX').onclick=()=>$('#pinModal').classList.add('hide');
+$('#pinOk').onclick=()=>{if($('#pinIn').value===pinAtual()){$('#pinModal').classList.add('hide');abreCfg()}else{$('#pinErr').classList.remove('hide');$('#pinIn').value='';$('#pinIn').focus()}};
+$('#pinIn').onkeydown=e=>{if(e.key==='Enter')$('#pinOk').click()};
+$('#cPin').onchange=()=>{S.config.pin=$('#cPin').value.replace(/\D/g,'');save();cfgRender()};
+const fechaCfg=()=>$('#cfgModal').classList.add('hide');
+$('#gCard').onclick=()=>{fechaCfg();vaiPara('cardapio')};
+$('#gRes').onclick=()=>{fechaCfg();vaiPara('resumo')};
+$('#gIcoHome').onclick=()=>{fechaCfg();vaiPara('home');setIcoEdit(true)};
+$('#gIcoCat').onclick=()=>{fechaCfg();vaiPara('pedido');setIcoEdit(true)};
+$('#gIcoFila').onclick=()=>{fechaCfg();vaiPara('fila');setIcoEdit(true)};
 $('#cfgX').onclick=()=>{$('#cfgModal').classList.add('hide');if(mOrder&&mFmt==='prt')$('#mHintTxt').textContent='Saída: '+impTipoTxt[impCfg().tipo]+'.'};
 $('#cTitulo').onchange=()=>{S.config.titulo=$('#cTitulo').value.trim()||TITULO_PADRAO;save();renderHeader();cfgRender()};
 $('#cEscuro').onchange=()=>{S.config.escuro=$('#cEscuro').checked;save();renderHeader()};
