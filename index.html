@@ -462,7 +462,6 @@ body{padding-bottom:92px}
    <h2>Nova comanda</h2>
    <div class="row"><input id="cmNome" placeholder="Mesa ou nome (ex.: Mesa 3, João)" autocomplete="off"><button class="btn" id="cmNova" style="flex:none">Gerar</button></div>
   </div>
-  <div class="card"><h2>Comandas abertas</h2><div id="cmAbertas"></div></div>
  </div>
  <div id="cmDet" class="hide">
   <div class="row" style="margin-bottom:10px;align-items:center">
@@ -1607,7 +1606,7 @@ $('#mCanc').onclick=()=>{
 
 /* FILA */
 function ativos(){return S.orders.filter(o=>o.dia===dkey()&&['novo','preparo','pronto'].includes(o.status))}
-function updBadge(){updAvisos();const n=ativos().length;const b=$('#bdg');b.textContent=n;b.classList.toggle('hide',!n);const nc=(S.comandas||[]).length,bc=$('#bdgCm');const fa=$('#fbA'),fc=$('#fbC');if(fa){fa.textContent=n;fa.classList.toggle('hide',!n)}if(fc){fc.textContent=nc;fc.classList.toggle('hide',!nc)}const tf=$('#tbFila'),tc=$('#tbCm');if(tf){tf.textContent=n;tf.classList.toggle('hide',!n)}if(tc){tc.textContent=nc;tc.classList.toggle('hide',!nc)}if(bc){bc.textContent=nc;bc.classList.toggle('hide',!nc)}checkBanner()}
+function updBadge(){updAvisos();const n=ativos().length;const nc=(S.comandas||[]).length,b=$('#bdg');b.textContent=n+nc;b.classList.toggle('hide',!(n+nc));const bc=$('#bdgCm');const fa=$('#fbA'),fc=$('#fbC');if(fa){fa.textContent=n;fa.classList.toggle('hide',!n)}if(fc){fc.textContent=nc;fc.classList.toggle('hide',!nc)}const tf=$('#tbFila'),tc=$('#tbCm'),tot=n+nc;if(tf){tf.textContent=tot;tf.classList.toggle('hide',!tot)}if(tc){tc.classList.add('hide')}if(bc){bc.classList.add('hide')}checkBanner()}
 const fChips=()=>{$('#fAtivos').classList.toggle('on',filtroFila==='ativos');$('#fComandas').classList.toggle('on',filtroFila==='comandas');$('#fTodos').classList.toggle('on',filtroFila==='todos')};
 $('#fAtivos').onclick=()=>{filtroFila='ativos';fChips();renderFila()};
 $('#fComandas').onclick=()=>{filtroFila='comandas';fChips();renderFila()};
@@ -1629,7 +1628,7 @@ function renderFila(){
    b.nextElementSibling.classList.toggle('hide',!aberto);
   });
   $('#fila').querySelectorAll('[data-fc]').forEach(b=>b.onclick=()=>{cmId=b.dataset.fc;abreFim()});
-  $('#fila').querySelectorAll('[data-oc]').forEach(b=>b.onclick=()=>{cmId=b.dataset.oc;cmCat='Todos';vaiPara('comanda')});
+  $('#fila').querySelectorAll('[data-oc]').forEach(b=>b.onclick=()=>{cmId=b.dataset.oc;cmCat='Todos';cmDeFila=true;vaiPara('comanda')});
   return;
  }
  const hoje=dkey();
@@ -1686,10 +1685,6 @@ function renderComanda(){
  S.comandas.forEach(c=>{if(!c.num)c.num=proxNum()});save();
  if(cmId&&cmAtual()){$('#cmLista').classList.add('hide');$('#cmDet').classList.remove('hide');renderComandaDet();updFab();return}
  cmId=null;cmTocou=false;cmCatAberta=false;$('#cmDet').classList.add('hide');$('#cmLista').classList.remove('hide');
- const l=S.comandas;
- $('#cmAbertas').innerHTML=l.length?l.map(c=>`<div class="cmitem"><div class="nm"><div class="cmIcon sm"><img src="${COMANDA_IMG}" alt=""><div><small>COMANDA</small><b>#${nn(c.num)}</b></div></div><b>#${nn(c.num)} · ${esc(c.nome)}</b><small>${c.itens.reduce((s,i)=>s+(i.kg?1:i.qtd),0)} item(ns) · aberta às ${c.hora}</small></div><b>${brl(cmTotal(c))}</b><div style="display:flex;flex-direction:column;gap:6px"><button class="btn sm" data-co="${c.id}">Abrir</button><button class="btn sm grn" data-cf="${c.id}">Finalizar comanda</button></div></div>`).join(''):'<div class="empty">Nenhuma comanda aberta</div>';
- $('#cmAbertas').querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{cmId=b.dataset.cf;abreFim()});
- $('#cmAbertas').querySelectorAll('[data-co]').forEach(b=>b.onclick=()=>{cmId=b.dataset.co;cmCat='Todos';renderComanda()});
  updBadge();updFab();updAvisos();
 }
 $('#cmNova').onclick=()=>{
@@ -1697,10 +1692,15 @@ $('#cmNova').onclick=()=>{
  if(!nome){alert('Digite a mesa ou o nome do cliente.');return}
  if(S.comandas.some(c=>norm(c.nome)===norm(nome))){alert('Já existe uma comanda aberta com esse nome.');return}
  const c={id:uid(),ts:Date.now(),num:proxNum(),nome,hora:new Date().toTimeString().slice(0,5),itens:[]};
- S.comandas.push(c);save();$('#cmNome').value='';cmId=c.id;cmCat='Todos';renderComanda();
+ S.comandas.push(c);save();$('#cmNome').value='';cmId=c.id;cmCat='Todos';cmDeFila=false;renderComanda();
 };
 $('#cmNome').onkeydown=e=>{if(e.key==='Enter')$('#cmNova').click()};
-$('#cmVoltar').onclick=()=>{cmId=null;renderComanda();window.scrollTo(0,0)};
+let cmDeFila=false;
+function cmSai(){
+ if(cmDeFila){cmDeFila=false;cmId=null;filtroFila='comandas';fChips();vaiPara('fila');return}
+ cmId=null;renderComanda();window.scrollTo(0,0);
+}
+$('#cmVoltar').onclick=()=>{cmSai()};
 function renderComandaDet(){
  const c=cmAtual();if(!c){renderComanda();return}
  $('#cmTitulo').textContent='Comanda #'+nn(c.num)+' · '+c.nome;
@@ -1734,7 +1734,7 @@ function renderComandaDet(){
  $('#cmTot').textContent=brl(cmTotal(c));
  updBadge();updFab();
 }
-$('#cmFinal').onclick=()=>{save();cmId=null;renderComanda();window.scrollTo(0,0)};
+$('#cmFinal').onclick=()=>{save();cmSai()};
 /* comanda: produto voa até o consumo e a tela desce */
 let cmUltBtn=null,pedUltBtn=null;
 function pedVoa(v,sel){
