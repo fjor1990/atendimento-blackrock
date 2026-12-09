@@ -532,8 +532,9 @@ body{padding-bottom:92px}
  <div class="estAviso hide" id="estAv3"></div>
  <div class="card">
   <h2>Estoque do dia</h2>
-  <p class="hintbox" style="margin-top:0">Informe quanto tem de cada produto. O estoque baixa sozinho a cada pedido ou item de comanda. Aviso quando restarem 3 unidades ou menos, ou menos de 1 kg.</p>
-  <label>Produto</label><input id="esBusca" placeholder="Digite o nome do produto" autocomplete="off"><input type="hidden" id="esProd"><div id="esSug"></div>
+  <div style="background:#e06a1f;color:#111;font-weight:800;border-radius:12px;padding:10px 12px;margin:0 0 10px;text-align:center">🍗 Exclusivo para os assados de domingo</div>
+  <p class="hintbox" style="margin-top:0">Informe quanto tem de cada assado. O estoque baixa sozinho a cada pedido ou item de comanda. Aviso quando restarem 3 unidades ou menos, ou menos de 1 kg.</p>
+  <label>Assado</label><input id="esBusca" placeholder="Digite o nome do assado" autocomplete="off"><input type="hidden" id="esProd"><div id="esSug"></div>
   <label id="esLbl">Quantidade (unidades)</label><input id="esQtd" inputmode="decimal" placeholder="0">
   <button class="btn full" id="esAdd" style="margin-top:12px">Adicionar ao estoque</button>
  </div>
@@ -1916,7 +1917,7 @@ function esSugere(){
  const usados=new Set(S.estoque.map(e=>e.pid)),q=norm($('#esBusca').value);
  const sel=$('#esProd').value;
  if(!q){$('#esSug').innerHTML='';return}
- const l=S.menu.filter(m=>!usados.has(m.id)&&(!q||norm(m.nome).includes(q))&&!(sel&&m.id===sel&&norm(m.nome)===q)).slice(0,8);
+ const l=S.menu.filter(m=>isAss(m.cat)&&!usados.has(m.id)&&(!q||norm(m.nome).includes(q))&&!(sel&&m.id===sel&&norm(m.nome)===q)).slice(0,8);
  $('#esSug').innerHTML=l.map(m=>`<button type="button" class="chip" style="display:block;width:100%;text-align:left;margin-top:4px;border-radius:10px" data-sp="${m.id}">${esc(String(m.nome).replace(/\s*\n\s*/g,' '))}${m.venda==='kg'?' <small>(kg)</small>':''}</button>`).join('');
  $('#esSug').querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{
   const m=S.menu.find(x=>x.id===b.dataset.sp);
