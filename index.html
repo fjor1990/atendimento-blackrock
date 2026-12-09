@@ -183,7 +183,42 @@ body.dark .cmitem{background:var(--card)}
 .cmitem .nm{flex:1}
 .cmitem .nm small{color:var(--mut);display:block}
 nav button{font-size:11px;padding:12px 2px}
+#barAdd,#cmFinal{position:fixed;left:12px;right:12px;bottom:68px;z-index:8;border:0;border-radius:16px;background:var(--grn);color:#fff;font-size:18px;font-weight:800;font-family:inherit;padding:16px;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+#barAdd span{background:#fff;color:#1a7a43;border-radius:12px;padding:2px 10px;margin-left:8px;font-size:15px}
+body.hasBar main{padding-bottom:150px}
+body.hasBar #mus{bottom:136px}
+.catico{gap:10px;padding:4px 2px 12px}
+.catgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.catgrid .chip{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 4px;border-radius:20px;font-size:15px;font-weight:800;white-space:normal;text-align:center;line-height:1.1;touch-action:manipulation}
+.catgrid .chip .ci{width:78px;height:78px;border-radius:18px;font-size:46px;background:rgba(127,127,127,.16)}
+.catgrid .chip.on{background:#fff;color:inherit;border-color:var(--bd)}
+body.dark .catgrid .chip.on{background:var(--card);color:var(--ink)}
+.catico .chip{display:flex;flex-direction:column;align-items:center;gap:6px;width:86px;flex:none;padding:8px 4px;border-radius:16px;font-size:13px;font-weight:700;white-space:normal;text-align:center;line-height:1.1}
+.ci{display:flex;align-items:center;justify-content:center;overflow:hidden}
+.catico .chip .ci{width:54px;height:54px;border-radius:14px;font-size:32px;background:rgba(127,127,127,.16)}
+.catico .chip.on .ci{background:rgba(255,255,255,.25)}
+.ci img,.tile .ti img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+.tile .ti{display:block;width:76px;height:76px;line-height:76px;text-align:center;font-size:56px;overflow:hidden;border-radius:18px}
+.tile .ti img{border-radius:18px}
+.fbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.fbtn{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid var(--bd);background:#fff;color:inherit;border-radius:16px;padding:10px 4px;font-size:12px;font-weight:700;text-align:center;line-height:1.1;font-family:inherit}
+body.dark .fbtn{background:var(--card);color:var(--ink)}
+.fbtn .ci{width:46px;height:46px;border-radius:12px;font-size:28px;background:rgba(127,127,127,.16)}
+.fbtn.on{background:var(--red);color:#fff;border-color:var(--red)}
+body.dark .fbtn.on{background:var(--red);color:#fff}
+.fbtn .tb2{position:absolute;top:4px;right:6px;min-width:20px;height:20px;border-radius:10px;background:#e53935;color:#fff;font:800 12px/20px system-ui,sans-serif;font-style:normal;text-align:center;padding:0 5px;box-sizing:border-box;border:2px solid #fff}
+#icoBar{position:fixed;left:0;right:0;top:58px;z-index:7;background:#ffb300;color:#3b2a00;font-weight:700;font-size:14px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+body.icoEdit [data-icon]{outline:2px dashed #ffb300;outline-offset:2px}
+.icoPrev{width:120px;height:120px;border-radius:24px;background:rgba(127,127,127,.18);display:inline-flex;align-items:center;justify-content:center;font-size:64px;overflow:hidden}
+.icoPrev img{width:100%;height:100%;object-fit:cover}
+.cmIcon{container-type:inline-size}
+.cmIcon small{font-size:5cqw}
+.cmIcon b{font-size:10cqw}
+.cmIcon.sm{width:92px;margin-bottom:6px}
+.cmIcon.sm small{display:none}
+.cmIcon.sm b{font-size:14cqw}
 nav button:not([data-v=home]){display:none}
+nav button[data-v=home] .ci{display:inline-flex;width:30px;height:30px;border-radius:8px;vertical-align:middle;margin-right:8px;font-size:22px}
 nav button[data-v=home]{font-size:18px;font-weight:800;padding:16px 4px;color:#fff;background:var(--red);border-top:0}
 nav button[data-v=home].on{border-top:0;padding-top:16px}
 body.home nav{display:none}
@@ -208,14 +243,10 @@ main{padding-bottom:84px}
 .prod .rest.low{color:#e67e22;font-weight:700}.prod .rest.out{color:#e53935;font-weight:800}
 .estAviso{background:#fff3cd;color:#664d03;border-radius:10px;padding:8px 10px;margin-bottom:10px;font-size:13px;font-weight:600}
 body.dark .estAviso{background:#4a3d12;color:#ffe69c}
-#fabDown{position:fixed;right:12px;bottom:140px;width:48px;height:48px;border-radius:50%;border:0;background:var(--grn);color:#fff;z-index:9;box-shadow:0 3px 10px rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:0}
-#fabDown{transition:opacity .2s,transform .2s}#fabDown.off{opacity:0;transform:translateX(70px);pointer-events:none}
-#fabDown svg{width:26px;height:26px}
 #toastEst{position:fixed;left:12px;right:12px;top:70px;z-index:60;background:#e67e22;color:#fff;font-weight:700;font-size:14px;padding:10px 14px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,.4);white-space:pre-line;text-align:center}
 .estit{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px dashed var(--bd)}
 .estit:last-child{border:0}.estit .nm{flex:1}.estit .nm small{display:block;color:var(--mut)}
 .estit .big{font-size:18px;font-weight:800}
-#v-fila>.row .chip{padding:7px 2px;font-size:12px;flex:1}
 .cmIcon{position:relative;width:150px;flex:none;line-height:0}
 .cmIcon img{width:100%;display:block}
 .cmIcon div{position:absolute;left:9.6%;width:33.4%;top:50%;height:37.6%;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;color:#000;font-family:"Courier New",monospace}
@@ -238,21 +269,30 @@ body.dark .estAviso{background:#4a3d12;color:#ffe69c}
 <!-- PEDIDO -->
 <section id="v-home">
  <div class="tiles">
-  <button class="tile t-ped" data-go="pedido"><span class="ti">🛒</span><b>Novo pedido</b></button>
-  <button class="tile t-fila" data-go="fila"><span class="ti">📋</span><b>Fila</b><i class="tb hide" id="tbFila">0</i></button>
-  <button class="tile t-cm" data-go="comanda"><span class="ti">🍽</span><b>Comandas</b><i class="tb hide" id="tbCm">0</i></button>
-  <button class="tile t-card" data-go="cardapio"><span class="ti">📖</span><b>Cardápio</b></button>
-  <button class="tile t-est" data-go="estoque"><span class="ti">📦</span><b>Estoque do dia</b><i class="tb hide" id="tbEst">0</i></button>
-  <button class="tile t-res" data-go="resumo"><span class="ti">📊</span><b>Resumo e backup</b></button>
+  <button class="tile t-ped" data-go="pedido" data-icon="home:pedido"><span class="ti" data-def="🛒">🛒</span><b>Novo pedido</b></button>
+  <button class="tile t-fila" data-go="fila" data-icon="home:fila"><span class="ti" data-def="📋">📋</span><b>Fila</b><i class="tb hide" id="tbFila">0</i></button>
+  <button class="tile t-cm" data-go="comanda" data-icon="home:comanda"><span class="ti" data-def="🍽">🍽</span><b>Comandas</b><i class="tb hide" id="tbCm">0</i></button>
+  <button class="tile t-card" data-go="cardapio" data-icon="home:cardapio"><span class="ti" data-def="📖">📖</span><b>Cardápio</b></button>
+  <button class="tile t-est" data-go="estoque" data-icon="home:estoque"><span class="ti" data-def="📦">📦</span><b>Estoque do dia</b><i class="tb hide" id="tbEst">0</i></button>
+  <button class="tile t-res" data-go="resumo" data-icon="home:resumo"><span class="ti" data-def="📊">📊</span><b>Resumo e backup</b></button>
  </div>
+ <div style="text-align:center;margin-top:16px"><button class="btn sm sec icoToggle" type="button">✏️ Editar ícones dos botões</button></div>
 </section>
 
 <section id="v-pedido" class="hide">
  <div class="estAviso hide" id="estAv1"></div>
- <div class="card">
-  <div class="chips" id="cats"></div>
+ <div class="card" id="catCard">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">Categorias</h2><button class="btn sm sec icoToggle" type="button">✏️ Editar ícones</button></div>
+  <div class="catgrid" id="cats"></div>
+ </div>
+ <div class="card hide" id="prodCard">
+  <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><button class="btn sec sm" id="catVolta" type="button" style="flex:none">← Categorias</button><b id="catTitulo" style="font-size:18px"></b></div>
   <div class="grid" id="prods"></div>
  </div>
+</section>
+
+<section id="v-pedatual" class="hide">
+ <button class="btn sec full" id="btnMais" type="button" style="margin-bottom:10px">＋ Adicionar mais produtos</button>
  <div class="card" id="cardPedido">
   <div class="editbar hide" id="editBar"><span id="editTxt"></span><button class="btn sm sec" id="editX">Descartar edição</button></div>
   <h2>Pedido atual</h2>
@@ -290,11 +330,12 @@ body.dark .estAviso{background:#4a3d12;color:#ffe69c}
 
 <!-- FILA -->
 <section id="v-fila" class="hide">
- <div class="row" style="margin-bottom:10px">
-  <button class="chip on" id="fAtivos">Pedidos em andamento</button>
-  <button class="chip" id="fComandas">Comandas abertas</button>
-  <button class="chip" id="fTodos">Finalizados</button>
+ <div class="fbtns">
+  <button class="fbtn on" id="fAtivos" data-icon="fila:ativos"><span class="ci" data-def="📋">📋</span><b>Pedidos em andamento</b><i class="tb2 hide" id="fbA">0</i></button>
+  <button class="fbtn" id="fComandas" data-icon="fila:comandas"><span class="ci" data-def="🍽">🍽</span><b>Comandas abertas</b><i class="tb2 hide" id="fbC">0</i></button>
+  <button class="fbtn" id="fTodos" data-icon="fila:final"><span class="ci" data-def="✅">✅</span><b>Finalizados</b></button>
  </div>
+ <div style="text-align:right;margin-bottom:8px"><button class="btn sm sec icoToggle" type="button">✏️ Editar ícones</button></div>
  <div id="fila"></div>
 </section>
 
@@ -313,8 +354,12 @@ body.dark .estAviso{background:#4a3d12;color:#ffe69c}
    <button class="btn sec sm" id="cmVoltar" style="flex:none">← Comandas</button>
    <b id="cmTitulo" style="flex:1;text-align:right;font-size:17px"></b>
   </div>
-  <div class="card">
-   <div class="chips" id="cmCats"></div>
+  <div class="card" id="cmCatCard">
+   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">Categorias</h2><button class="btn sm sec icoToggle" type="button">✏️ Editar ícones</button></div>
+   <div class="catgrid" id="cmCats"></div>
+  </div>
+  <div class="card hide" id="cmProdCard">
+   <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><button class="btn sec sm" id="cmCatVolta" type="button" style="flex:none">← Categorias</button><b id="cmCatTitulo" style="font-size:18px"></b></div>
    <div class="grid" id="cmProds"></div>
   </div>
   <div class="card">
@@ -322,8 +367,7 @@ body.dark .estAviso{background:#4a3d12;color:#ffe69c}
    <div id="cmItens"></div>
    <div class="sum"><div class="r tot"><span>Total</span><span id="cmTot">R$ 0,00</span></div></div>
    <div class="row" style="margin-top:12px">
-    <button class="btn dng" id="cmDesc">Descartar</button>
-    <button class="btn grn" id="cmFinal">✔ Confirmar</button>
+    <button class="btn dng" id="cmDesc">Descartar comanda</button>
    </div>
   </div>
  </div>
@@ -408,10 +452,22 @@ body.dark .estAviso{background:#4a3d12;color:#ffe69c}
 </section>
 </main>
 
-<button id="fabDown" class="hide" type="button" aria-label="Ir para finalizar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5l6 6 6-6"/><path d="M6 12l6 6 6-6"/></svg></button>
+<button id="cmFinal" class="hide barfix" type="button">＋ Adicionar à comanda</button>
+<button id="barAdd" class="hide barfix" type="button">🛒 Adicionar ao pedido <span id="barN">0</span></button>
+<div id="icoBar" class="hide"><span>✏️ Toque em um botão para trocar a imagem</span><button class="btn sm" id="icoFim" type="button">Concluir</button></div>
+<div class="modal hide z25" id="icoModal"><div class="sheet">
+ <h2>Imagem do botão</h2>
+ <p class="hintbox" id="icoNome" style="margin-top:0"></p>
+ <div style="text-align:center;margin:10px 0"><div class="icoPrev" id="icoPrev"></div></div>
+ <input type="file" id="icoFile" accept="image/*" class="hide">
+ <button class="btn full" id="icoEsc" type="button">📷 Escolher imagem</button>
+ <button class="btn sec full" id="icoRest" type="button" style="margin-top:8px">↩ Restaurar padrão</button>
+ <button class="btn sec full" id="icoX" type="button" style="margin-top:8px">Fechar</button>
+</div></div>
 <nav>
- <button data-v="home" class="on">🏠 Início</button>
+ <button data-v="home" class="on" data-icon="nav:home"><span class="ci" data-def="🏠">🏠</span><span>Início</span></button>
  <button data-v="pedido">🛒 Pedido</button>
+ <button data-v="pedatual">🧾 Pedido atual</button>
  <button data-v="fila">📋 Fila<span class="badge hide" id="bdg">0</span></button>
  <button data-v="comanda">🍽 Comanda<span class="badge hide" id="bdgCm">0</span></button>
  <button data-v="cardapio">📖 Cardápio</button>
@@ -623,6 +679,7 @@ function migra(){
  if(!S.seq)S.seq={d:'',n:0};
  if(!Array.isArray(S.comandas))S.comandas=[];
  if(!Array.isArray(S.estoque))S.estoque=[];
+ if(!S.icons||typeof S.icons!=='object')S.icons={};
  (S.orders||[]).forEach(o=>{
   if(o.pag==='Fiado / a pagar')o.pag=APAGAR;
   if(o.tipo==='mesa'){o.tipo='balcao';o.ref=o.ref?'Mesa '+o.ref:'Mesa'}
@@ -640,7 +697,7 @@ function save(clean){
 }
 load();
 
-let pesoCm=false,cmId=null,cmCat='Todos',paga='nao',cart=[],cat='Todos',editId=null,filtroFila='ativos',editPed=null,fotoTmp='',pesoProd=null;
+let cmCatAberta=false,cmTocou=false,catAberta=false,pesoCm=false,cmId=null,cmCat='Todos',paga='nao',cart=[],cat='Todos',editId=null,filtroFila='ativos',editPed=null,fotoTmp='',pesoProd=null;
 
 /* pagamento */
 function calcPag(total,pag,r,paga){
@@ -686,20 +743,94 @@ function lerImg(file,max,png,q){
 function vaiPara(v){document.querySelector('nav button[data-v="'+v+'"]').click()}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
- ['home','pedido','fila','comanda','cardapio','estoque','resumo'].forEach(v=>$('#v-'+v).classList.toggle('hide',v!==b.dataset.v));
+ ['home','pedido','pedatual','fila','comanda','cardapio','estoque','resumo'].forEach(v=>$('#v-'+v).classList.toggle('hide',v!==b.dataset.v));
  if(b.dataset.v==='fila')renderFila();
  if(b.dataset.v==='comanda')renderComanda();
  if(b.dataset.v==='estoque')renderEstoque();
- if(b.dataset.v==='pedido')renderProds();
+ if(b.dataset.v==='pedido'){catAberta=false;renderProds()}
+ if(b.dataset.v==='pedatual')renderCart();
  document.body.classList.toggle('home',b.dataset.v==='home');
  updFab();updAvisos();
  if(b.dataset.v==='resumo')renderResumo();
  if(b.dataset.v==='cardapio')renderMenu();
  window.scrollTo(0,0);
 });
-document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>vaiPara(t.dataset.go));
+document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{if(t.dataset.go==='pedido')catAberta=false;vaiPara(t.dataset.go)});
 $('.brand').onclick=()=>vaiPara('home');
 $('#hoje').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'});
+
+/* CATEGORIAS COMO BOTÕES + ÍCONES PERSONALIZADOS */
+const CAT_ICO={todos:'🍽️',lanches:'🍔',bebidas:'🥤',assados:'🍗',porcoes:'🍟',espetinhos:'🍢',pasteis:'🥟',adicionais:'➕',outros:'📦',sobremesas:'🍰',combos:'🍱'};
+const catIco=c=>CAT_ICO[norm(c)]||'🍴';
+const icoSrc=k=>(S.icons&&S.icons[k])||'';
+const icoHtml=(k,def)=>{const s=icoSrc(k);return s?`<img src="${esc(s)}" alt="">`:esc(def)};
+const catBtn=(c,on)=>`<button class="chip ${on?'on':''}" data-c="${esc(c)}" data-icon="cat:${esc(c)}"><span class="ci">${icoHtml('cat:'+c,catIco(c))}</span><span>${esc(c)}</span></button>`;
+function applyIcons(){
+ document.querySelectorAll('[data-icon]').forEach(el=>{
+  const t=el.querySelector('[data-def]');if(!t)return;
+  const s=icoSrc(el.dataset.icon);
+  t.innerHTML=s?`<img src="${esc(s)}" alt="">`:esc(t.dataset.def);
+ });
+}
+let icoEdit=false,icoKey=null,icoDef='';
+function setIcoEdit(v){icoEdit=v;document.body.classList.toggle('icoEdit',v);$('#icoBar').classList.toggle('hide',!v)}
+document.querySelectorAll('.icoToggle').forEach(b=>b.onclick=()=>setIcoEdit(!icoEdit));
+$('#icoFim').onclick=()=>setIcoEdit(false);
+function abreIcoEl(el){
+ const lab=el.querySelector('b,span:not(.ci):not(.ti)');
+ icoKey=el.dataset.icon;
+ const d=el.querySelector('[data-def]');
+ icoDef=d?d.dataset.def:(el.dataset.icon.startsWith('cat:')?catIco(el.dataset.icon.slice(4)):'🔘');
+ $('#icoNome').textContent='Botão: '+(lab?lab.textContent.replace(/\s+/g,' ').trim():icoKey);
+ icoPrevia();
+ $('#icoModal').classList.remove('hide');
+}
+let lpT=null,lpFired=false,lpX=0,lpY=0;
+document.addEventListener('pointerdown',e=>{
+ const el=e.target.closest('[data-icon]');if(!el||el.closest('#cats'))return;
+ lpFired=false;clearTimeout(lpT);lpX=e.clientX;lpY=e.clientY;
+ lpT=setTimeout(()=>{lpFired=true;if(navigator.vibrate)navigator.vibrate(30);abreIcoEl(el)},700);
+},true);
+document.addEventListener('pointermove',e=>{if(lpT&&(Math.abs(e.clientX-lpX)>10||Math.abs(e.clientY-lpY)>10)){clearTimeout(lpT);lpT=null}},true);
+['pointerup','pointercancel'].forEach(t=>document.addEventListener(t,()=>{clearTimeout(lpT);lpT=null},true));
+document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-icon]'))e.preventDefault()},true);
+document.addEventListener('click',e=>{
+ const el=e.target.closest('[data-icon]');if(!el)return;
+ if(lpFired){lpFired=false;e.preventDefault();e.stopPropagation();return}
+ if(!icoEdit)return;
+ e.preventDefault();e.stopPropagation();
+ abreIcoEl(el);
+},true);
+function icoPrevia(){$('#icoPrev').innerHTML=icoHtml(icoKey,icoDef)}
+function icoRefresh(){
+ applyIcons();renderProds();
+ if(cmId&&cmAtual())renderComandaDet();
+}
+$('#icoEsc').onclick=()=>$('#icoFile').click();
+$('#icoX').onclick=()=>$('#icoModal').classList.add('hide');
+$('#icoRest').onclick=()=>{if(S.icons)delete S.icons[icoKey];save();icoPrevia();icoRefresh()};
+$('#icoFile').onchange=e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ const fr=new FileReader();
+ fr.onload=()=>{
+  const im=new Image();
+  im.onload=()=>{
+   const n=192,c=document.createElement('canvas');c.width=c.height=n;
+   const x=c.getContext('2d'),m=Math.min(im.width,im.height);
+   x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,n,n);
+   let d=c.toDataURL('image/webp',.9);if(d.indexOf('data:image/webp')!==0)d=c.toDataURL('image/png');
+   S.icons=S.icons||{};S.icons[icoKey]=d;save();icoPrevia();icoRefresh();
+  };
+  im.onerror=()=>alert('Não consegui abrir essa imagem.');
+  im.src=fr.result;
+ };
+ fr.readAsDataURL(f);
+};
+$('#barAdd').onclick=()=>vaiPara('pedatual');
+$('#btnMais').onclick=()=>vaiPara('pedido');
+$('#cmCatVolta').onclick=()=>{cmCatAberta=false;renderComandaDet();window.scrollTo(0,0)};
+$('#catVolta').onclick=()=>{catAberta=false;renderProds();window.scrollTo(0,0)};
+applyIcons();
 
 /* PEDIDO */
 const CATS_ORDEM=['Lanches','Bebidas','Assados','Porções','Espetinhos','Pastéis','Adicionais'];
@@ -714,17 +845,16 @@ function cats(){
 let dragC=null,dragSup=0;
 (function(){
  const box=$('#cats');
- let timer=null,sx=0,sy=0,el=null,pid=null,px=0;
+ let timer=null,sx=0,sy=0,el=null,pid=null,px=0,py=0;
  const stop=()=>{clearTimeout(timer);timer=null};
- const mover=x=>{
+ const mover=(x,y)=>{
   const chips=[...box.querySelectorAll('.chip')];
   for(const c of chips){
    if(c===dragC||c.dataset.c==='Todos')continue;
    const r=c.getBoundingClientRect();
-   if(x>r.left&&x<r.right){
-    const mid=r.left+r.width/2,esq=chips.indexOf(c)<chips.indexOf(dragC);
-    if(esq&&x<mid)box.insertBefore(dragC,c);
-    else if(!esq&&x>mid)box.insertBefore(dragC,c.nextSibling);
+   if(x>r.left&&x<r.right&&y>r.top&&y<r.bottom){
+    const esq=chips.indexOf(c)<chips.indexOf(dragC);
+    if(esq)box.insertBefore(dragC,c);else box.insertBefore(dragC,c.nextSibling);
     break;
    }
   }
@@ -732,8 +862,8 @@ let dragC=null,dragSup=0;
  const loop=()=>{
   if(!dragC)return;
   const r=box.getBoundingClientRect();
-  if(px<r.left+36)box.scrollLeft-=8;else if(px>r.right-36)box.scrollLeft+=8;
-  mover(px);requestAnimationFrame(loop);
+  if(py<80)window.scrollBy(0,-8);else if(py>window.innerHeight-130)window.scrollBy(0,8);
+  mover(px,py);requestAnimationFrame(loop);
  };
  const fim=()=>{
   stop();
@@ -746,7 +876,7 @@ let dragC=null,dragSup=0;
  box.addEventListener('touchmove',e=>{if(dragC&&e.cancelable)e.preventDefault()},{passive:false});
  box.addEventListener('pointerdown',e=>{
   const b=e.target.closest('.chip');if(!b||b.dataset.c==='Todos')return;
-  stop();sx=px=e.clientX;sy=e.clientY;el=b;pid=e.pointerId;
+  stop();sx=px=e.clientX;sy=py=e.clientY;el=b;pid=e.pointerId;
   timer=setTimeout(()=>{
    timer=null;dragC=el;el.classList.add('drag');
    try{box.setPointerCapture(pid)}catch(_){}
@@ -757,15 +887,17 @@ let dragC=null,dragSup=0;
  box.addEventListener('pointermove',e=>{
   if(timer&&(Math.abs(e.clientX-sx)>8||Math.abs(e.clientY-sy)>8))stop();
   if(!dragC)return;
-  e.preventDefault();px=e.clientX;
+  e.preventDefault();px=e.clientX;py=e.clientY;
  });
  box.addEventListener('pointerup',fim);
  box.addEventListener('pointercancel',fim);
 })();
 function precoTxt(m){return m.venda==='kg'?brl(m.preco)+'/kg':brl(m.preco)}
 function renderProds(){
- $('#cats').innerHTML=cats().map(c=>`<button class="chip ${c===cat?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
- $('#cats').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{if(Date.now()-dragSup<500)return;cat=b.dataset.c;renderProds()});
+ $('#cats').innerHTML=cats().map(c=>catBtn(c,c===cat)).join('');
+ $('#cats').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{if(Date.now()-dragSup<500)return;cat=b.dataset.c;catAberta=true;renderProds();window.scrollTo(0,0)});
+ $('#catCard').classList.toggle('hide',catAberta);$('#prodCard').classList.toggle('hide',!catAberta);
+ $('#catTitulo').textContent=cat;
  const l=S.menu.filter(m=>cat==='Todos'||(cat==='Assados'?isAss(m.cat):(m.cat||'Outros')===cat));
  let h=cat==='Assados'?'<div class="hint">Produtos “/kg”: toque, digite o peso em gramas e o valor é calculado pelo preço do quilo.</div>':'';
  h+=l.length?l.map(m=>`<button class="prod" data-id="${m.id}">${m.foto?`<img src="${esc(m.foto)}" alt="">`:''}<b>${esc(m.nome)}</b><span>${precoTxt(m)}</span>${restTxt(m)}</button>`).join(''):(cat==='Assados'?'<div class="empty">Nenhum assado cadastrado. Cadastre na aba Cardápio com a categoria Assados.</div>':(cat!=='Todos'?'<div class="empty">Nenhum produto em '+esc(cat)+'. Cadastre na aba Cardápio com a categoria '+esc(cat)+'.</div>':'<div class="empty">Cardápio vazio. Cadastre produtos na aba Cardápio.</div>'));
@@ -803,7 +935,7 @@ $('#pAdd').onclick=()=>{
  const m=pesoProd;
  const it={id:'',pid:m.id,nome:m.nome,preco:r2(g/1000*m.preco),qtd:1,obs:'',kg:1,gramas:g,precoKg:m.preco};
  $('#pesoModal').classList.add('hide');pesoProd=null;
- if(pesoCm){pesoCm=false;const c=cmAtual();if(c){c.itens.push(it);save();renderComandaDet();checaEstoque([it.nome])}return}
+ if(pesoCm){pesoCm=false;const c=cmAtual();if(c){c.itens.push(it);cmTocou=true;save();renderComandaDet();checaEstoque([it.nome])}return}
  cart.push(it);renderCart();
 };
 
@@ -820,7 +952,7 @@ function renderCart(){
  el.innerHTML=cart.length?cart.map((c,i)=>c.kg?
   `<div class="item"><div class="nm"><b>${esc(c.nome)}</b> <span style="color:var(--mut)">${brl(c.precoKg)}/kg</span><div class="kgrow"><input class="g" data-i="${i}" inputmode="numeric" value="${c.gramas}"><span>g</span><b class="kgv">${brl(c.preco)}</b></div><input data-i="${i}" class="o" placeholder="Observação (ex.: bem passado)" value="${esc(c.obs)}"></div><div class="qty"><button data-x="${i}">✕</button></div></div>`
   :`<div class="item"><div class="nm"><b>${esc(c.nome)}</b> <span style="color:var(--mut)">${brl(c.preco)}</span><input data-i="${i}" class="o" placeholder="Observação (ex.: sem cebola)" value="${esc(c.obs)}"></div><div class="qty"><button data-m="${i}">−</button><b>${c.qtd}</b><button data-p="${i}">+</button></div></div>`
- ).join(''):'<div class="empty">Toque nos produtos para adicionar</div>';
+ ).join(''):'<div class="empty">Nenhum item. Use “＋ Adicionar mais produtos”.</div>';
  el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const i=+b.dataset.m;cart[i].qtd--;if(cart[i].qtd<=0)cart.splice(i,1);renderCart()});
  el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{cart[+b.dataset.p].qtd++;renderCart()});
  el.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{cart.splice(+b.dataset.x,1);renderCart()});
@@ -829,7 +961,7 @@ function renderCart(){
   const c=cart[+inp.dataset.i];c.gramas=num(inp.value);c.preco=r2(c.gramas/1000*c.precoKg);
   inp.closest('.item').querySelector('.kgv').textContent=brl(c.preco);updTot();
  });
- updTot();updSel();
+ updTot();updSel();updFab();
 }
 function pagoBase(t){const o=editPed&&S.orders.find(x=>x.id===editPed);const p=o?Math.min(pagoDe(o),t):0;return {pago:r2(p),troco:0,falta:Math.max(0,r2(t-p))}}
 function updTot(){
@@ -897,7 +1029,7 @@ function entraEdicao(o){
  aplicaTipo();renderCart();
  $('#editTxt').textContent='Editando '+(o.comanda?'a comanda':'o pedido')+' #'+nn(o.num);
  $('#editBar').classList.remove('hide');$('#btnFinal').textContent='Salvar alterações';
- vaiPara('pedido');
+ vaiPara('pedatual');
  setTimeout(()=>{const c=$('#editBar').closest('.card');if(c)c.scrollIntoView({behavior:'smooth',block:'start'})},60);
 }
 $('#editX').onclick=saiEdicao;
@@ -929,6 +1061,7 @@ function finalizarPedido(){
   S.orders.push(o);
  }
  save();saiEdicao();updBadge();renderProds();checaEstoque(o.itens.map(i=>i.nome));
+ vaiPara(editou?'fila':'pedido');
  abrirTicket(o,editou?numTxt(o)+' atualizado':numTxt(o)+' registrado!');
 }
 $('#btnFinal').onclick=finalizarPedido;
@@ -1298,7 +1431,7 @@ $('#mCanc').onclick=()=>{
 
 /* FILA */
 function ativos(){return S.orders.filter(o=>o.dia===dkey()&&['novo','preparo','pronto'].includes(o.status))}
-function updBadge(){updAvisos();const n=ativos().length;const b=$('#bdg');b.textContent=n;b.classList.toggle('hide',!n);const nc=(S.comandas||[]).length,bc=$('#bdgCm');const tf=$('#tbFila'),tc=$('#tbCm');if(tf){tf.textContent=n;tf.classList.toggle('hide',!n)}if(tc){tc.textContent=nc;tc.classList.toggle('hide',!nc)}if(bc){bc.textContent=nc;bc.classList.toggle('hide',!nc)}checkBanner()}
+function updBadge(){updAvisos();const n=ativos().length;const b=$('#bdg');b.textContent=n;b.classList.toggle('hide',!n);const nc=(S.comandas||[]).length,bc=$('#bdgCm');const fa=$('#fbA'),fc=$('#fbC');if(fa){fa.textContent=n;fa.classList.toggle('hide',!n)}if(fc){fc.textContent=nc;fc.classList.toggle('hide',!nc)}const tf=$('#tbFila'),tc=$('#tbCm');if(tf){tf.textContent=n;tf.classList.toggle('hide',!n)}if(tc){tc.textContent=nc;tc.classList.toggle('hide',!nc)}if(bc){bc.textContent=nc;bc.classList.toggle('hide',!nc)}checkBanner()}
 const fChips=()=>{$('#fAtivos').classList.toggle('on',filtroFila==='ativos');$('#fComandas').classList.toggle('on',filtroFila==='comandas');$('#fTodos').classList.toggle('on',filtroFila==='todos')};
 $('#fAtivos').onclick=()=>{filtroFila='ativos';fChips();renderFila()};
 $('#fComandas').onclick=()=>{filtroFila='comandas';fChips();renderFila()};
@@ -1363,9 +1496,9 @@ const cmTotal=c=>r2(c.itens.reduce((s,i)=>s+i.preco*i.qtd,0));
 function renderComanda(){
  S.comandas.forEach(c=>{if(!c.num)c.num=proxNum()});save();
  if(cmId&&cmAtual()){$('#cmLista').classList.add('hide');$('#cmDet').classList.remove('hide');renderComandaDet();updFab();return}
- cmId=null;$('#cmDet').classList.add('hide');$('#cmLista').classList.remove('hide');
+ cmId=null;cmTocou=false;cmCatAberta=false;$('#cmDet').classList.add('hide');$('#cmLista').classList.remove('hide');
  const l=S.comandas;
- $('#cmAbertas').innerHTML=l.length?l.map(c=>`<div class="cmitem"><div class="nm"><b>#${nn(c.num)} · ${esc(c.nome)}</b><small>${c.itens.reduce((s,i)=>s+(i.kg?1:i.qtd),0)} item(ns) · aberta às ${c.hora}</small></div><b>${brl(cmTotal(c))}</b><div style="display:flex;flex-direction:column;gap:6px"><button class="btn sm" data-co="${c.id}">Abrir</button><button class="btn sm grn" data-cf="${c.id}">Finalizar comanda</button></div></div>`).join(''):'<div class="empty">Nenhuma comanda aberta</div>';
+ $('#cmAbertas').innerHTML=l.length?l.map(c=>`<div class="cmitem"><div class="nm"><div class="cmIcon sm"><img src="${COMANDA_IMG}" alt=""><div><small>COMANDA</small><b>#${nn(c.num)}</b></div></div><b>#${nn(c.num)} · ${esc(c.nome)}</b><small>${c.itens.reduce((s,i)=>s+(i.kg?1:i.qtd),0)} item(ns) · aberta às ${c.hora}</small></div><b>${brl(cmTotal(c))}</b><div style="display:flex;flex-direction:column;gap:6px"><button class="btn sm" data-co="${c.id}">Abrir</button><button class="btn sm grn" data-cf="${c.id}">Finalizar comanda</button></div></div>`).join(''):'<div class="empty">Nenhuma comanda aberta</div>';
  $('#cmAbertas').querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>{cmId=b.dataset.cf;abreFim()});
  $('#cmAbertas').querySelectorAll('[data-co]').forEach(b=>b.onclick=()=>{cmId=b.dataset.co;cmCat='Todos';renderComanda()});
  updBadge();updFab();updAvisos();
@@ -1382,13 +1515,16 @@ $('#cmVoltar').onclick=()=>{cmId=null;renderComanda();window.scrollTo(0,0)};
 function renderComandaDet(){
  const c=cmAtual();if(!c){renderComanda();return}
  $('#cmTitulo').textContent='Comanda #'+nn(c.num)+' · '+c.nome;
- $('#cmCats').innerHTML=cats().map(x=>`<button class="chip ${x===cmCat?'on':''}" data-c="${esc(x)}">${esc(x)}</button>`).join('');
- $('#cmCats').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{cmCat=b.dataset.c;renderComandaDet()});
+ $('#cmCats').innerHTML=cats().map(x=>catBtn(x,x===cmCat)).join('');
+ $('#cmCats').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{cmCat=b.dataset.c;cmCatAberta=true;renderComandaDet();window.scrollTo(0,0)});
+ $('#cmCatCard').classList.toggle('hide',cmCatAberta);$('#cmProdCard').classList.toggle('hide',!cmCatAberta);
+ $('#cmCatTitulo').textContent=cmCat;
  const l=S.menu.filter(m=>cmCat==='Todos'||(cmCat==='Assados'?isAss(m.cat):(m.cat||'Outros')===cmCat));
  $('#cmProds').innerHTML=l.length?l.map(m=>`<button class="prod" data-id="${m.id}">${m.foto?`<img src="${esc(m.foto)}" alt="">`:''}<b>${esc(m.nome)}</b><span>${precoTxt(m)}</span>${restTxt(m)}</button>`).join(''):'<div class="empty">Nenhum produto nesta categoria</div>';
  $('#cmProds').querySelectorAll('.prod').forEach(b=>b.onclick=()=>{
   const m=S.menu.find(x=>x.id===b.dataset.id);if(!m)return;
   if(m.venda==='kg'){pesoCm=true;abrePeso(m);return}
+  cmTocou=true;
   const ex=c.itens.find(i=>i.id===m.id&&!i.obs&&!i.kg);
   if(ex)ex.qtd++;else c.itens.push({id:m.id,nome:m.nome,preco:m.preco,qtd:1,obs:''});
   save();renderComandaDet();checaEstoque([m.nome]);
@@ -1406,7 +1542,7 @@ function renderComandaDet(){
  el.querySelectorAll('[data-cx]').forEach(b=>b.onclick=()=>{c.itens.splice(+b.dataset.cx,1);save();renderComandaDet()});
  el.querySelectorAll('.o').forEach(i=>i.oninput=()=>{c.itens[+i.dataset.n].obs=i.value;save()});
  $('#cmTot').textContent=brl(cmTotal(c));
- updBadge();
+ updBadge();updFab();
 }
 $('#cmDesc').onclick=()=>{
  const c=cmAtual();if(!c)return;
@@ -1542,20 +1678,12 @@ $('#esZera').onclick=()=>{if(!confirm('Limpar todo o estoque do dia?'))return;S.
 
 /* botão flutuante: rolar até finalizar */
 function updFab(){
- const pe=!$('#v-pedido').classList.contains('hide'),co=!$('#v-comanda').classList.contains('hide')&&!$('#cmDet').classList.contains('hide');
- $('#fabDown').classList.toggle('hide',!(pe||co));
+ const pe=!$('#v-pedatual').classList.contains('hide'),menu=!$('#v-pedido').classList.contains('hide'),co=!$('#v-comanda').classList.contains('hide')&&!$('#cmDet').classList.contains('hide');
+ const n=Object.values(qtdMap(cart)).reduce((a,b)=>a+b,0),bar=menu&&n>0;
+ $('#barAdd').classList.toggle('hide',!bar);$('#barN').textContent=n+(n===1?' item':' itens');
+ $('#cmFinal').classList.toggle('hide',!(co&&cmTocou));
+ document.body.classList.toggle('hasBar',bar||co);
 }
-let fabAnc=0;
-window.addEventListener('scroll',()=>{
- const y=window.scrollY||document.documentElement.scrollTop||0,f=$('#fabDown');
- if(y<=5){f.classList.remove('off');fabAnc=y;return}
- if(y>fabAnc+10){f.classList.add('off');fabAnc=y}
- else if(y<fabAnc-10){f.classList.remove('off');fabAnc=y}
-},{passive:true,capture:true});
-$('#fabDown').onclick=()=>{
- const t=!$('#v-pedido').classList.contains('hide')?$('#btnFinal'):$('#cmFinal');
- t.scrollIntoView({behavior:'smooth',block:'center'});
-};
 
 /* CARDÁPIO */
 function lerFoto(file){return lerImg(file,420,false,0.72)}
