@@ -326,6 +326,9 @@ div.voo{display:flex!important;position:fixed;z-index:50;pointer-events:none;bor
 .cmitem>b{flex:none;font-size:20px;letter-spacing:-.02em;align-self:center}
 .cmitem>div:last-child{flex:1;flex-direction:row!important;justify-content:flex-end}
 .cmitem>div:last-child .btn{flex:1;padding:11px 8px}
+#cfgVolta{position:fixed;top:74px;left:12px;z-index:9;border:0;border-radius:999px;padding:9px 16px;font:700 14px/1 inherit;font-family:inherit;background:var(--ink);color:var(--bg);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+#cfgVolta:active{transform:scale(.96)}
+body.cfgVolta main{padding-top:58px}
 main>*{animation:subir .28s ease both}
 @keyframes subir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){main>*{animation:none}}
@@ -604,6 +607,7 @@ body{padding-bottom:92px}
 </div></div>
 
 <!-- AJUSTES -->
+<button id="cfgVolta" class="hide" type="button">← Voltar aos Ajustes</button>
 <div class="modal hide z30" id="pinModal"><div class="sheet" style="max-width:320px">
  <h2>🔒 Área do gerente</h2>
  <p class="hintbox" style="margin-top:0">Digite a senha para abrir os ajustes.</p>
@@ -2002,7 +2006,11 @@ $('#pinX').onclick=()=>$('#pinModal').classList.add('hide');
 $('#pinOk').onclick=()=>{if($('#pinIn').value===pinAtual()){$('#pinModal').classList.add('hide');abreCfg()}else{$('#pinErr').classList.remove('hide');$('#pinIn').value='';$('#pinIn').focus()}};
 $('#pinIn').onkeydown=e=>{if(e.key==='Enter')$('#pinOk').click()};
 $('#cPin').onchange=()=>{S.config.pin=$('#cPin').value.replace(/\D/g,'');save();cfgRender()};
-const fechaCfg=()=>$('#cfgModal').classList.add('hide');
+const fechaCfg=()=>{$('#cfgModal').classList.add('hide');setVolta(true)};
+function setVolta(v){$('#cfgVolta').classList.toggle('hide',!v);document.body.classList.toggle('cfgVolta',v)}
+$('#cfgVolta').onclick=()=>{setVolta(false);setIcoEdit(false);abreCfg()};
+document.querySelector('nav button[data-v=home]').addEventListener('click',()=>setVolta(false));
+$('#icoFim').addEventListener('click',()=>setVolta(false));
 $('#gCard').onclick=()=>{fechaCfg();vaiPara('cardapio')};
 $('#gRes').onclick=()=>{fechaCfg();vaiPara('resumo')};
 $('#gIcoHome').onclick=()=>{fechaCfg();vaiPara('home');setIcoEdit(true)};
