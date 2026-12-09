@@ -1749,9 +1749,7 @@ function cmVoa(b){
  }catch(e){return null}
 }
 function cmDesce(v){
- const alvo=$('#cmConsumo');
- if(alvo){const y=alvo.getBoundingClientRect().top+window.scrollY-70;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})}
- if(!v)return;
+ if(!v)return; /* sem rolagem automática: a tela fica onde está */
  const el=v.el,dx=innerWidth/2-v.x,dy=innerHeight*.55-v.y;
  el.style.transition='none';
  try{
