@@ -329,6 +329,11 @@ div.voo{display:flex!important;position:fixed;z-index:50;pointer-events:none;bor
 #cfgVolta{position:fixed;top:74px;left:12px;z-index:9;border:0;border-radius:999px;padding:9px 16px;font:700 14px/1 inherit;font-family:inherit;background:var(--ink);color:var(--bg);box-shadow:0 6px 18px rgba(0,0,0,.35)}
 #cfgVolta:active{transform:scale(.96)}
 body.cfgVolta main{padding-top:58px}
+.tile,.tile.t-ped,.tile.t-fila,.tile.t-cm,.tile.t-card,.tile.t-est,.tile.t-res{background:#ff5500!important;background-image:none!important;color:#111;box-shadow:0 10px 24px rgba(255,85,0,.28),inset 0 1px 0 rgba(255,255,255,.3)}
+.tile::before{background:radial-gradient(120% 80% at 20% 0%,rgba(255,255,255,.18),transparent 60%)}
+.tile b{text-shadow:none;color:#111}
+.tile .ti{width:84px;height:84px}
+.tile .tb{background:#111;color:#fff}
 main>*{animation:subir .28s ease both}
 @keyframes subir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){main>*{animation:none}}
