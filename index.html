@@ -320,7 +320,7 @@ details.cfgs[open]{padding-bottom:12px}
 .gbtn b{display:block;font-size:15px}.gbtn small{color:var(--mut);font-size:12px}
 .gbtn:active{transform:scale(.98)}
 .modal.z30#pinModal{align-items:center}
-.voo{position:fixed;z-index:50;pointer-events:none;border-radius:16px;background:var(--card) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:42px;box-shadow:0 14px 34px rgba(0,0,0,.45);border:2px solid var(--red);transition:transform .7s cubic-bezier(.45,.05,.25,1),opacity .7s ease-in;opacity:.95}
+div.voo{display:flex!important;position:fixed;z-index:50;pointer-events:none;border-radius:16px;background:var(--card) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:42px;box-shadow:0 14px 34px rgba(0,0,0,.45);border:2px solid var(--red);transition:transform .7s cubic-bezier(.45,.05,.25,1),opacity .7s ease-in;opacity:.95}
 main>*{animation:subir .28s ease both}
 @keyframes subir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){main>*{animation:none}}
@@ -1658,7 +1658,7 @@ $('#cmFinal').onclick=()=>{save();cmId=null;renderComanda();window.scrollTo(0,0)
 let cmUltBtn=null;
 function cmVoa(b){
  try{
-  if(!b||!b.isConnected||matchMedia('(prefers-reduced-motion:reduce)').matches)return null;
+  if(!b||!b.isConnected)return null;
   const r=b.getBoundingClientRect(),img=b.querySelector('img');
   const el=document.createElement('div');el.className='voo';
   el.style.cssText='left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+Math.min(r.height,96)+'px';
@@ -1672,10 +1672,16 @@ function cmDesce(v){
  if(alvo){const y=alvo.getBoundingClientRect().top+window.scrollY-70;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})}
  if(!v)return;
  const el=v.el,dx=innerWidth/2-v.x,dy=innerHeight*.55-v.y;
- requestAnimationFrame(()=>{
-  el.style.transform='translate('+dx+'px,'+dy+'px) scale(.25)';el.style.opacity='.15';
- });
- setTimeout(()=>el.remove(),750);
+ el.style.transition='none';
+ try{
+  const an=el.animate([
+   {transform:'translate(0,0) scale(1)',opacity:1,offset:0},
+   {transform:'translate('+dx*.35+'px,'+(dy*.35-70)+'px) scale(.8)',opacity:1,offset:.35},
+   {transform:'translate('+dx+'px,'+dy+'px) scale(.2)',opacity:.1,offset:1}
+  ],{duration:850,easing:'cubic-bezier(.4,.05,.3,1)',fill:'forwards'});
+  an.onfinish=()=>el.remove();
+ }catch(e){el.remove()}
+ setTimeout(()=>el.remove(),1500);
 }
 $('#cmConfirma').onclick=()=>$('#cmFinal').click();
 $('#cmMais').onclick=()=>{const a=$('#cmCatCard').classList.contains('hide')?$('#cmProdCard'):$('#cmCatCard');window.scrollTo({top:Math.max(0,a.getBoundingClientRect().top+window.scrollY-70),behavior:'smooth'})};
