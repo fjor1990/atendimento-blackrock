@@ -337,6 +337,8 @@ body.cfgVolta main{padding-top:58px}
 .tile,.tile.t-ped,.tile.t-fila,.tile.t-cm,.tile.t-card,.tile.t-est,.tile.t-res{background:#e06a1f!important;box-shadow:0 4px 12px rgba(0,0,0,.28)!important}
 .tile::before{display:none}
 nav button[data-v=home]{background:#e06a1f!important;color:#111!important;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.qm{position:absolute;top:-8px;left:-6px;width:30px;height:30px;border-radius:50%;background:#111;color:#fff;border:2px solid #fff;font:800 20px/24px system-ui,sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.45);z-index:2;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.qm:active{transform:scale(.88);background:#e06a1f}
 main>*{animation:subir .28s ease both}
 @keyframes subir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){main>*{animation:none}}
@@ -1075,7 +1077,27 @@ $('#pAdd').onclick=()=>{
 
 function taxa(){return $('#tipo').value==='delivery'?num($('#taxa').value):0}
 function subtotal(){return r2(cart.reduce((s,c)=>s+c.preco*c.qtd,0))}
-function setQb(b,n){let e=b.querySelector('.qb');if(!n){if(e)e.remove();return}if(!e){e=document.createElement('i');e.className='qb';b.appendChild(e)}e.textContent=n}
+function setQb(b,n){
+ let e=b.querySelector('.qb'),m=b.querySelector('.qm');
+ if(!n){if(e)e.remove();if(m)m.remove();return}
+ if(!e){e=document.createElement('i');e.className='qb';b.appendChild(e)}
+ e.textContent=n;
+ if(!m){
+  m=document.createElement('span');m.className='qm';m.textContent='−';m.setAttribute('role','button');m.setAttribute('aria-label','Diminuir um item');
+  m.onclick=ev=>{ev.stopPropagation();ev.preventDefault();menosItem(b)};
+  b.appendChild(m);
+ }
+}
+/* botão − no canto do produto: tira 1 item (pedido ou comanda) */
+function menosItem(b){
+ const id=b.dataset.id,emCm=!!b.closest('#cmProds');
+ const lista=emCm?(cmAtual()||{}).itens:cart;if(!lista)return;
+ let i=-1;for(let k=lista.length-1;k>=0;k--){if(cartPid(lista[k])===id){i=k;break}}
+ if(i<0)return;
+ const it=lista[i];
+ if(it.kg||it.qtd<=1)lista.splice(i,1);else it.qtd--;
+ if(emCm){save();renderComandaDet();updFab()}else{renderCart();updFab()}
+}
 function qtdMap(itens){const q={};itens.forEach(c=>{const k=cartPid(c);q[k]=(q[k]||0)+(c.kg?1:c.qtd)});return q}
 function updSel(){
  const q=qtdMap(cart);
