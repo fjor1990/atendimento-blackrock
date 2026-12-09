@@ -252,6 +252,66 @@ body.dark .estAviso{background:#4a3d12;color:#ffe69c}
 .cmIcon div{position:absolute;left:9.6%;width:33.4%;top:50%;height:37.6%;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;color:#000;font-family:"Courier New",monospace}
 .cmIcon small{font-size:7.5px;font-weight:700;letter-spacing:.3px}
 .cmIcon b{font-size:15px;font-weight:900}
+/* ===== Tema moderno v1 ===== */
+:root{--bg:#f6f4f1;--card:#fff;--ink:#1d1b1a;--mut:#7a746d;--red:#d62d20;--red2:#b3241a;--grn:#16a34a;--yel:#f59e0b;--blu:#2563eb;--bd:#ece8e3;--r:16px;--sh:0 1px 2px rgba(20,15,10,.05),0 6px 20px rgba(20,15,10,.06)}
+body.dark{--bg:#0f0d0c;--card:#1a1716;--ink:#f3efea;--mut:#a39b92;--bd:#2c2725;--sh:0 1px 2px rgba(0,0,0,.4),0 6px 20px rgba(0,0,0,.35)}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;letter-spacing:-.005em}
+header{padding:12px 16px;border-radius:0 0 22px 22px;box-shadow:0 6px 22px rgba(0,0,0,.18)}
+header[data-cor=vermelho],header:not([data-cor]){background-image:linear-gradient(135deg,#e5392b,#b3241a)}
+#tituloTxt{font-size:19px;letter-spacing:-.02em}
+.gear{background:rgba(255,255,255,.2);backdrop-filter:blur(6px);transition:transform .25s}
+.gear:active{transform:rotate(60deg) scale(.92)}
+main{padding:16px 14px}
+.card{border:0;border-radius:var(--r);box-shadow:var(--sh);padding:16px}
+nav{left:10px;right:10px;bottom:10px;border:1px solid var(--bd);border-radius:22px;box-shadow:0 10px 30px rgba(20,15,10,.18);overflow:hidden;background:rgba(255,255,255,.9);backdrop-filter:blur(14px)}
+body.dark nav{background:rgba(26,23,22,.9)}
+nav button{padding:11px 2px;font-size:12px;font-weight:600;transition:color .2s,background .2s}
+nav button.on{border-top:0;padding-top:11px;color:var(--red);background:color-mix(in srgb,var(--red) 9%,transparent)}
+.btn{border-radius:12px;font-weight:700;transition:transform .12s,box-shadow .2s,filter .2s}
+.btn:not(.sec):not(.dng){box-shadow:0 4px 12px color-mix(in srgb,var(--red) 35%,transparent)}
+.btn:active{transform:scale(.97)}
+input,select,textarea{border-radius:12px;padding:11px 12px;border:1px solid var(--bd);transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--red);box-shadow:0 0 0 3px color-mix(in srgb,var(--red) 18%,transparent)}
+.chip{border-radius:999px;padding:8px 16px;font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.04);transition:all .18s}
+.chip.on{box-shadow:0 4px 12px color-mix(in srgb,var(--red) 35%,transparent)}
+.grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px}
+.prod{border:0;border-radius:var(--r);padding:8px;box-shadow:var(--sh);background:var(--card)}
+.prod img{height:92px;border-radius:12px}
+.prod b{font-weight:700;line-height:1.2}
+.prod span{font-weight:800}
+.prod:active{transform:scale(.97)}
+.prod.sel{border:2px solid var(--red);background:color-mix(in srgb,var(--red) 8%,var(--card));box-shadow:0 8px 20px color-mix(in srgb,var(--red) 25%,transparent)}
+.qty button{border:0;background:color-mix(in srgb,var(--red) 10%,var(--card));color:var(--red);transition:transform .1s}
+.qty button:active{transform:scale(.88)}
+.item{border-bottom:1px solid var(--bd)}
+.item img.mini,.item .mini{border-radius:12px}
+.tag{padding:3px 11px;font-weight:700;letter-spacing:.01em}
+.stat div{background:color-mix(in srgb,var(--red) 6%,var(--card));border-radius:14px;padding:12px}
+.stat b{font-size:22px;letter-spacing:-.02em}
+.sum .tot{letter-spacing:-.02em}
+.sheet{border-radius:22px;padding:18px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.modal{backdrop-filter:blur(4px);background:rgba(10,8,6,.55)}
+.seg{border:0;background:color-mix(in srgb,var(--mut) 14%,transparent);padding:3px;border-radius:12px}
+.seg button{border-radius:9px;background:transparent}
+.seg button.on{background:var(--card);color:var(--red);box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.seg.quick button{border-left:0}
+.banner,.editbar{border-radius:14px}
+#mus{bottom:92px;box-shadow:var(--sh)}
+.tiles{gap:14px;padding-top:10px}
+.tile{border-radius:26px;min-height:156px;box-shadow:0 10px 24px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.28);overflow:hidden;transition:transform .15s,box-shadow .2s}
+.tile::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 20% 0%,rgba(255,255,255,.22),transparent 60%);pointer-events:none}
+.tile b{letter-spacing:-.01em;text-shadow:0 1px 6px rgba(0,0,0,.25)}
+.tile .tb{box-shadow:0 4px 10px rgba(0,0,0,.3)}
+nav{left:50%;right:auto;transform:translateX(-50%);width:min(340px,calc(100% - 28px));border-radius:999px}
+nav button[data-v=home]{font-size:16px;padding:13px 4px;border-radius:999px;background:linear-gradient(135deg,#e5392b,#b3241a)}
+nav button[data-v=home] .ci{width:26px;height:26px;font-size:19px;margin-right:6px}
+.btn:not(.sec):not(.dng){box-shadow:0 3px 10px rgba(0,0,0,.18)}
+.row>*{min-width:0}
+input[type=date]{min-width:0;max-width:100%}
+main>*{animation:subir .28s ease both}
+@keyframes subir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){main>*{animation:none}}
+body{padding-bottom:92px}
 </style>
 </head>
 <body class="home">
