@@ -321,11 +321,11 @@ details.cfgs[open]{padding-bottom:12px}
 .gbtn:active{transform:scale(.98)}
 .modal.z30#pinModal{align-items:center}
 div.voo{display:flex!important;position:fixed;z-index:50;pointer-events:none;border-radius:16px;background:var(--card) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:42px;box-shadow:0 14px 34px rgba(0,0,0,.45);border:2px solid var(--red);transition:transform .7s cubic-bezier(.45,.05,.25,1),opacity .7s ease-in;opacity:.95}
-.cmitem{flex-wrap:wrap;gap:10px}
-.cmitem>.nm{flex:1 1 100%}
-.cmitem>b{flex:none;font-size:20px;letter-spacing:-.02em;align-self:center}
-.cmitem>div:last-child{flex:1 1 150px;flex-direction:column!important;gap:8px!important}
-.cmitem>div:last-child .btn{width:100%;padding:12px 8px}
+.cmitem{display:grid!important;grid-template-columns:1fr auto;grid-template-areas:"n a" "p p";gap:10px 12px;align-items:start}
+.cmitem>.nm{grid-area:n;min-width:0}
+.cmitem>b{grid-area:p;text-align:center;font-size:26px;letter-spacing:-.02em;padding-top:4px;border-top:1px dashed var(--bd)}
+.cmitem>div:last-child{grid-area:a;flex-direction:column!important;gap:6px!important;width:142px}
+.cmitem>div:last-child .btn{width:100%;padding:8px 6px;font-size:13px}
 .ord .acts.col{flex-direction:column;align-items:stretch;gap:8px;min-width:170px}
 .ord .acts.col .btn{width:100%;padding:11px 10px}
 #cfgVolta{position:fixed;top:74px;left:12px;z-index:9;border:0;border-radius:999px;padding:9px 16px;font:700 14px/1 inherit;font-family:inherit;background:var(--ink);color:var(--bg);box-shadow:0 6px 18px rgba(0,0,0,.35)}
