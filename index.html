@@ -466,12 +466,6 @@ body{padding-bottom:92px}
    <h2>Consumo</h2>
    <div id="cmItens"></div>
    <div class="sum"><div class="r tot"><span>Total</span><span id="cmTot">R$ 0,00</span></div></div>
-   <div class="row" style="margin-top:12px">
-    <button class="btn dng" id="cmDesc">Descartar comanda</button>
-   </div>
-   <button class="btn full" id="cmFinaliza" type="button" style="margin-top:10px">💰 Finalizar comanda</button>
-   <button class="btn grn full hide" id="cmConfirma" type="button" style="margin-top:10px">✔ Confirmar</button>
-   <button class="btn sec full" id="cmMais" type="button" style="margin-top:8px">⬆ Adicionar mais produtos</button>
   </div>
  </div>
 </section>
@@ -1713,11 +1707,6 @@ function renderComandaDet(){
  $('#cmTot').textContent=brl(cmTotal(c));
  updBadge();updFab();
 }
-$('#cmDesc').onclick=()=>{
- const c=cmAtual();if(!c)return;
- if(c.itens.length&&!confirm('Descartar a comanda "'+c.nome+'" com '+brl(cmTotal(c))+' lançados? Não dá para recuperar.'))return;
- S.comandas=S.comandas.filter(x=>x.id!==c.id);save();cmId=null;renderComanda();
-};
 $('#cmFinal').onclick=()=>{save();cmId=null;renderComanda();window.scrollTo(0,0)};
 /* comanda: produto voa até o consumo e a tela desce */
 let cmUltBtn=null,pedUltBtn=null;
@@ -1749,9 +1738,6 @@ function cmVoa(b){
  }catch(e){return null}
 }
 function cmDesce(v){pedVoa(v,'#cmFinal')}
-$('#cmConfirma').onclick=()=>$('#cmFinal').click();
-$('#cmFinaliza').onclick=()=>{save();abreFim()};
-$('#cmMais').onclick=()=>{const a=$('#cmCatCard').classList.contains('hide')?$('#cmProdCard'):$('#cmCatCard');window.scrollTo({top:Math.max(0,a.getBoundingClientRect().top+window.scrollY-70),behavior:'smooth'})};
 
 function abreFim(){
  const c=cmAtual();if(!c)return;
@@ -1885,7 +1871,7 @@ function updFab(){
  const pe=!$('#v-pedatual').classList.contains('hide'),menu=!$('#v-pedido').classList.contains('hide'),co=!$('#v-comanda').classList.contains('hide')&&!$('#cmDet').classList.contains('hide');
  const n=Object.values(qtdMap(cart)).reduce((a,b)=>a+b,0),bar=menu&&n>0;
  $('#barAdd').classList.toggle('hide',!bar);$('#barN').textContent=n+(n===1?' item':' itens');
- $('#cmFinal').classList.toggle('hide',!(co&&cmTocou));$('#cmConfirma').classList.toggle('hide',!(co&&cmTocou));
+ $('#cmFinal').classList.toggle('hide',!(co&&cmTocou));
  document.body.classList.toggle('hasBar',bar||co);
 }
 
