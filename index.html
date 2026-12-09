@@ -367,6 +367,13 @@ nav button[data-v=home]{background:#e06a1f!important;color:#111!important;box-sh
 .fbtn{padding:16px 8px!important;gap:10px!important;border-radius:20px!important;font-size:15px!important;min-height:130px;justify-content:center}
 .fbtn .ci{width:72px!important;height:72px!important;border-radius:18px!important;font-size:40px!important}
 .fbtn .tb2{top:8px!important;right:10px!important}
+.ord.fin>h3{cursor:pointer;margin:0;align-items:center}
+.ord.fin>h3::after{content:"⌄";font-size:22px;line-height:1;margin-left:8px;transition:transform .2s;flex:none}
+.ord.fin.open>h3::after{transform:rotate(180deg)}
+.ord.fin>h3>span:last-child{display:none!important}
+.ord.fin.open>h3{margin-bottom:8px}
+.ord.fin:not(.open)>:not(h3){display:none!important}
+.ord.fin:not(.open){padding-top:14px;padding-bottom:14px}
 main>*{animation:subir .28s ease both}
 @keyframes subir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){main>*{animation:none}}
@@ -1628,7 +1635,7 @@ const fChips=()=>{$('#fbtns').classList.toggle('hide',filtroFila==='todos');$('#
 $('#fAtivos').onclick=()=>{filtroFila='ativos';fChips();renderFila()};
 $('#fComandas').onclick=()=>{filtroFila='comandas';fChips();renderFila()};
 
-const cmResAb=new Set();
+const cmResAb=new Set(),finAb=new Set();
 function fcmVal(v){
  const n=brl(v).replace(/^R\$\s*/,'').trim(),t=n.length;
  const fs=t<=5?28:t<=6?25:t<=8?20:16;
@@ -1658,7 +1665,8 @@ function renderFila(){
   const nxt={novo:['preparo','Iniciar preparo','yel'],preparo:['pronto','Marcar pronto','grn'],pronto:['entregue','Entregue','blu']}[o.status];
   const falta=faltaDe(o),canc=o.status==='cancelado';
   const ecls=(o.status==='entregue')?(falta>0?' e-pagar':' e-pago'):'';
-  return `<div class="card ord${ecls}"><h3><span>${o.comanda?'Comanda':'Pedido'} #${nn(o.num)} · ${who}</span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="tag s-${o.status}">${stDe(o)}</span>${(!canc&&falta===0&&o.total>0)?'<span class="tag s-pago">Pago</span>':''}</span></h3>
+  const fin=filtroFila==='todos'?' fin'+(finAb.has(o.id)?' open':''):'';
+  return `<div class="card ord${ecls}${fin}" data-oid="${o.id}"><h3><span>${o.comanda?'Comanda':'Pedido'} #${nn(o.num)} · ${who}</span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="tag s-${o.status}">${stDe(o)}</span>${(!canc&&falta===0&&o.total>0)?'<span class="tag s-pago">Pago</span>':''}</span></h3>
   <div class="obs">${tipoDe(o)} · ${o.hora} · ${esc(o.pag)}${o.end?' · '+esc(o.end):''}</div>
   <ul>${o.itens.map(i=>`<li>${esc(itemTxt(i))}${i.obs?` <span class="obs">(${esc(i.obs)})</span>`:''}</li>`).join('')}</ul>
   ${o.obs?`<div class="obs">Obs: ${esc(o.obs)}</div>`:''}
@@ -1671,6 +1679,7 @@ function renderFila(){
    ${canc?`<button class="btn sm sec" data-a="novo" data-id="${o.id}">Reabrir</button>`:(o.status!=='entregue'?`<button class="btn sm sec" data-a="cancelado" data-id="${o.id}">Cancelar</button>`:'')}
   </div></div>`}).join(''):'<div class="empty">Nenhum pedido '+(filtroFila==='ativos'?'em andamento':'finalizado hoje')+'</div>';
  const get=id=>S.orders.find(x=>x.id===id);
+ $('#fila').querySelectorAll('.ord.fin>h3').forEach(h=>h.onclick=()=>{const c=h.parentNode,id=c.dataset.oid;c.classList.toggle('open');if(c.classList.contains('open'))finAb.add(id);else finAb.delete(id)});
  $('#fila').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
   const o=get(b.dataset.id);
   if(b.dataset.a==='cancelado'&&!confirm('Cancelar '+(o.comanda?'a comanda':'o pedido')+' #'+nn(o.num)+'?'))return;
