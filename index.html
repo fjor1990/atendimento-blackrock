@@ -321,6 +321,11 @@ details.cfgs[open]{padding-bottom:12px}
 .gbtn:active{transform:scale(.98)}
 .modal.z30#pinModal{align-items:center}
 div.voo{display:flex!important;position:fixed;z-index:50;pointer-events:none;border-radius:16px;background:var(--card) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:42px;box-shadow:0 14px 34px rgba(0,0,0,.45);border:2px solid var(--red);transition:transform .7s cubic-bezier(.45,.05,.25,1),opacity .7s ease-in;opacity:.95}
+.cmitem{flex-wrap:wrap;gap:10px}
+.cmitem>.nm{flex:1 1 100%}
+.cmitem>b{flex:none;font-size:20px;letter-spacing:-.02em;align-self:center}
+.cmitem>div:last-child{flex:1;flex-direction:row!important;justify-content:flex-end}
+.cmitem>div:last-child .btn{flex:1;padding:11px 8px}
 main>*{animation:subir .28s ease both}
 @keyframes subir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){main>*{animation:none}}
@@ -442,6 +447,7 @@ body{padding-bottom:92px}
    <div class="row" style="margin-top:12px">
     <button class="btn dng" id="cmDesc">Descartar comanda</button>
    </div>
+   <button class="btn full" id="cmFinaliza" type="button" style="margin-top:10px">💰 Finalizar comanda</button>
    <button class="btn grn full hide" id="cmConfirma" type="button" style="margin-top:10px">✔ Confirmar</button>
    <button class="btn sec full" id="cmMais" type="button" style="margin-top:8px">⬆ Adicionar mais produtos</button>
   </div>
@@ -1542,7 +1548,8 @@ $('#fTodos').onclick=()=>{filtroFila='todos';fChips();renderFila()};
 function renderFila(){
  if(filtroFila==='comandas'){
   const l=S.comandas||[];
-  $('#fila').innerHTML=l.length?l.map(c=>`<div class="card ord"><h3><span>Comanda #${nn(c.num)} · ${esc(c.nome)}</span><b>${brl(cmTotal(c))}</b></h3><div class="obs">Aberta às ${c.hora} · ${c.itens.reduce((s,i)=>s+(i.kg?1:i.qtd),0)} item(ns)</div><ul>${c.itens.map(i=>`<li>${esc(itemTxt(i))}${i.obs?` <span class="obs">(${esc(i.obs)})</span>`:''}</li>`).join('')}</ul><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px"><div class="acts" style="margin:0"><button class="btn sm" data-oc="${c.id}" style="background:#e67e22;color:#fff">Abrir comanda</button></div><div class="cmIcon"><img src="${COMANDA_IMG}" alt=""><div><small>COMANDA</small><b>#${nn(c.num)}</b></div></div></div></div>`).join(''):'<div class="empty">Nenhuma comanda aberta</div>';
+  $('#fila').innerHTML=l.length?l.map(c=>`<div class="card ord"><h3><span>Comanda #${nn(c.num)} · ${esc(c.nome)}</span><b>${brl(cmTotal(c))}</b></h3><div class="obs">Aberta às ${c.hora} · ${c.itens.reduce((s,i)=>s+(i.kg?1:i.qtd),0)} item(ns)</div><ul>${c.itens.map(i=>`<li>${esc(itemTxt(i))}${i.obs?` <span class="obs">(${esc(i.obs)})</span>`:''}</li>`).join('')}</ul><div style="display:flex;justify-content:space-between;align-items:flex-end;gap:8px"><div class="acts" style="margin:0"><button class="btn sm" data-oc="${c.id}" style="background:#e67e22;color:#fff">Abrir comanda</button><button class="btn sm grn" data-fc="${c.id}">💰 Finalizar comanda</button></div><div class="cmIcon"><img src="${COMANDA_IMG}" alt=""><div><small>COMANDA</small><b>#${nn(c.num)}</b></div></div></div></div>`).join(''):'<div class="empty">Nenhuma comanda aberta</div>';
+  $('#fila').querySelectorAll('[data-fc]').forEach(b=>b.onclick=()=>{cmId=b.dataset.fc;abreFim()});
   $('#fila').querySelectorAll('[data-oc]').forEach(b=>b.onclick=()=>{cmId=b.dataset.oc;cmCat='Todos';vaiPara('comanda')});
   return;
  }
@@ -1684,6 +1691,7 @@ function cmDesce(v){
  setTimeout(()=>el.remove(),1500);
 }
 $('#cmConfirma').onclick=()=>$('#cmFinal').click();
+$('#cmFinaliza').onclick=()=>{save();abreFim()};
 $('#cmMais').onclick=()=>{const a=$('#cmCatCard').classList.contains('hide')?$('#cmProdCard'):$('#cmCatCard');window.scrollTo({top:Math.max(0,a.getBoundingClientRect().top+window.scrollY-70),behavior:'smooth'})};
 
 function abreFim(){
@@ -1717,6 +1725,7 @@ function fechaComanda(baixa){
  S.orders.push(o);
  S.comandas=S.comandas.filter(x=>x.id!==c.id);save();
  $('#cmFim').classList.add('hide');cmId=null;renderComanda();updBadge();
+ if(!$('#v-fila').classList.contains('hide'))renderFila();
  abrirTicket(o,numTxt(o)+' fechada');
 }
 $('#cmBaixa').onclick=()=>fechaComanda(true);
