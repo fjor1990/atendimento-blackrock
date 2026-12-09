@@ -462,7 +462,7 @@ body{padding-bottom:92px}
   <button class="fbtn on" id="fAtivos" data-icon="fila:ativos"><span class="ci" data-def="📋">📋</span><b>Pedidos em andamento</b><i class="tb2 hide" id="fbA">0</i></button>
   <button class="fbtn" id="fComandas" data-icon="fila:comandas"><span class="ci" data-def="🍽">🍽</span><b>Comandas abertas</b><i class="tb2 hide" id="fbC">0</i></button>
  </div>
- <div style="text-align:right;margin-bottom:8px"></div>
+ <input id="fBusca" class="hide" type="search" placeholder="🔍 Buscar pelo nome do cliente" autocomplete="off" style="margin-bottom:10px">
  <div id="fila"></div>
 </section>
 
@@ -1631,7 +1631,8 @@ $('#mCanc').onclick=()=>{
 /* FILA */
 function ativos(){return S.orders.filter(o=>o.dia===dkey()&&['novo','preparo','pronto'].includes(o.status))}
 function updBadge(){updAvisos();const n=ativos().length;const nc=(S.comandas||[]).length,b=$('#bdg');b.textContent=n+nc;b.classList.toggle('hide',!(n+nc));const bc=$('#bdgCm');const fa=$('#fbA'),fc=$('#fbC');if(fa){fa.textContent=n;fa.classList.toggle('hide',!n)}if(fc){fc.textContent=nc;fc.classList.toggle('hide',!nc)}const tf=$('#tbFila'),tc=$('#tbCm'),tot=n+nc;if(tf){tf.textContent=tot;tf.classList.toggle('hide',!tot)}if(tc){tc.classList.add('hide')}if(bc){bc.classList.add('hide')}checkBanner()}
-const fChips=()=>{$('#fbtns').classList.toggle('hide',filtroFila==='todos');$('#finT').classList.toggle('hide',filtroFila!=='todos');$('#fAtivos').classList.toggle('on',filtroFila==='ativos');$('#fComandas').classList.toggle('on',filtroFila==='comandas');0};
+let fQ='';
+const fChips=()=>{const bq=$('#fBusca');if(bq){const mostra=filtroFila!=='ativos';bq.classList.toggle('hide',!mostra);if(!mostra||bq.dataset.m!==filtroFila){bq.value='';fQ=''}bq.dataset.m=filtroFila}$('#fbtns').classList.toggle('hide',filtroFila==='todos');$('#finT').classList.toggle('hide',filtroFila!=='todos');$('#fAtivos').classList.toggle('on',filtroFila==='ativos');$('#fComandas').classList.toggle('on',filtroFila==='comandas');0};
 $('#fAtivos').onclick=()=>{filtroFila='ativos';fChips();renderFila()};
 $('#fComandas').onclick=()=>{filtroFila='comandas';fChips();renderFila()};
 
@@ -1641,10 +1642,11 @@ function fcmVal(v){
  const fs=t<=5?28:t<=6?25:t<=8?20:16;
  return '<small>R$</small><b style="font-size:'+fs+'px">'+n+'</b>';
 }
+$('#fBusca').oninput=e=>{fQ=norm(e.target.value.trim());renderFila()};
 function renderFila(){
  if(filtroFila==='comandas'){
-  const l=S.comandas||[];
-  $('#fila').innerHTML=l.length?l.map(c=>`<div class="card ord fcm"><h3><span>Comanda #${nn(c.num)} · ${esc(c.nome)}</span></h3><div class="obs">Aberta às ${c.hora} · ${c.itens.reduce((s,i)=>s+(i.kg?1:i.qtd),0)} item(ns)</div><button type="button" class="resTg" data-rs="${c.id}" aria-expanded="${cmResAb.has(c.id)}"><span>Resumo da comanda</span><svg class="resCh" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5l6 6 6-6M6 12l6 6 6-6"/></svg></button><div class="resBox${cmResAb.has(c.id)?'':' hide'}"><ul>${c.itens.map(i=>`<li>${esc(itemTxt(i))}${i.obs?` <span class="obs">(${esc(i.obs)})</span>`:''}</li>`).join('')}</ul></div><div class="fcmrow"><div class="cmIcon sm"><img src="${COMANDA_IMG}" alt=""><div><small>COMANDA</small><b>#${nn(c.num)}</b></div></div><div class="fcmtot">${fcmVal(cmTotal(c))}</div><div class="acts col" style="margin:0"><button class="btn sm" data-oc="${c.id}" style="background:#e67e22;color:#fff">Abrir comanda</button><button class="btn sm grn" data-fc="${c.id}">💰 Finalizar comanda</button></div></div></div>`).join(''):'<div class="empty">Nenhuma comanda aberta</div>';
+  const l=(S.comandas||[]).filter(c=>!fQ||norm(c.nome||'').includes(fQ));
+  $('#fila').innerHTML=l.length?l.map(c=>`<div class="card ord fcm"><h3><span>Comanda #${nn(c.num)} · ${esc(c.nome)}</span></h3><div class="obs">Aberta às ${c.hora} · ${c.itens.reduce((s,i)=>s+(i.kg?1:i.qtd),0)} item(ns)</div><button type="button" class="resTg" data-rs="${c.id}" aria-expanded="${cmResAb.has(c.id)}"><span>Resumo da comanda</span><svg class="resCh" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5l6 6 6-6M6 12l6 6 6-6"/></svg></button><div class="resBox${cmResAb.has(c.id)?'':' hide'}"><ul>${c.itens.map(i=>`<li>${esc(itemTxt(i))}${i.obs?` <span class="obs">(${esc(i.obs)})</span>`:''}</li>`).join('')}</ul></div><div class="fcmrow"><div class="cmIcon sm"><img src="${COMANDA_IMG}" alt=""><div><small>COMANDA</small><b>#${nn(c.num)}</b></div></div><div class="fcmtot">${fcmVal(cmTotal(c))}</div><div class="acts col" style="margin:0"><button class="btn sm" data-oc="${c.id}" style="background:#e67e22;color:#fff">Abrir comanda</button><button class="btn sm grn" data-fc="${c.id}">💰 Finalizar comanda</button></div></div></div>`).join(''):'<div class="empty">'+(fQ?'Nenhuma comanda encontrada':'Nenhuma comanda aberta')+'</div>';
   $('#fila').querySelectorAll('.resTg').forEach(b=>b.onclick=()=>{
    const id=b.dataset.rs,aberto=!cmResAb.has(id);
    if(aberto)cmResAb.add(id);else cmResAb.delete(id);
@@ -1658,7 +1660,7 @@ function renderFila(){
  const hoje=dkey();
  let l=S.orders.filter(o=>o.dia===hoje);
  if(filtroFila==='ativos')l=l.filter(o=>['novo','preparo','pronto'].includes(o.status));
- else l=l.filter(o=>o.status==='entregue');
+ else l=l.filter(o=>o.status==='entregue'&&(!fQ||norm(o.ref||'').includes(fQ)));
  l=l.slice().sort((a,b)=>filtroFila==='ativos'?a.num-b.num:b.num-a.num);
  $('#fila').innerHTML=l.length?l.map(o=>{
   const who=esc(o.ref||tipoDe(o));
@@ -1677,7 +1679,7 @@ function renderFila(){
    <button class="btn sm sec" data-pr="${o.id}">🧾 Resumo do pedido</button>
    <button class="btn sm sec" data-ed="${o.id}">✏️ Editar</button>
    ${canc?`<button class="btn sm sec" data-a="novo" data-id="${o.id}">Reabrir</button>`:(o.status!=='entregue'?`<button class="btn sm sec" data-a="cancelado" data-id="${o.id}">Cancelar</button>`:'')}
-  </div></div>`}).join(''):'<div class="empty">Nenhum pedido '+(filtroFila==='ativos'?'em andamento':'finalizado hoje')+'</div>';
+  </div></div>`}).join(''):'<div class="empty">Nenhum pedido '+(filtroFila==='ativos'?'em andamento':(fQ?'encontrado':'finalizado hoje'))+'</div>';
  const get=id=>S.orders.find(x=>x.id===id);
  $('#fila').querySelectorAll('.ord.fin>h3').forEach(h=>h.onclick=()=>{const c=h.parentNode,id=c.dataset.oid;c.classList.toggle('open');if(c.classList.contains('open'))finAb.add(id);else finAb.delete(id)});
  $('#fila').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{
