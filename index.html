@@ -320,6 +320,7 @@ details.cfgs[open]{padding-bottom:12px}
 .gbtn b{display:block;font-size:15px}.gbtn small{color:var(--mut);font-size:12px}
 .gbtn:active{transform:scale(.98)}
 .modal.z30#pinModal{align-items:center}
+.voo{position:fixed;z-index:50;pointer-events:none;border-radius:16px;background:var(--card) center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:42px;box-shadow:0 14px 34px rgba(0,0,0,.45);border:2px solid var(--red);transition:transform .7s cubic-bezier(.45,.05,.25,1),opacity .7s ease-in;opacity:.95}
 main>*{animation:subir .28s ease both}
 @keyframes subir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){main>*{animation:none}}
@@ -434,13 +435,15 @@ body{padding-bottom:92px}
    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><button class="btn sec sm" id="cmCatVolta" type="button" style="flex:none">← Categorias</button><b id="cmCatTitulo" style="font-size:18px"></b></div>
    <div class="grid" id="cmProds"></div>
   </div>
-  <div class="card">
+  <div class="card" id="cmConsumo">
    <h2>Consumo</h2>
    <div id="cmItens"></div>
    <div class="sum"><div class="r tot"><span>Total</span><span id="cmTot">R$ 0,00</span></div></div>
    <div class="row" style="margin-top:12px">
     <button class="btn dng" id="cmDesc">Descartar comanda</button>
    </div>
+   <button class="btn grn full hide" id="cmConfirma" type="button" style="margin-top:10px">✔ Confirmar</button>
+   <button class="btn sec full" id="cmMais" type="button" style="margin-top:8px">⬆ Adicionar mais produtos</button>
   </div>
  </div>
 </section>
@@ -1035,7 +1038,7 @@ $('#pAdd').onclick=()=>{
  const m=pesoProd;
  const it={id:'',pid:m.id,nome:m.nome,preco:r2(g/1000*m.preco),qtd:1,obs:'',kg:1,gramas:g,precoKg:m.preco};
  $('#pesoModal').classList.add('hide');pesoProd=null;
- if(pesoCm){pesoCm=false;const c=cmAtual();if(c){c.itens.push(it);cmTocou=true;save();renderComandaDet();checaEstoque([it.nome])}return}
+ if(pesoCm){pesoCm=false;const c=cmAtual();if(c){c.itens.push(it);cmTocou=true;const voo=cmVoa(cmUltBtn);save();renderComandaDet();checaEstoque([it.nome]);cmDesce(voo)}return}
  cart.push(it);renderCart();
 };
 
@@ -1623,11 +1626,12 @@ function renderComandaDet(){
  $('#cmProds').innerHTML=l.length?l.map(m=>`<button class="prod" data-id="${m.id}">${m.foto?`<img src="${esc(m.foto)}" alt="">`:''}<b>${esc(m.nome)}</b><span>${precoTxt(m)}</span>${restTxt(m)}</button>`).join(''):'<div class="empty">Nenhum produto nesta categoria</div>';
  $('#cmProds').querySelectorAll('.prod').forEach(b=>b.onclick=()=>{
   const m=S.menu.find(x=>x.id===b.dataset.id);if(!m)return;
-  if(m.venda==='kg'){pesoCm=true;abrePeso(m);return}
+  if(m.venda==='kg'){pesoCm=true;cmUltBtn=b;abrePeso(m);return}
   cmTocou=true;
   const ex=c.itens.find(i=>i.id===m.id&&!i.obs&&!i.kg);
   if(ex)ex.qtd++;else c.itens.push({id:m.id,nome:m.nome,preco:m.preco,qtd:1,obs:''});
-  save();renderComandaDet();checaEstoque([m.nome]);
+  const voo=cmVoa(b);
+  save();renderComandaDet();checaEstoque([m.nome]);cmDesce(voo);
  });
  const qm=qtdMap(c.itens);
  $('#cmProds').querySelectorAll('.prod').forEach(b=>{b.classList.toggle('sel',!!qm[b.dataset.id]);setQb(b,qm[b.dataset.id])});
@@ -1650,6 +1654,32 @@ $('#cmDesc').onclick=()=>{
  S.comandas=S.comandas.filter(x=>x.id!==c.id);save();cmId=null;renderComanda();
 };
 $('#cmFinal').onclick=()=>{save();cmId=null;renderComanda();window.scrollTo(0,0)};
+/* comanda: produto voa até o consumo e a tela desce */
+let cmUltBtn=null;
+function cmVoa(b){
+ try{
+  if(!b||!b.isConnected||matchMedia('(prefers-reduced-motion:reduce)').matches)return null;
+  const r=b.getBoundingClientRect(),img=b.querySelector('img');
+  const el=document.createElement('div');el.className='voo';
+  el.style.cssText='left:'+r.left+'px;top:'+r.top+'px;width:'+r.width+'px;height:'+Math.min(r.height,96)+'px';
+  if(img)el.style.backgroundImage='url("'+img.src+'")';else el.textContent='🍽';
+  document.body.appendChild(el);
+  return {el,x:r.left+r.width/2,y:r.top+Math.min(r.height,96)/2};
+ }catch(e){return null}
+}
+function cmDesce(v){
+ const alvo=$('#cmConsumo');
+ if(alvo){const y=alvo.getBoundingClientRect().top+window.scrollY-70;window.scrollTo({top:Math.max(0,y),behavior:'smooth'})}
+ if(!v)return;
+ const el=v.el,dx=innerWidth/2-v.x,dy=innerHeight*.55-v.y;
+ requestAnimationFrame(()=>{
+  el.style.transform='translate('+dx+'px,'+dy+'px) scale(.25)';el.style.opacity='.15';
+ });
+ setTimeout(()=>el.remove(),750);
+}
+$('#cmConfirma').onclick=()=>$('#cmFinal').click();
+$('#cmMais').onclick=()=>{const a=$('#cmCatCard').classList.contains('hide')?$('#cmProdCard'):$('#cmCatCard');window.scrollTo({top:Math.max(0,a.getBoundingClientRect().top+window.scrollY-70),behavior:'smooth'})};
+
 function abreFim(){
  const c=cmAtual();if(!c)return;
  if(!c.itens.length){alert('A comanda está vazia.');cmId=null;return}
@@ -1781,7 +1811,7 @@ function updFab(){
  const pe=!$('#v-pedatual').classList.contains('hide'),menu=!$('#v-pedido').classList.contains('hide'),co=!$('#v-comanda').classList.contains('hide')&&!$('#cmDet').classList.contains('hide');
  const n=Object.values(qtdMap(cart)).reduce((a,b)=>a+b,0),bar=menu&&n>0;
  $('#barAdd').classList.toggle('hide',!bar);$('#barN').textContent=n+(n===1?' item':' itens');
- $('#cmFinal').classList.toggle('hide',!(co&&cmTocou));
+ $('#cmFinal').classList.toggle('hide',!(co&&cmTocou));$('#cmConfirma').classList.toggle('hide',!(co&&cmTocou));
  document.body.classList.toggle('hasBar',bar||co);
 }
 
