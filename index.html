@@ -450,7 +450,8 @@ body{padding-bottom:92px}
 
 <!-- FILA -->
 <section id="v-fila" class="hide">
- <div class="fbtns">
+ <h2 id="finT" class="hide" style="margin:4px 2px 12px">✅ Finalizados</h2>
+ <div class="fbtns" id="fbtns">
   <button class="fbtn on" id="fAtivos" data-icon="fila:ativos"><span class="ci" data-def="📋">📋</span><b>Pedidos em andamento</b><i class="tb2 hide" id="fbA">0</i></button>
   <button class="fbtn" id="fComandas" data-icon="fila:comandas"><span class="ci" data-def="🍽">🍽</span><b>Comandas abertas</b><i class="tb2 hide" id="fbC">0</i></button>
  </div>
@@ -1623,7 +1624,7 @@ $('#mCanc').onclick=()=>{
 /* FILA */
 function ativos(){return S.orders.filter(o=>o.dia===dkey()&&['novo','preparo','pronto'].includes(o.status))}
 function updBadge(){updAvisos();const n=ativos().length;const nc=(S.comandas||[]).length,b=$('#bdg');b.textContent=n+nc;b.classList.toggle('hide',!(n+nc));const bc=$('#bdgCm');const fa=$('#fbA'),fc=$('#fbC');if(fa){fa.textContent=n;fa.classList.toggle('hide',!n)}if(fc){fc.textContent=nc;fc.classList.toggle('hide',!nc)}const tf=$('#tbFila'),tc=$('#tbCm'),tot=n+nc;if(tf){tf.textContent=tot;tf.classList.toggle('hide',!tot)}if(tc){tc.classList.add('hide')}if(bc){bc.classList.add('hide')}checkBanner()}
-const fChips=()=>{$('#fAtivos').classList.toggle('on',filtroFila==='ativos');$('#fComandas').classList.toggle('on',filtroFila==='comandas');0};
+const fChips=()=>{$('#fbtns').classList.toggle('hide',filtroFila==='todos');$('#finT').classList.toggle('hide',filtroFila!=='todos');$('#fAtivos').classList.toggle('on',filtroFila==='ativos');$('#fComandas').classList.toggle('on',filtroFila==='comandas');0};
 $('#fAtivos').onclick=()=>{filtroFila='ativos';fChips();renderFila()};
 $('#fComandas').onclick=()=>{filtroFila='comandas';fChips();renderFila()};
 
