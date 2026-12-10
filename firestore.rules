@@ -1,0 +1,14 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Os dados de cada loja ficam em lojas/{codigo}/d/{documento}.
+    // Quem não souber o código da loja não consegue listar nem ler nada.
+    match /lojas/{loja}/d/{doc} {
+      allow read: if true;
+      allow create, update: if request.resource.data.keys().hasOnly(['t','k','j','u'])
+                            && request.resource.data.j is string
+                            && request.resource.data.j.size() < 900000;
+      allow delete: if true;
+    }
+  }
+}

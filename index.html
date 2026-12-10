@@ -385,7 +385,7 @@ body{padding-bottom:92px}
  <canvas id="fag" class="hide"></canvas>
  <div class="brand">
   <img id="logoImg" class="hide" alt="">
-  <div><div id="tituloTxt">Atendimento Black Rock</div><small id="hoje"></small></div>
+  <div><div id="tituloTxt">Atendimento Black Rock</div><small><span id="hoje"></span><span id="syTag"></span></small></div>
  </div>
  <button class="gear" id="btnCfg" aria-label="Ajustes">⚙</button>
 </header>
@@ -766,6 +766,17 @@ body{padding-bottom:92px}
   <button class="btn blu sm" id="iTeste">Imprimir teste</button>
  </div>
 </details>
+<details class="cfgs"><summary>☁ Sincronizar aparelhos</summary>
+ <p class="hintbox">Use o <b>mesmo código</b> em todos os aparelhos da loja para que pedidos, comandas, cardápio e estoque fiquem iguais em todos, sem precisar de backup. Guarde o código só para a equipe: quem tem o código acessa os dados.</p>
+ <label>Código da loja</label>
+ <input id="syCode" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Toque em Gerar código ou digite o código da loja">
+ <div class="row" style="margin-top:8px">
+  <button class="btn sec sm" id="syGen" type="button">Gerar código</button>
+  <button class="btn grn sm" id="syOn" type="button">Ativar sincronização</button>
+  <button class="btn dng sm hide" id="syOff" type="button">Desligar</button>
+ </div>
+ <p class="hintbox" id="syStatus">Sincronização desligada.</p>
+</details>
 <details class="cfgs"><summary>🔒 Senha do gerente</summary>
  <p class="hintbox">Senha pedida ao tocar na engrenagem. Padrão: 1234 — troque por uma só sua. Deixe em branco para não pedir senha.</p>
  <label>Senha (números)</label><input id="cPin" inputmode="numeric" maxlength="8" autocomplete="off">
@@ -855,10 +866,11 @@ function load(){
  if(!S||!S.menu){S=JSON.parse(JSON.stringify(seed))}
  migra();
 }
-let memOnly=false;
+let memOnly=false,syHook=null;
 function save(clean){
  S.meta=S.meta||{};S.meta.dirty=!clean;
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!memOnly){memOnly=true;alert('Atenção: não foi possível salvar no aparelho (espaço cheio ou navegação anônima). Os dados serão perdidos ao fechar a página.')}}
+ if(syHook)syHook();
 }
 load();
 
@@ -2415,6 +2427,181 @@ function qrRaster(v,cols){const q=QRC.make(v),m=q.n+8,sc=Math.max(1,Math.floor((
  for(let y=0;y<px;y++)for(let xb=0;xb<bw;xb++){let b=0;for(let k=0;k<8;k++){const xx=xb*8+k;if(xx<px){const mi=Math.floor(xx/sc)-4,mj=Math.floor(y/sc)-4;if(mi>=0&&mi<q.n&&mj>=0&&mj<q.n&&q.get(mi,mj))b|=0x80>>k}}out.push(b)}return out}
 
 ['#cPixChave','#cPixNome','#cPixCid'].forEach(id=>$(id).oninput=()=>{S.config.pix={chave:$('#cPixChave').value.trim(),nome:$('#cPixNome').value.trim(),cidade:$('#cPixCid').value.trim()};save()});
+
+/* ===== SINCRONIZAÇÃO ENTRE APARELHOS (Firebase Firestore) ===== */
+const SYK='br_sync_v1',SYKN='br_sync_known';
+const CFG_SYNC=['titulo','logo','fundo','papel','corTopo','pin','pix','catOrdem','catsExtra','catsOcultas'];
+const SY={code:'',ref:null,known:{},unsub:null,st:'off',timer:null,ready:false,reconciled:false,ord:{},msg:''};
+const syHash=str=>{let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))|0;return h+':'+str.length};
+const syId=(t,k)=>t+'~'+encodeURIComponent(String(k));
+const syNewer=(a,b)=>!b||(!!a&&(a.d>b.d||(a.d===b.d&&a.n>b.n)));
+function syUnits(){
+ const u={};
+ const put=(t,k,v)=>{u[syId(t,k)]={t,k:String(k),j:JSON.stringify(v)}};
+ S.menu.forEach((m,i)=>put('menu',m.id,Object.assign({},m,{_o:i})));
+ S.orders.forEach(o=>put('orders',o.id,o));
+ S.comandas.forEach(c=>put('comandas',c.id,c));
+ S.estoque.forEach((e,i)=>put('estoque',e.id||e.pid,Object.assign({},e,{_o:i})));
+ Object.keys(S.icons||{}).forEach(k=>put('icons',k,S.icons[k]));
+ CFG_SYNC.forEach(k=>{if(S.config&&S.config[k]!==undefined)put('cfg',k,S.config[k])});
+ put('seq','seq',S.seq);put('seq','seqC',S.seqC||{d:'',n:0});
+ return u;
+}
+function syKnownSave(){try{localStorage.setItem(SYKN,JSON.stringify(SY.known))}catch(e){}}
+function syPersistS(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function syStatus(st,msg){
+ SY.st=st;SY.msg=msg||'';
+ const tx={off:'',conectando:'☁ conectando…',ok:'☁ sincronizado',offline:'☁ sem internet',erro:'☁ erro'}[st]||'';
+ const t=$('#syTag');if(t){t.textContent=tx?' · '+tx:'';t.dataset.st=st}
+ const s=$('#syStatus');if(s){
+  s.textContent=({off:'Sincronização desligada.',conectando:'Conectando…',ok:'✅ Sincronizado. Este aparelho usa os mesmos dados da loja.',offline:'Sem internet no momento. Tudo continua funcionando e sincroniza quando a conexão voltar.',erro:'⚠️ Erro: '+(msg||'veja a conexão')})[st]||'';
+ }
+ if(SY.code){const e=$('#syCode');if(e&&e.value!==SY.code)e.value=SY.code}
+ const on=SY.code&&st!=='off';
+ ['#syCode'].forEach(i=>{const e=$(i);if(e){e.readOnly=!!on}});
+ const a=$('#syOn'),d=$('#syOff'),g=$('#syGen');
+ if(a)a.classList.toggle('hide',!!on);if(g)g.classList.toggle('hide',!!on);if(d)d.classList.toggle('hide',!on);
+}
+function syErr(e){console.warn('sync',e);syStatus('erro',(e&&(e.code||e.message))||String(e))}
+function syPush(){
+ if(!SY.ref||!SY.ready)return;
+ const cur=syUnits();let n=0;
+ Object.keys(cur).forEach(id=>{
+  const c=cur[id],h=syHash(c.j);
+  if(SY.known[id]!==h){
+   SY.known[id]=h;n++;
+   SY.ref.doc(id).set({t:c.t,k:c.k,j:c.j,u:Date.now()}).catch(e=>{delete SY.known[id];syKnownSave();syErr(e)});
+  }
+ });
+ Object.keys(SY.known).forEach(id=>{
+  if(!cur[id]){
+   const h=SY.known[id];delete SY.known[id];n++;
+   SY.ref.doc(id).delete().catch(e=>{SY.known[id]=h;syKnownSave();syErr(e)});
+  }
+ });
+ if(n)syKnownSave();
+}
+syHook=()=>{if(!SY.ref)return;clearTimeout(SY.timer);SY.timer=setTimeout(syPush,400)};
+function byOrd(pref){return (a,b)=>((SY.ord[pref+'~'+encodeURIComponent(String(a.id||a.pid))]??1e9)-(SY.ord[pref+'~'+encodeURIComponent(String(b.id||b.pid))]??1e9))}
+function syApply(t,k,v,id){
+ const up=(arr,item)=>{const i=arr.findIndex(x=>x.id===item.id);if(i>=0)arr[i]=item;else arr.push(item)};
+ if(t==='menu'||t==='estoque'){SY.ord[id]=v._o;delete v._o;up(t==='menu'?S.menu:S.estoque,v);return}
+ if(t==='orders'){up(S.orders,v);return}
+ if(t==='comandas'){up(S.comandas,v);return}
+ if(t==='icons'){S.icons[k]=v;return}
+ if(t==='cfg'){S.config[k]=v;return}
+ if(t==='seq'){const key=k==='seqC'?'seqC':'seq';if(!S[key]||syNewer(v,S[key]))S[key]=v}
+}
+function syRemove(t,k){
+ if(t==='menu')S.menu=S.menu.filter(x=>x.id!==k);
+ else if(t==='estoque')S.estoque=S.estoque.filter(x=>(x.id||x.pid)!==k);
+ else if(t==='orders')S.orders=S.orders.filter(x=>x.id!==k);
+ else if(t==='comandas')S.comandas=S.comandas.filter(x=>x.id!==k);
+ else if(t==='icons')delete S.icons[k];
+ else if(t==='cfg')delete S.config[k];
+}
+function syRefresh(){
+ try{
+  S.menu.sort(byOrd('menu'));S.estoque.sort(byOrd('estoque'));
+  syPersistS();renderHeader();updBadge();
+  const on=document.querySelector('nav button.on'),v=on&&on.dataset.v;
+  if(v==='fila')renderFila();else if(v==='comanda')renderComanda();else if(v==='estoque')renderEstoque();
+  else if(v==='pedido')renderProds();else if(v==='cardapio')renderMenu();else if(v==='resumo')renderResumo();
+ }catch(e){console.warn(e)}
+}
+function syOnSnap(snap){
+ let ch=false;
+ snap.docChanges().forEach(c=>{
+  const d=c.doc,id=d.id,hp=d.metadata&&d.metadata.hasPendingWrites;
+  if(c.type==='removed'){
+   if(SY.known[id]!==undefined&&!hp){const x=id.indexOf('~');syRemove(id.slice(0,x),decodeURIComponent(id.slice(x+1)));delete SY.known[id];ch=true}
+   return;
+  }
+  if(hp)return;
+  const x=d.data();if(!x||typeof x.j!=='string')return;
+  const h=syHash(x.j);
+  if(SY.known[id]===h)return;
+  try{syApply(x.t,x.k,JSON.parse(x.j),id)}catch(e){console.warn(e);return}
+  SY.known[id]=h;ch=true;
+ });
+ if(!snap.metadata.fromCache&&!SY.reconciled){
+  SY.reconciled=true;
+  const ids=new Set(snap.docs.map(d=>d.id)),cur=syUnits();
+  Object.keys(SY.known).forEach(id=>{
+   if(ids.has(id))return;
+   if(cur[id]&&syHash(cur[id].j)===SY.known[id]){const x=id.indexOf('~');syRemove(id.slice(0,x),decodeURIComponent(id.slice(x+1)));ch=true}
+   delete SY.known[id];
+  });
+ }
+ if(ch){syKnownSave();syRefresh()}
+ syStatus(snap.metadata.fromCache?'offline':'ok');
+ clearTimeout(SY.timer);SY.timer=setTimeout(syPush,200);
+}
+function syLoadSdk(){
+ return new Promise((res,rej)=>{
+  if(window.firebase&&firebase.firestore&&window.FB_CONFIG)return res();
+  const add=(src,cb)=>{const s=document.createElement('script');s.src=src;s.onload=cb;s.onerror=()=>rej(new Error('Não foi possível carregar '+src));document.head.appendChild(s)};
+  add('fb-config.js',()=>add('vendor/firebase-app-compat.js',()=>add('vendor/firebase-firestore-compat.js',res)));
+ });
+}
+let syDb=null;
+async function syInit(code){
+ await syLoadSdk();
+ if(!window.FB_CONFIG||!FB_CONFIG.apiKey)throw new Error('Falta preencher o arquivo fb-config.js com os dados do Firebase.');
+ if(!firebase.apps.length)firebase.initializeApp(FB_CONFIG);
+ if(!syDb){
+  syDb=firebase.firestore();
+  try{syDb.settings({ignoreUndefinedProperties:true,experimentalAutoDetectLongPolling:true,merge:true})}catch(e){}
+  try{await syDb.enablePersistence({synchronizeTabs:true})}catch(e){}
+ }
+ return syDb.collection('lojas').doc(code).collection('d');
+}
+function syListen(){
+ if(SY.unsub)SY.unsub();
+ SY.reconciled=false;SY.ready=true;
+ SY.unsub=SY.ref.onSnapshot({includeMetadataChanges:true},syOnSnap,syErr);
+}
+async function syAtivar(code){
+ code=String(code||'').trim();
+ if(!/^[A-Za-z0-9_-]{8,40}$/.test(code)){alert('O código deve ter de 8 a 40 letras ou números (sem espaços). Toque em "Gerar código" para criar um.');return}
+ syStatus('conectando');
+ try{
+  const ref=await syInit(code);
+  const snap=await ref.get({source:'server'});
+  if(snap.empty){
+   SY.known={};SY.ref=ref;SY.code=code;
+  }else{
+   if(!confirm('Já existem dados da loja na nuvem com esse código.\n\nEste aparelho vai passar a usar os dados da nuvem e os dados que estão aqui (pedidos, comandas, cardápio) serão SUBSTITUÍDOS.\n\nFaça um backup antes se quiser guardar os dados deste aparelho. Continuar?')){syStatus('off');return}
+   const keep={};Object.keys(S.config||{}).forEach(k=>{if(!CFG_SYNC.includes(k))keep[k]=S.config[k]});
+   S={menu:[],orders:[],comandas:[],estoque:[],icons:{},config:keep,seq:{d:'',n:0},seqC:{d:'',n:0},meta:S.meta||{}};
+   SY.known={};SY.ord={};
+   snap.docs.forEach(d=>{const x=d.data();try{syApply(x.t,x.k,JSON.parse(x.j),d.id);SY.known[d.id]=syHash(x.j)}catch(e){}});
+   migra();SY.ref=ref;SY.code=code;syKnownSave();syRefresh();
+  }
+  localStorage.setItem(SYK,JSON.stringify({code}));
+  syKnownSave();syListen();syPush();
+ }catch(e){SY.ref=null;SY.code='';SY.ready=false;syErr(e)}
+}
+function syDesativar(){
+ if(!confirm('Desligar a sincronização neste aparelho? Os dados ficam salvos aqui, mas deixam de ser compartilhados.'))return;
+ if(SY.unsub)SY.unsub();SY.unsub=null;SY.ref=null;SY.ready=false;SY.code='';SY.known={};
+ localStorage.removeItem(SYK);localStorage.removeItem(SYKN);
+ syStatus('off');
+}
+async function syBoot(){
+ let st=null;try{st=JSON.parse(localStorage.getItem(SYK)||'null')}catch(e){}
+ if(!st||!st.code){syStatus('off');return}
+ try{SY.known=JSON.parse(localStorage.getItem(SYKN)||'{}')}catch(e){SY.known={}}
+ SY.code=st.code;syStatus('conectando');
+ try{SY.ref=await syInit(st.code);syListen()}catch(e){SY.ref=null;SY.ready=false;syErr(e)}
+}
+function syGen(){const a='abcdefghjkmnpqrstuvwxyz23456789';let s='';const r=new Uint32Array(12);crypto.getRandomValues(r);r.forEach(n=>s+=a[n%a.length]);return s}
+$('#syGen').onclick=()=>{$('#syCode').value=syGen()};
+$('#syOn').onclick=()=>syAtivar($('#syCode').value);
+$('#syOff').onclick=syDesativar;
+window.addEventListener('online',()=>{if(SY.ref)syPush()});
+syBoot();
+
 })();
 </script>
 </body>
