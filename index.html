@@ -374,6 +374,7 @@ nav button[data-v=home]{background:#e06a1f!important;color:#111!important;box-sh
 .ord.fin.open>h3{margin-bottom:8px}
 .ord.fin:not(.open)>:not(h3){display:none!important}
 .ord.fin:not(.open){padding-top:14px;padding-bottom:14px}
+.tag.s-teste{background:#1e88e5!important;color:#fff!important}
 main>*{animation:subir .28s ease both}
 @keyframes subir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){main>*{animation:none}}
@@ -389,6 +390,7 @@ body{padding-bottom:92px}
  </div>
  <button class="gear" id="btnCfg" aria-label="Ajustes">⚙</button>
 </header>
+<div class="hide" id="testeBar" style="background:#1e88e5;color:#fff;padding:9px 16px;font-weight:800;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between"><span>🧪 MODO TESTE ligado: os pedidos feitos agora não entram no resumo nem no estoque.</span><button class="btn sm" id="testeOff" type="button" style="background:#fff;color:#1e88e5">Desligar</button></div>
 <div class="banner hide" id="banner"><span id="bannerTxt"></span><button class="btn sm" id="bannerBtn">Fazer backup</button></div>
 <main>
 
@@ -766,6 +768,13 @@ body{padding-bottom:92px}
   <button class="btn blu sm" id="iTeste">Imprimir teste</button>
  </div>
 </details>
+<details class="cfgs"><summary>🧪 Pedido teste e limpeza</summary>
+ <p class="hintbox">Com o <b>modo teste</b> ligado, os pedidos que você fizer ficam marcados como TESTE (em azul) e <b>não entram no resumo, no estoque nem nos relatórios</b>. Depois é só apagar os testes.</p>
+ <button class="btn blu full" id="testeTg" type="button">🧪 Ligar modo teste</button>
+ <button class="btn sec full" id="testeLimpa" type="button" style="margin-top:8px">Apagar só os pedidos de teste</button>
+ <p class="hintbox" style="margin-top:14px">Para começar do zero (por exemplo, antes de abrir a loja):</p>
+ <button class="btn dng full" id="limpaTudo" type="button">🗑 Apagar TODOS os pedidos e comandas</button>
+</details>
 <details class="cfgs"><summary>☁ Sincronizar aparelhos</summary>
  <p class="hintbox">Use o <b>mesmo código</b> em todos os aparelhos da loja para que pedidos, comandas, cardápio e estoque fiquem iguais em todos, sem precisar de backup. Guarde o código só para a equipe: quem tem o código acessa os dados.</p>
  <label>Código da loja</label>
@@ -809,7 +818,7 @@ const APAGAR='A pagar';
 const stLabel={novo:'Novo',preparo:'Em preparo',pronto:'Pronto',entregue:'Entregue',cancelado:'Cancelado'};
 const tipoLabel={balcao:'Consumo/Retirada no local',delivery:'Delivery'};
 const nn=n=>String(n).padStart(2,'0');
-const nomeDe=o=>o.comanda?'Comanda':'Pedido';
+const nomeDe=o=>o.comanda?'Comanda':(o.teste?'Pedido teste':'Pedido');
 const numTxt=o=>nomeDe(o)+' #'+nn(o.num);
 const stDe=o=>(o.comanda&&o.status==='entregue')?'Comanda fechada':stLabel[o.status];
 const tipoDe=o=>o.comanda?'Comanda':tipoLabel[o.tipo];
@@ -887,6 +896,7 @@ const faltaDe=o=>Math.max(0,r2(o.total-pagoDe(o)));
 /* topo: título, logo e fundo */
 function renderHeader(){
  const cf=S.config||{},t=cf.titulo||TITULO_PADRAO;
+ {const tb=$('#testeBar');if(tb)tb.classList.toggle('hide',!cf.teste);const bt=$('#testeTg');if(bt)bt.textContent=cf.teste?'🧪 Desligar modo teste':'🧪 Ligar modo teste'}
  $('#tituloTxt').textContent=t;document.title=t;
  const li=$('#logoImg');
  if(cf.logo){li.src=cf.logo;li.classList.remove('hide')}else{li.removeAttribute('src');li.classList.add('hide')}
@@ -1266,10 +1276,10 @@ function finalizarPedido(){
   if(!o){saiEdicao();alert('Pedido não encontrado.');return}
   Object.assign(o,dados);editou=true;
  }else{
-  const hoje=dkey();
-  if(S.seq.d!==hoje)S.seq={d:hoje,n:0};
-  S.seq.n++;
-  o=Object.assign({id:uid(),ts:Date.now(),num:S.seq.n,dia:hoje,hora:new Date().toTimeString().slice(0,5),status:'novo'},dados);
+  const hoje=dkey(),teste=!!(S.config&&S.config.teste);let nm;
+  if(teste){if(!S.seqT||S.seqT.d!==hoje)S.seqT={d:hoje,n:0};nm=++S.seqT.n}
+  else{if(S.seq.d!==hoje)S.seq={d:hoje,n:0};nm=++S.seq.n}
+  o=Object.assign({id:uid(),ts:Date.now(),num:nm,dia:hoje,hora:new Date().toTimeString().slice(0,5),status:'novo'},teste?{teste:1}:{},dados);
   S.orders.push(o);
  }
  save();saiEdicao();updBadge();renderProds();checaEstoque(o.itens.map(i=>i.nome));
@@ -1681,7 +1691,7 @@ function renderFila(){
   const falta=faltaDe(o),canc=o.status==='cancelado';
   const ecls=(o.status==='entregue')?(falta>0?' e-pagar':' e-pago'):'';
   const fin=filtroFila==='todos'?' fin'+(finAb.has(o.id)?' open':''):'';
-  return `<div class="card ord${ecls}${fin}" data-oid="${o.id}"><h3><span>${o.comanda?'Comanda':'Pedido'} #${nn(o.num)} · ${who}</span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="tag s-${o.status}">${stDe(o)}</span>${(!canc&&falta===0&&o.total>0)?'<span class="tag s-pago">Pago</span>':''}</span></h3>
+  return `<div class="card ord${ecls}${fin}" data-oid="${o.id}"><h3><span>${nomeDe(o)} #${nn(o.num)} · ${who}</span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="tag s-${o.status}">${stDe(o)}</span>${o.teste?'<span class="tag s-teste">🧪 TESTE</span>':''}${(!canc&&falta===0&&o.total>0)?'<span class="tag s-pago">Pago</span>':''}</span></h3>
   <div class="obs">${tipoDe(o)} · ${o.hora} · ${esc(o.pag)}${o.end?' · '+esc(o.end):''}</div>
   <ul>${o.itens.map(i=>`<li>${esc(itemTxt(i))}${i.obs?` <span class="obs">(${esc(i.obs)})</span>`:''}</li>`).join('')}</ul>
   ${o.obs?`<div class="obs">Obs: ${esc(o.obs)}</div>`:''}
@@ -1868,7 +1878,7 @@ const nomeEst=e=>{const m=S.menu.find(x=>x.id===e.pid);return m?m.nome:e.nome};
 function vendidoEst(e){
  let u=0,g=0;const nome=nomeEst(e);
  const add=i=>{if(i.nome!==nome)return;if(i.kg)g+=i.gramas;else u+=i.qtd};
- S.orders.forEach(o=>{if(o.status==='cancelado'||tsDe(o)<e.desde)return;o.itens.forEach(add)});
+ S.orders.forEach(o=>{if(o.teste||o.status==='cancelado'||tsDe(o)<e.desde)return;o.itens.forEach(add)});
  S.comandas.forEach(c=>{if((c.ts||0)<e.desde)return;c.itens.forEach(add)});
  return {u,g};
 }
@@ -2056,7 +2066,7 @@ function topItens(ok){
 }
 function renderResumo(){
  const d=$('#dia').value||dkey();
- const all=S.orders.filter(o=>o.dia===d);
+ const all=S.orders.filter(o=>o.dia===d&&!o.teste);
  const ok=all.filter(o=>o.status!=='cancelado');
  const tot=r2(ok.reduce((s,o)=>s+o.total,0));
  const rec=r2(ok.reduce((s,o)=>s+pagoDe(o),0)),falta=r2(ok.reduce((s,o)=>s+faltaDe(o),0));
@@ -2092,7 +2102,7 @@ function marcaBackup(){S.meta=S.meta||{};S.meta.lastBackup=Date.now();save(true)
 function stBackup(){const t=ultimoBackup();$('#bkStatus').textContent=t?'Último backup: '+new Date(t).toLocaleString('pt-BR'):'Nenhum backup feito ainda.'}
 function checkBanner(){
  const t=ultimoBackup(),h=(Date.now()-t)/36e5;
- const need=S.orders.length>0&&S.meta&&S.meta.dirty&&(!t||h>12);
+ const need=S.orders.some(o=>!o.teste)&&S.meta&&S.meta.dirty&&(!t||h>12);
  $('#banner').classList.toggle('hide',!need);
  if(need)$('#bannerTxt').textContent=t?('Último backup há '+(h<48?Math.round(h)+' h':Math.round(h/24)+' dias')+'.'):'Ainda sem backup dos pedidos.';
 }
@@ -2188,7 +2198,7 @@ $('#iTeste').onclick=()=>imprimirDireto(ticketTeste());
 function baixar(blob,nome){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 const stampBk=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0');return dkey()+'-'+z(d.getHours())+z(d.getMinutes())};
 function periodo(){const a=$('#xDe').value||dkey(),b=$('#xAte').value||a;return a<=b?[a,b]:[b,a]}
-function pedidosPeriodo(){const [a,b]=periodo();return S.orders.filter(o=>o.dia>=a&&o.dia<=b).sort((x,y)=>x.dia.localeCompare(y.dia)||x.num-y.num)}
+function pedidosPeriodo(){const [a,b]=periodo();return S.orders.filter(o=>!o.teste&&o.dia>=a&&o.dia<=b).sort((x,y)=>x.dia.localeCompare(y.dia)||x.num-y.num)}
 function resumoDados(l){
  const ok=l.filter(o=>o.status!=='cancelado'),dias={},pg={};
  ok.forEach(o=>{dias[o.dia]=dias[o.dia]||{Data:dbr(o.dia),Pedidos:0,Total:0};dias[o.dia].Pedidos++;dias[o.dia].Total+=o.total;pg[o.pag]=(pg[o.pag]||0)+o.total});
@@ -2427,6 +2437,30 @@ function qrRaster(v,cols){const q=QRC.make(v),m=q.n+8,sc=Math.max(1,Math.floor((
  for(let y=0;y<px;y++)for(let xb=0;xb<bw;xb++){let b=0;for(let k=0;k<8;k++){const xx=xb*8+k;if(xx<px){const mi=Math.floor(xx/sc)-4,mj=Math.floor(y/sc)-4;if(mi>=0&&mi<q.n&&mj>=0&&mj<q.n&&q.get(mi,mj))b|=0x80>>k}}out.push(b)}return out}
 
 ['#cPixChave','#cPixNome','#cPixCid'].forEach(id=>$(id).oninput=()=>{S.config.pix={chave:$('#cPixChave').value.trim(),nome:$('#cPixNome').value.trim(),cidade:$('#cPixCid').value.trim()};save()});
+
+/* modo teste e limpeza */
+function atualizaTodasTelas(){
+ try{renderHeader();updBadge();
+  const on=document.querySelector('nav button.on'),v=on&&on.dataset.v;
+  if(v==='fila')renderFila();else if(v==='comanda')renderComanda();else if(v==='estoque')renderEstoque();else if(v==='pedido')renderProds();else if(v==='resumo')renderResumo();
+ }catch(e){}
+}
+$('#testeTg').onclick=()=>{S.config.teste=!S.config.teste;save();atualizaTodasTelas()};
+$('#testeOff').onclick=()=>{S.config.teste=false;save();atualizaTodasTelas()};
+$('#testeLimpa').onclick=()=>{
+ const n=S.orders.filter(o=>o.teste).length;
+ if(!n){alert('Não há pedidos de teste.');return}
+ if(!confirm('Apagar '+n+' pedido(s) de teste? Os pedidos reais não são afetados.'))return;
+ S.orders=S.orders.filter(o=>!o.teste);save();atualizaTodasTelas();alert('Pedidos de teste apagados.');
+};
+$('#limpaTudo').onclick=()=>{
+ const n=S.orders.length,c=S.comandas.length;
+ if(!n&&!c){alert('Não há pedidos nem comandas.');return}
+ if(!confirm('Apagar TODOS os pedidos ('+n+') e comandas abertas ('+c+')? Isso não pode ser desfeito e, com a sincronização ligada, também apaga da nuvem.\n\nFaça um backup antes se quiser guardar.'))return;
+ if(prompt('Para confirmar, digite APAGAR')!=='APAGAR'){alert('Nada foi apagado.');return}
+ S.orders=[];S.comandas=[];S.seq={d:'',n:0};S.seqC={d:'',n:0};S.seqT={d:'',n:0};
+ S.meta=S.meta||{};save(true);atualizaTodasTelas();alert('Pedidos e comandas apagados.');
+};
 
 /* ===== SINCRONIZAÇÃO ENTRE APARELHOS (Firebase Firestore) ===== */
 const SYK='br_sync_v1',SYKN='br_sync_known';
