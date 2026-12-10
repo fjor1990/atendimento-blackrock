@@ -2525,7 +2525,21 @@ function shStatus(){
  el.textContent=shCfg()?(SH.msg||'Planilha configurada. Os pedidos são enviados automaticamente.'):'Planilha não configurada.';
 }
 async function shPost(c,body){
- await fetch(c.url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({token:c.token},body))});
+ const init={method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({token:c.token},body))};
+ let r;
+ try{r=await fetch(c.url,init)}
+ catch(e){await fetch(c.url,Object.assign({mode:'no-cors'},init));return 'nc'}
+ let j=null;try{j=await r.json()}catch(e){}
+ if(!j)throw new Error('resp');
+ if(!j.ok)throw new Error(j.erro||'erro');
+ return 'ok';
+}
+function shErro(e){
+ const m=e&&e.message;
+ if(m==='senha')return '⚠️ A senha do app é diferente da senha do código da planilha. Se você trocou a senha no código, publique uma NOVA VERSÃO (Implantar → Gerenciar implantações → ✏ → Nova versão).';
+ if(m==='resp')return '⚠️ A planilha respondeu algo inesperado. Confira se o acesso da implantação é "Qualquer pessoa" e se o endereço termina em /exec.';
+ if(m&&m!=='Failed to fetch')return '⚠️ A planilha devolveu erro: '+m;
+ return '⚠️ Não foi possível enviar agora (sem internet?). Tenta de novo sozinho.';
 }
 async function shFlush(){
  const c=shCfg();if(!c){shStatus();return}
@@ -2536,7 +2550,7 @@ async function shFlush(){
  const del=Object.keys(SH.known).filter(id=>id!=='__turno'&&!cur[id]);
  const tr=shTurnoRow(),trh=tr?syHash(JSON.stringify(tr)):'';
  const trMudou=!!tr&&SH.known['__turno']!==trh;
- if(!up.length&&!del.length&&!trMudou)return;
+ if(!up.length&&!del.length&&!trMudou){if(/Enviando/.test(SH.msg||'')){SH.msg='✅ Conectado. Ainda não há pedidos novos para enviar.';shStatus()}return}
  SH.busy=true;
  try{
   const upd=new Date().toLocaleString('pt-BR');
@@ -2549,7 +2563,7 @@ async function shFlush(){
   del.forEach(id=>delete SH.known[id]);
   if(tr)SH.known['__turno']=trh;
   shKnownSave();SH.ok=Date.now();SH.msg='✅ Enviado para a planilha às '+hhmm()+'.';
- }catch(e){SH.msg='⚠️ Não foi possível enviar agora (sem internet?). Tenta de novo sozinho.'}
+ }catch(e){SH.msg=shErro(e)}
  SH.busy=false;shStatus();
  if(SH.again){SH.again=false;shFlush()}
 }
@@ -2564,7 +2578,8 @@ $('#shSalva').onclick=()=>{
 };
 $('#shTeste').onclick=async()=>{
  const c=shCfg();if(!c){alert('Salve o endereço e a senha primeiro.');return}
- try{await shPost(c,{acao:'ping'});SH.msg='Teste enviado às '+hhmm()+'. Abra a planilha: deve aparecer a aba "Conexão" com uma linha "OK".'}catch(e){SH.msg='⚠️ Falhou: sem internet ou endereço inválido.'}
+ SH.msg='Testando…';shStatus();
+ try{const r=await shPost(c,{acao:'ping'});SH.msg=r==='ok'?'✅ Planilha confirmou o recebimento às '+hhmm()+'. Veja a aba "Conexão".':'Teste enviado às '+hhmm()+', mas não consegui confirmar. Veja se a aba "Conexão" apareceu na planilha.'}catch(e){SH.msg=shErro(e)}
  shStatus();
 };
 $('#shTudo').onclick=()=>{
