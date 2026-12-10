@@ -1725,7 +1725,7 @@ function renderFila(){
  $('#fila').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
   const o=get(b.dataset.del);if(!o)return;
   if(!confirm('Excluir '+nomeDe(o)+' #'+nn(o.num)+' · '+(o.ref||'')+'? Isso não pode ser desfeito.'))return;
-  if(!pedeSenha())return;
+  if(!o.teste&&!pedeSenha())return;
   S.orders=S.orders.filter(x=>x.id!==o.id);save();renderFila();updBadge();
  });
  $('#fila').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>entraEdicao(get(b.dataset.ed)));
@@ -2471,7 +2471,6 @@ $('#testeLimpa').onclick=()=>{
  const n=S.orders.filter(o=>o.teste).length;
  if(!n){alert('Não há pedidos de teste.');return}
  if(!confirm('Apagar '+n+' pedido(s) de teste? Os pedidos reais não são afetados.'))return;
- if(!pedeSenha())return;
  S.orders=S.orders.filter(o=>!o.teste);save();atualizaTodasTelas();testeInfo();alert('Pedidos de teste apagados.');
 };
 $('#limpaTudo').onclick=()=>{
