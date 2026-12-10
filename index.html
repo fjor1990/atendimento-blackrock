@@ -387,6 +387,9 @@ nav button[data-v=home]{background:#e06a1f!important;color:#111!important;box-sh
 .flk .bub:nth-of-type(2){animation-delay:.5s}.flk .bub:nth-of-type(3){animation-delay:1s}
 @keyframes bubs{0%{transform:translateY(8px);opacity:0}30%{opacity:1}100%{transform:translateY(-22px);opacity:0}}
 #testeBar .flk{flex:none}
+#turno{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:12px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+#turnoBtn{border:0;border-radius:999px;padding:3px 11px;font:800 12px system-ui,sans-serif;background:#2ecc71;color:#111;cursor:pointer;flex:none}
+#turnoBtn.enc{background:#e53935;color:#fff}
 main>*{animation:subir .28s ease both}
 @keyframes subir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){main>*{animation:none}}
@@ -398,7 +401,7 @@ body{padding-bottom:92px}
  <canvas id="fag" class="hide"></canvas>
  <div class="brand">
   <img id="logoImg" class="hide" alt="">
-  <div><div id="tituloTxt">Atendimento Black Rock</div><small><span id="hoje"></span><span id="syTag"></span><span id="modoInd"></span></small></div>
+  <div><div id="tituloTxt">Atendimento Black Rock</div><small><span id="hoje"></span><span id="syTag"></span><span id="modoInd"></span></small><div id="turno"><span id="turnoTxt"></span><button type="button" id="turnoBtn"></button></div></div>
  </div>
  <button class="gear" id="btnCfg" aria-label="Ajustes">⚙</button>
 </header>
@@ -785,6 +788,15 @@ body{padding-bottom:92px}
  <p class="hintbox">Para limpar tudo antes de abrir a loja. Apaga todos os pedidos e comandas (e da nuvem, se a sincronização estiver ligada). Faça um backup antes se quiser guardar.</p>
  <button class="btn dng full" id="limpaTudo" type="button">🗑 Apagar TODOS os pedidos e comandas</button>
 </details>
+<details class="cfgs"><summary>📊 Planilha (Google Sheets)</summary>
+ <p class="hintbox">Envia os pedidos para uma planilha do Google, quase em tempo real, e cria o resumo de cada atendimento ao tocar em <b>Encerrar</b>. Os dias novos entram embaixo, sem apagar os anteriores. Quem tiver acesso à planilha acompanha de qualquer lugar.</p>
+ <label>Endereço da planilha (termina em /exec)</label>
+ <input id="shUrl" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec">
+ <label>Senha da planilha (a mesma do código)</label>
+ <input id="shToken" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="a senha que você escolheu no código">
+ <div class="row" style="margin-top:8px"><button class="btn grn sm" id="shSalva" type="button">Salvar</button><button class="btn blu sm" id="shTeste" type="button">Testar envio</button><button class="btn sec sm" id="shTudo" type="button">Reenviar tudo</button></div>
+ <p class="hintbox" id="shStatus">Planilha não configurada.</p>
+</details>
 <details class="cfgs"><summary>☁ Sincronizar aparelhos</summary>
  <p class="hintbox">Use o <b>mesmo código</b> em todos os aparelhos da loja para que pedidos, comandas, cardápio e estoque fiquem iguais em todos, sem precisar de backup. Guarde o código só para a equipe: quem tem o código acessa os dados.</p>
  <label>Código da loja</label>
@@ -893,11 +905,12 @@ function load(){
  if(!S||!S.menu){S=JSON.parse(JSON.stringify(seed))}
  migra();
 }
-let memOnly=false,syHook=null;
+let memOnly=false,syHook=null,shHook=null;
 function save(clean){
  S.meta=S.meta||{};S.meta.dirty=!clean;
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!memOnly){memOnly=true;alert('Atenção: não foi possível salvar no aparelho (espaço cheio ou navegação anônima). Os dados serão perdidos ao fechar a página.')}}
  if(syHook)syHook();
+ if(shHook)shHook();
 }
 load();
 
@@ -916,6 +929,7 @@ const flaskSvg=sz=>'<svg class="flk" width="'+sz+'" height="'+sz+'" viewBox="0 0
 function renderHeader(){
  const cf=S.config||{},t=cf.titulo||TITULO_PADRAO;
  {const mi=$('#modoInd');if(mi){const k=cf.teste?'t':'v';if(mi.dataset.k!==k){mi.dataset.k=k;mi.innerHTML=cf.teste?flaskSvg(34):'<span class="vivo" title="Pedidos reais"></span>';mi.title=cf.teste?'MODO TESTE':'Pedidos reais'}}
+  renderTurno();
   const tb2=$('#testeBar .flk');const tb=$('#testeBar');if(tb&&!tb2){const sp=tb.querySelector('span');if(sp)sp.insertAdjacentHTML('afterbegin',flaskSvg(30)+' ')}}
  {const tb=$('#testeBar');if(tb)tb.classList.toggle('hide',!cf.teste);const bt=$('#testeTg');if(bt)bt.textContent=cf.teste?'🧪 Encerrar teste':'🧪 Iniciar teste';const tt=$('#tbTeste');if(tt)tt.classList.toggle('hide',!cf.teste)}
  $('#tituloTxt').textContent=t;document.title=t;
@@ -2162,7 +2176,7 @@ function cfgRender(){
  impStatus();
 }
 function pedeSenha(){const pw=pinAtual();if(!pw)return true;const r=prompt('Senha do gerente para confirmar a exclusão');if(r===null)return false;if(r!==pw){alert('Senha incorreta. Nada foi excluído.');return false}return true}
-function abreCfg(){cfgRender();$('#cfgModal').classList.remove('hide');$('#cfgModal').scrollTop=0}
+function abreCfg(){cfgRender();shCarrega();$('#cfgModal').classList.remove('hide');$('#cfgModal').scrollTop=0}
 const pinAtual=()=>{const p=S.config.pin;return p===undefined?'1234':String(p)};
 $('#btnCfg').onclick=()=>{
  if(!pinAtual()){abreCfg();return}
@@ -2467,6 +2481,100 @@ function qrRaster(v,cols){const q=QRC.make(v),m=q.n+8,sc=Math.max(1,Math.floor((
 
 ['#cPixChave','#cPixNome','#cPixCid'].forEach(id=>$(id).oninput=()=>{S.config.pix={chave:$('#cPixChave').value.trim(),nome:$('#cPixNome').value.trim(),cidade:$('#cPixCid').value.trim()};save()});
 
+/* ===== TURNO DE ATENDIMENTO E PLANILHA (Google Sheets) ===== */
+const hhmm=(d=new Date())=>d.toTimeString().slice(0,5);
+function renderTurno(){
+ const t=S.turno,tx=$('#turnoTxt'),bt=$('#turnoBtn');if(!tx||!bt)return;
+ const aberto=!!(t&&!t.fim);let txt;
+ if(aberto)txt='🟢 Início às '+t.ini+(t.dia!==dkey()?' ('+dbr(t.dia).slice(0,5)+')':'');
+ else if(t&&t.dia===dkey())txt='⏹ Encerrado às '+t.fim+' · início '+t.ini;
+ else txt='⏸ Fora de atendimento';
+ tx.textContent=txt;bt.textContent=aberto?'■ Encerrar':'▶ Iniciar';bt.classList.toggle('enc',aberto);
+}
+$('#turnoBtn').onclick=()=>{
+ const t=S.turno;
+ if(t&&!t.fim){
+  const a=ativos().length,c=S.comandas.length;
+  if(!confirm('Encerrar o atendimento?'+((a||c)?'\n\nAinda há '+a+' pedido(s) em andamento e '+c+' comanda(s) aberta(s).':'')+'\n\nO resumo do dia será enviado para a planilha (se estiver configurada).'))return;
+  t.fim=hhmm();t.tsFim=Date.now();save();renderTurno();shFlush();
+ }else{
+  S.turno={id:uid(),dia:dkey(),ini:hhmm(),ts:Date.now(),fim:null};save();renderTurno();shFlush();
+ }
+};
+
+const SHK='br_sheet_known';
+const SH={known:{},timer:null,busy:false,again:false,msg:'',ok:0};
+try{SH.known=JSON.parse(localStorage.getItem(SHK)||'{}')}catch(e){SH.known={}}
+const shCfg=()=>{const p=(S.config&&S.config.planilha)||{};return(p.url&&p.token)?p:null};
+const shKnownSave=()=>{try{localStorage.setItem(SHK,JSON.stringify(SH.known))}catch(e){}};
+function shRow(o){
+ const f=faltaDe(o);
+ return {id:o.id,dia:dbr(o.dia),hora:o.hora,tipo:o.comanda?'Comanda':(tipoLabel[o.tipo]||'Pedido'),num:o.num,ref:o.ref||'',status:stDe(o),
+  sit:o.status==='cancelado'?'Cancelado':(f>0?'A pagar':'Pago'),pag:o.pag===APAGAR?'—':(o.pag||''),total:o.total,pago:pagoDe(o),falta:f,
+  itens:o.itens.map(i=>itemTxt(i)+(i.obs?' ('+i.obs+')':'')).join('; '),obs:o.obs||''};
+}
+function shTurnoRow(){
+ const t=S.turno;if(!t)return null;
+ const os=S.orders.filter(o=>!o.teste&&o.dia===t.dia&&o.status!=='cancelado');
+ const sm=fn=>r2(os.reduce((a,o)=>a+fn(o),0));
+ return {chave:t.id,dia:dbr(t.dia),ini:t.ini,fim:t.fim||'',pedidos:os.filter(o=>!o.comanda).length,comandas:os.filter(o=>o.comanda).length,
+  total:sm(o=>o.total),recebido:sm(pagoDe),areceber:sm(faltaDe),sit:t.fim?'Encerrado':'Em andamento'};
+}
+function shStatus(){
+ const el=$('#shStatus');if(!el)return;
+ el.textContent=shCfg()?(SH.msg||'Planilha configurada. Os pedidos são enviados automaticamente.'):'Planilha não configurada.';
+}
+async function shPost(c,body){
+ await fetch(c.url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({token:c.token},body))});
+}
+async function shFlush(){
+ const c=shCfg();if(!c){shStatus();return}
+ if(SH.busy){SH.again=true;return}
+ const cur={};
+ S.orders.filter(o=>!o.teste).forEach(o=>{const r=shRow(o);cur[o.id]={r,h:syHash(JSON.stringify(r))}});
+ const up=Object.keys(cur).filter(id=>SH.known[id]!==cur[id].h);
+ const del=Object.keys(SH.known).filter(id=>id!=='__turno'&&!cur[id]);
+ const tr=shTurnoRow(),trh=tr?syHash(JSON.stringify(tr)):'';
+ const trMudou=!!tr&&SH.known['__turno']!==trh;
+ if(!up.length&&!del.length&&!trMudou)return;
+ SH.busy=true;
+ try{
+  const upd=new Date().toLocaleString('pt-BR');
+  const n=Math.max(1,Math.ceil(up.length/100));
+  for(let i=0;i<n;i++){
+   const part=up.slice(i*100,i*100+100);
+   await shPost(c,{acao:'sync',pedidos:part.map(id=>Object.assign({upd},cur[id].r)),excluidos:i===0?del:[],turno:i===0&&tr?Object.assign({upd},tr):null});
+   part.forEach(id=>{SH.known[id]=cur[id].h});
+  }
+  del.forEach(id=>delete SH.known[id]);
+  if(tr)SH.known['__turno']=trh;
+  shKnownSave();SH.ok=Date.now();SH.msg='✅ Enviado para a planilha às '+hhmm()+'.';
+ }catch(e){SH.msg='⚠️ Não foi possível enviar agora (sem internet?). Tenta de novo sozinho.'}
+ SH.busy=false;shStatus();
+ if(SH.again){SH.again=false;shFlush()}
+}
+shHook=()=>{if(!shCfg())return;clearTimeout(SH.timer);SH.timer=setTimeout(shFlush,2500)};
+window.addEventListener('online',()=>shFlush());
+$('#shSalva').onclick=()=>{
+ const url=$('#shUrl').value.trim(),token=$('#shToken').value.trim();
+ if(!url&&!token){delete S.config.planilha;save();SH.msg='';shStatus();alert('Planilha desligada.');return}
+ if(!/^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec$/.test(url)){alert('O endereço deve começar com https://script.google.com/macros/s/ e terminar com /exec');return}
+ if(token.length<6){alert('Escolha uma senha da planilha com pelo menos 6 caracteres (a mesma que está no código da planilha).');return}
+ S.config.planilha={url,token};save();SH.msg='Salvo. Enviando…';shStatus();shFlush();
+};
+$('#shTeste').onclick=async()=>{
+ const c=shCfg();if(!c){alert('Salve o endereço e a senha primeiro.');return}
+ try{await shPost(c,{acao:'ping'});SH.msg='Teste enviado às '+hhmm()+'. Abra a planilha: deve aparecer a aba "Conexão" com uma linha "OK".'}catch(e){SH.msg='⚠️ Falhou: sem internet ou endereço inválido.'}
+ shStatus();
+};
+$('#shTudo').onclick=()=>{
+ if(!shCfg()){alert('Salve o endereço e a senha primeiro.');return}
+ if(!confirm('Reenviar todos os pedidos para a planilha? Os que já estão lá são atualizados, sem duplicar.'))return;
+ SH.known={};shKnownSave();shFlush();
+};
+function shCarrega(){const p=(S.config&&S.config.planilha)||{};$('#shUrl').value=p.url||'';$('#shToken').value=p.token||'';shStatus()}
+setTimeout(shFlush,3000);
+
 /* modo teste e limpeza */
 function atualizaTodasTelas(){
  try{renderHeader();updBadge();
@@ -2497,7 +2605,7 @@ $('#limpaTudo').onclick=()=>{
 
 /* ===== SINCRONIZAÇÃO ENTRE APARELHOS (Firebase Firestore) ===== */
 const SYK='br_sync_v1',SYKN='br_sync_known';
-const CFG_SYNC=['titulo','logo','fundo','papel','corTopo','pin','pix','catOrdem','catsExtra','catsOcultas'];
+const CFG_SYNC=['planilha','titulo','logo','fundo','papel','corTopo','pin','pix','catOrdem','catsExtra','catsOcultas'];
 const SY={code:'',ref:null,known:{},unsub:null,st:'off',timer:null,ready:false,reconciled:false,ord:{},msg:''};
 const syHash=str=>{let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))|0;return h+':'+str.length};
 const syId=(t,k)=>t+'~'+encodeURIComponent(String(k));
@@ -2512,14 +2620,15 @@ function syUnits(){
  Object.keys(S.icons||{}).forEach(k=>put('icons',k,S.icons[k]));
  CFG_SYNC.forEach(k=>{if(S.config&&S.config[k]!==undefined)put('cfg',k,S.config[k])});
  put('seq','seq',S.seq);put('seq','seqC',S.seqC||{d:'',n:0});
+ put('turno','turno',S.turno||null);
  return u;
 }
 function syKnownSave(){try{localStorage.setItem(SYKN,JSON.stringify(SY.known))}catch(e){}}
 function syPersistS(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function syStatus(st,msg){
  SY.st=st;SY.msg=msg||'';
- const tx={off:'',conectando:'☁ conectando…',ok:'☁ sincronizado',offline:'☁ sem internet',erro:'☁ erro'}[st]||'';
- const t=$('#syTag');if(t){t.textContent=tx?' · '+tx:'';t.dataset.st=st}
+ const tx={off:'',conectando:'☁…',ok:'☁',offline:'☁✕',erro:'☁⚠'}[st]||'';
+ const t=$('#syTag');if(t){t.textContent=tx?' '+tx:'';t.dataset.st=st;t.title={ok:'Sincronizado com a nuvem',offline:'Sem internet: sincroniza quando voltar',erro:'Erro na sincronização',conectando:'Conectando…'}[st]||''}
  const s=$('#syStatus');if(s){
   s.textContent=({off:'Sincronização desligada.',conectando:'Conectando…',ok:'✅ Sincronizado. Este aparelho usa os mesmos dados da loja.',offline:'Sem internet no momento. Tudo continua funcionando e sincroniza quando a conexão voltar.',erro:'⚠️ Erro: '+(msg||'veja a conexão')})[st]||'';
  }
@@ -2557,6 +2666,7 @@ function syApply(t,k,v,id){
  if(t==='comandas'){up(S.comandas,v);return}
  if(t==='icons'){S.icons[k]=v;return}
  if(t==='cfg'){S.config[k]=v;return}
+if(t==='turno'){S.turno=v;return}
  if(t==='seq'){const key=k==='seqC'?'seqC':'seq';if(!S[key]||syNewer(v,S[key]))S[key]=v}
 }
 function syRemove(t,k){

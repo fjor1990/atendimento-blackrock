@@ -6,7 +6,8 @@
       "firestore.rules",
       "**/.*",
       "**/node_modules/**",
-      "*.md"
+      "*.md",
+      "planilha/**"
     ],
     "headers": [
       {
