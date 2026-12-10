@@ -2525,10 +2525,10 @@ function shStatus(){
  el.textContent=shCfg()?(SH.msg||'Planilha configurada. Os pedidos são enviados automaticamente.'):'Planilha não configurada.';
 }
 async function shPost(c,body){
- const init={method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({token:c.token},body))};
+ const u=c.url+'?p='+encodeURIComponent(JSON.stringify(Object.assign({token:c.token},body)));
  let r;
- try{r=await fetch(c.url,init)}
- catch(e){await fetch(c.url,Object.assign({mode:'no-cors'},init));return 'nc'}
+ try{r=await fetch(u)}
+ catch(e){await fetch(u,{mode:'no-cors'});return 'nc'}
  let j=null;try{j=await r.json()}catch(e){}
  if(!j)throw new Error('resp');
  if(!j.ok)throw new Error(j.erro||'erro');
@@ -2554,13 +2554,16 @@ async function shFlush(){
  SH.busy=true;
  try{
   const upd=new Date().toLocaleString('pt-BR');
-  const n=Math.max(1,Math.ceil(up.length/100));
-  for(let i=0;i<n;i++){
-   const part=up.slice(i*100,i*100+100);
-   await shPost(c,{acao:'sync',pedidos:part.map(id=>Object.assign({upd},cur[id].r)),excluidos:i===0?del:[],turno:i===0&&tr?Object.assign({upd},tr):null});
+  const lotes=[];let at=[],tam=0;
+  up.forEach(id=>{const l=encodeURIComponent(JSON.stringify(cur[id].r)).length;if(at.length&&tam+l>5500){lotes.push(at);at=[];tam=0}at.push(id);tam+=l});
+  if(at.length||!lotes.length)lotes.push(at);
+  for(let i=0;i<lotes.length;i++){
+   const part=lotes[i];
+   await shPost(c,{acao:'sync',pedidos:part.map(id=>Object.assign({upd},cur[id].r)),excluidos:i===0?del.slice(0,40):[],turno:i===0&&tr?Object.assign({upd},tr):null});
    part.forEach(id=>{SH.known[id]=cur[id].h});
   }
-  del.forEach(id=>delete SH.known[id]);
+  del.slice(0,40).forEach(id=>delete SH.known[id]);
+  if(del.length>40)SH.again=true;
   if(tr)SH.known['__turno']=trh;
   shKnownSave();SH.ok=Date.now();SH.msg='✅ Enviado para a planilha às '+hhmm()+'.';
  }catch(e){SH.msg=shErro(e)}

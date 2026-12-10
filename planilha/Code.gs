@@ -11,6 +11,17 @@ const COLS_TUR = ['Data','Início','Encerramento','Pedidos','Comandas','Total ve
 function doPost(e) {
   let d;
   try { d = JSON.parse(e.postData.contents); } catch (err) { return resp_({ ok: false, erro: 'json' }); }
+  return trata_(d);
+}
+
+function doGet(e) {
+  if (!e || !e.parameter || !e.parameter.p) return resp_({ ok: true, msg: 'Planilha Black Rock ativa' });
+  let d;
+  try { d = JSON.parse(e.parameter.p); } catch (err) { return resp_({ ok: false, erro: 'json' }); }
+  return trata_(d);
+}
+
+function trata_(d) {
   if (d.token !== SENHA) return resp_({ ok: false, erro: 'senha' });
   const lock = LockService.getScriptLock();
   lock.waitLock(30000);
@@ -28,8 +39,6 @@ function doPost(e) {
     lock.releaseLock();
   }
 }
-
-function doGet() { return resp_({ ok: true, msg: 'Planilha Black Rock ativa' }); }
 
 function resp_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
