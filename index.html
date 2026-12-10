@@ -1725,7 +1725,7 @@ function renderFila(){
  $('#fila').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
   const o=get(b.dataset.del);if(!o)return;
   if(!confirm('Excluir '+nomeDe(o)+' #'+nn(o.num)+' · '+(o.ref||'')+'? Isso não pode ser desfeito.'))return;
-  const pw=pinAtual();if(pw&&prompt('Senha do gerente')!==pw){alert('Senha incorreta. Nada foi excluído.');return}
+  if(!pedeSenha())return;
   S.orders=S.orders.filter(x=>x.id!==o.id);save();renderFila();updBadge();
  });
  $('#fila').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>entraEdicao(get(b.dataset.ed)));
@@ -2149,6 +2149,7 @@ function cfgRender(){
  $('#iConectar').classList.toggle('hide',ip.tipo==='sistema');
  impStatus();
 }
+function pedeSenha(){const pw=pinAtual();if(!pw)return true;const r=prompt('Senha do gerente para confirmar a exclusão');if(r===null)return false;if(r!==pw){alert('Senha incorreta. Nada foi excluído.');return false}return true}
 function abreCfg(){cfgRender();$('#cfgModal').classList.remove('hide');$('#cfgModal').scrollTop=0}
 const pinAtual=()=>{const p=S.config.pin;return p===undefined?'1234':String(p)};
 $('#btnCfg').onclick=()=>{
@@ -2470,6 +2471,7 @@ $('#testeLimpa').onclick=()=>{
  const n=S.orders.filter(o=>o.teste).length;
  if(!n){alert('Não há pedidos de teste.');return}
  if(!confirm('Apagar '+n+' pedido(s) de teste? Os pedidos reais não são afetados.'))return;
+ if(!pedeSenha())return;
  S.orders=S.orders.filter(o=>!o.teste);save();atualizaTodasTelas();testeInfo();alert('Pedidos de teste apagados.');
 };
 $('#limpaTudo').onclick=()=>{
@@ -2477,6 +2479,7 @@ $('#limpaTudo').onclick=()=>{
  if(!n&&!c){alert('Não há pedidos nem comandas.');return}
  if(!confirm('Apagar TODOS os pedidos ('+n+') e comandas abertas ('+c+')? Isso não pode ser desfeito e, com a sincronização ligada, também apaga da nuvem.\n\nFaça um backup antes se quiser guardar.'))return;
  if(prompt('Para confirmar, digite APAGAR')!=='APAGAR'){alert('Nada foi apagado.');return}
+ if(!pedeSenha())return;
  S.orders=[];S.comandas=[];S.seq={d:'',n:0};S.seqC={d:'',n:0};S.seqT={d:'',n:0};
  S.meta=S.meta||{};save(true);atualizaTodasTelas();alert('Pedidos e comandas apagados.');
 };
