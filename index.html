@@ -2528,7 +2528,7 @@ async function shPost(c,body){
  const u=c.url+'?p='+encodeURIComponent(JSON.stringify(Object.assign({token:c.token},body)));
  let r;
  try{r=await fetch(u)}
- catch(e){await fetch(u,{mode:'no-cors'});return 'nc'}
+ catch(e){SH.det=String(e&&e.message||e);await fetch(u,{mode:'no-cors'});return 'nc'}
  let j=null;try{j=await r.json()}catch(e){}
  if(!j)throw new Error('resp');
  if(!j.ok)throw new Error(j.erro||'erro');
@@ -2582,7 +2582,7 @@ $('#shSalva').onclick=()=>{
 $('#shTeste').onclick=async()=>{
  const c=shCfg();if(!c){alert('Salve o endereço e a senha primeiro.');return}
  SH.msg='Testando…';shStatus();
- try{const r=await shPost(c,{acao:'ping'});SH.msg=r==='ok'?'✅ Planilha confirmou o recebimento às '+hhmm()+'. Veja a aba "Conexão".':'Teste enviado às '+hhmm()+', mas não consegui confirmar. Veja se a aba "Conexão" apareceu na planilha.'}catch(e){SH.msg=shErro(e)}
+ try{const r=await shPost(c,{acao:'ping'});SH.msg=r==='ok'?'✅ Planilha confirmou o recebimento às '+hhmm()+'. Veja a aba "Conexão".':'Teste enviado às '+hhmm()+', mas não consegui confirmar. Veja se a aba "Conexão" apareceu na planilha. [endereço salvo termina em …'+c.url.slice(-14)+' · '+c.url.length+' letras]'}catch(e){SH.msg=shErro(e)}
  shStatus();
 };
 $('#shTudo').onclick=()=>{
