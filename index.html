@@ -393,7 +393,7 @@ body{padding-bottom:92px}
  </div>
  <button class="gear" id="btnCfg" aria-label="Ajustes">⚙</button>
 </header>
-<div class="hide" id="testeBar" style="background:#1e88e5;color:#fff;padding:9px 16px;font-weight:800;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between"><span>🧪 MODO TESTE ligado: os pedidos feitos agora não entram no resumo nem no estoque.</span><button class="btn sm" id="testeOff" type="button" style="background:#fff;color:#1e88e5">Desligar</button></div>
+<div class="hide" id="testeBar" style="background:#1e88e5;color:#fff;padding:9px 16px;font-weight:800;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between"><span>🧪 TESTE em andamento: os pedidos feitos agora não entram no resumo nem no estoque.</span><button class="btn sm" id="testeOff" type="button" style="background:#fff;color:#1e88e5">Encerrar teste</button></div>
 <div class="banner hide" id="banner"><span id="bannerTxt"></span><button class="btn sm" id="bannerBtn">Fazer backup</button></div>
 <main>
 
@@ -407,7 +407,7 @@ body{padding-bottom:92px}
   <button class="tile t-est" data-go="estoque" data-icon="home:estoque"><span class="ti" data-def="🍗">🍗</span><b>Assados de domingo</b><i class="tb hide" id="tbEst">0</i></button>
   <button class="tile t-res t-fin" data-go="fila" data-fin="1" data-icon="home:finalizados"><span class="ti" data-def="✅">✅</span><b>Finalizados</b></button>
   <button class="tile t-res" data-go="resumo" data-icon="home:resumo"><span class="ti" data-def="📊">📊</span><b>Resumo e backup</b></button>
-  <button class="tile t-res t-teste" data-modal="testeModal" data-icon="home:teste"><span class="ti" data-def="🧪">🧪</span><b>Modo teste</b><i class="tb hide" id="tbTeste">ON</i></button>
+  <button class="tile t-res t-teste" data-modal="testeModal" data-icon="home:teste"><span class="ti" data-def="🧪">🧪</span><b>Iniciar teste</b><i class="tb hide" id="tbTeste">ON</i></button>
  </div>
  <div style="text-align:center;margin-top:16px"></div>
 </section>
@@ -795,10 +795,10 @@ body{padding-bottom:92px}
 
 
 <div class="modal hide z25" id="testeModal"><div class="sheet">
- <h2><span>🧪 Modo teste</span><button class="btn sm sec" id="testeX" type="button">Fechar</button></h2>
- <p class="hintbox" style="margin-top:0">Com o modo teste ligado, os pedidos que você fizer ficam marcados como <b>TESTE</b> (em azul) e <b>não entram no resumo, no estoque nem nos relatórios</b>.</p>
+ <h2><span>🧪 Teste</span><button class="btn sm sec" id="testeX" type="button">Fechar</button></h2>
+ <p class="hintbox" style="margin-top:0">Ao iniciar o teste, os pedidos que você fizer ficam marcados como <b>TESTE</b> (em azul) e <b>não entram no resumo, no estoque nem nos relatórios</b>.</p>
  <p id="testeInfo" style="font-weight:800;margin:6px 0 10px"></p>
- <button class="btn blu full" id="testeTg" type="button">🧪 Ligar modo teste</button>
+ <button class="btn blu full" id="testeTg" type="button">🧪 Iniciar teste</button>
  <button class="btn dng full" id="testeLimpa" type="button" style="margin-top:8px">Apagar os pedidos de teste</button>
 </div></div>
 
@@ -905,7 +905,7 @@ const faltaDe=o=>Math.max(0,r2(o.total-pagoDe(o)));
 /* topo: título, logo e fundo */
 function renderHeader(){
  const cf=S.config||{},t=cf.titulo||TITULO_PADRAO;
- {const tb=$('#testeBar');if(tb)tb.classList.toggle('hide',!cf.teste);const bt=$('#testeTg');if(bt)bt.textContent=cf.teste?'🧪 Desligar modo teste':'🧪 Ligar modo teste';const tt=$('#tbTeste');if(tt)tt.classList.toggle('hide',!cf.teste)}
+ {const tb=$('#testeBar');if(tb)tb.classList.toggle('hide',!cf.teste);const bt=$('#testeTg');if(bt)bt.textContent=cf.teste?'🧪 Encerrar teste':'🧪 Iniciar teste';const tt=$('#tbTeste');if(tt)tt.classList.toggle('hide',!cf.teste)}
  $('#tituloTxt').textContent=t;document.title=t;
  const li=$('#logoImg');
  if(cf.logo){li.src=cf.logo;li.classList.remove('hide')}else{li.removeAttribute('src');li.classList.add('hide')}
@@ -1710,6 +1710,7 @@ function renderFila(){
    ${(!canc&&falta>0&&o.status==='entregue')?`<button class="btn sm grn" data-rc="${o.id}">💰 Receber / dar baixa</button>`:''}
    <button class="btn sm sec" data-pr="${o.id}">🧾 Resumo do pedido</button>
    <button class="btn sm sec" data-ed="${o.id}">✏️ Editar</button>
+   ${filtroFila==='todos'?`<button class="btn sm dng" data-del="${o.id}">🗑 Excluir</button>`:''}
    ${canc?`<button class="btn sm sec" data-a="novo" data-id="${o.id}">Reabrir</button>`:(o.status!=='entregue'?`<button class="btn sm sec" data-a="cancelado" data-id="${o.id}">Cancelar</button>`:'')}
   </div></div>`}).join(''):'<div class="empty">Nenhum pedido '+(filtroFila==='ativos'?'em andamento':(fQ?'encontrado':'finalizado hoje'))+'</div>';
  const get=id=>S.orders.find(x=>x.id===id);
@@ -1721,6 +1722,12 @@ function renderFila(){
   if(o.status==='entregue'&&faltaDe(o)>0)abrePgto(o);
  });
  $('#fila').querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>abrirTicket(get(b.dataset.pr)));
+ $('#fila').querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+  const o=get(b.dataset.del);if(!o)return;
+  if(!confirm('Excluir '+nomeDe(o)+' #'+nn(o.num)+' · '+(o.ref||'')+'? Isso não pode ser desfeito.'))return;
+  const pw=pinAtual();if(pw&&prompt('Senha do gerente')!==pw){alert('Senha incorreta. Nada foi excluído.');return}
+  S.orders=S.orders.filter(x=>x.id!==o.id);save();renderFila();updBadge();
+ });
  $('#fila').querySelectorAll('[data-ed]').forEach(b=>b.onclick=()=>entraEdicao(get(b.dataset.ed)));
  $('#fila').querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>abrePgto(get(b.dataset.rc)));
 }
@@ -2454,7 +2461,7 @@ function atualizaTodasTelas(){
   if(v==='fila')renderFila();else if(v==='comanda')renderComanda();else if(v==='estoque')renderEstoque();else if(v==='pedido')renderProds();else if(v==='resumo')renderResumo();
  }catch(e){}
 }
-function testeInfo(){const n=S.orders.filter(o=>o.teste).length;$('#testeInfo').textContent=(S.config.teste?'🟢 Modo teste LIGADO':'⚪ Modo teste desligado')+' · '+n+' pedido(s) de teste'}
+function testeInfo(){const n=S.orders.filter(o=>o.teste).length;$('#testeInfo').textContent=(S.config.teste?'🟢 Teste em andamento':'⚪ Teste não iniciado')+' · '+n+' pedido(s) de teste'}
 function abreTeste(){testeInfo();$('#testeModal').classList.remove('hide')}
 $('#testeX').onclick=()=>$('#testeModal').classList.add('hide');
 $('#testeTg').onclick=()=>{S.config.teste=!S.config.teste;save();atualizaTodasTelas();testeInfo()};
