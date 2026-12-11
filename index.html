@@ -1781,8 +1781,8 @@ function fcmVal(v){
  return '<small>R$</small><b style="font-size:'+fs+'px">'+n+'</b>';
 }
 $('#fBusca').oninput=e=>{fQ=norm(e.target.value.trim());renderFila()};
-const TIC={comanda:'<path d="M26 14h44v68L60 74l-12 8-12-8-10 8z"/><path d="M36 34h24M36 48h24"/>'};
-const tipoIc=o=>o.comanda?'<svg class="tic" viewBox="0 0 96 96" width="20" height="20" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+TIC.comanda+'</svg>':(o.tipo==='delivery'?'<span class="tic moto" aria-hidden="true"></span>':'');
+const TIC={balcao:'<path d="M14 36l6-18h56l6 18M14 36h68v8a10 10 0 0 1-20 0 10 10 0 0 1-20 0 10 10 0 0 1-20 0 10 10 0 0 1-8 0zM20 56v24h56V56"/>',comanda:'<path d="M26 14h44v68L60 74l-12 8-12-8-10 8z"/><path d="M36 34h24M36 48h24"/>'};
+const tipoIc=o=>o.comanda?'<svg class="tic" viewBox="0 0 96 96" width="20" height="20" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+TIC.comanda+'</svg>':(o.tipo==='delivery'?'<span class="tic moto" aria-hidden="true"></span>':'<svg class="tic" viewBox="0 0 96 96" width="20" height="20" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+TIC.balcao+'</svg>');
 function renderFila(){
  if(filtroFila==='comandas'){
   const l=(S.comandas||[]).filter(c=>!fQ||norm(c.nome||'').includes(fQ));
