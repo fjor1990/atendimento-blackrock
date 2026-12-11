@@ -430,14 +430,17 @@ nav button[data-v=home]{background:#e06a1f!important;color:#111!important;box-sh
 .iopt{border:2px solid #e06a1f!important}
 .iprn button:not(.x){background:#fff;border:1.5px solid #e06a1f}
 .tic{vertical-align:-4px;margin-right:6px;color:#e06a1f}
-.tic.moto{display:inline-block;width:38px;height:24px;background:#e06a1f;-webkit-mask:var(--moto) center/contain no-repeat;mask:var(--moto) center/contain no-repeat;vertical-align:-7px}
+.tic.moto{display:inline-block;position:relative;width:38px;height:24px;vertical-align:-7px}
+.tic.moto i{position:absolute;inset:0;background:#e06a1f;-webkit-mask:var(--moto) center/contain no-repeat;mask:var(--moto) center/contain no-repeat}
+body.noel .tic.moto::after{content:"";position:absolute;left:20px;top:-6px;border-left:4px solid transparent;border-right:8px solid transparent;border-bottom:9px solid #d81e2a;transform:rotate(-18deg);transform-origin:70% 100%}
+body.noel .tic.moto::before{content:"";position:absolute;left:15px;top:-5px;width:5px;height:5px;border-radius:50%;background:#fff;z-index:1;box-shadow:0 0 1px #999}
 .ord .vtot{font-size:22px;letter-spacing:-.01em}
 .ord .vtot .obs,.ord .vtot .tag{font-size:12px;letter-spacing:0}
 #cfgModal .btn.sec,#cfgModal .gbtn{background:#fff!important;color:#111!important;border:1.5px solid #e06a1f!important}
 #cfgModal .btn.sec:active{background:#fbd5b5!important}
 .ctile img{width:50px;height:50px;object-fit:contain;display:block}
 body:not(.dark) .tic{color:#111}
-body:not(.dark) .tic.moto{background:#111}
+body:not(.dark) .tic.moto i{background:#111}
 main>*{animation:subir .28s ease both}
 @keyframes subir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){main>*{animation:none}}
@@ -809,6 +812,7 @@ body{padding-bottom:92px}
  <input type="file" id="cPapel" accept="image/*" class="hide">
  <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin-top:12px"><input type="checkbox" id="cFag" style="width:auto"> 🔥 Fagulhas e vapor subindo na barra do topo</label>
  <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin-top:12px"><input type="checkbox" id="cNeve" style="width:auto"> ❄️ Neve caindo na tela</label>
+ <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin-top:12px"><input type="checkbox" id="cNoel" style="width:auto"> 🎅 Touca de Papai Noel no motoboy</label>
 
 
  </details>
@@ -1007,6 +1011,7 @@ const faltaDe=o=>Math.max(0,r2(o.total-pagoDe(o)));
 const flaskSvg=sz=>'<svg class="flk" width="'+sz+'" height="'+sz+'" viewBox="0 0 96 96" aria-hidden="true"><path fill="none" stroke="#e06a1f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" d="M38 14h20M42 14v24L25 68a7 7 0 0 0 6 11h34a7 7 0 0 0 6-11L54 38V14"/><path fill="#42a5f5" d="M33 58h30l8 14a4 4 0 0 1-3 6H28a4 4 0 0 1-3-6z"/><circle class="bub" cx="44" cy="62" r="3.4" fill="#fff"/><circle class="bub" cx="52" cy="62" r="2.6" fill="#fff"/><circle class="bub" cx="48" cy="62" r="2.2" fill="#fff"/></svg>';
 function renderHeader(){
  const cf=S.config||{},t=cf.titulo||TITULO_PADRAO;
+ document.body.classList.toggle('noel',cf.noel===true);
  {renderTurno();
   const tb2=$('#testeBar .flk');const tb=$('#testeBar');if(tb&&!tb2){const sp=tb.querySelector('span');if(sp)sp.insertAdjacentHTML('afterbegin',flaskSvg(30)+' ')}}
  {const tb=$('#testeBar');if(tb)tb.classList.toggle('hide',!cf.teste);const bt=$('#testeTg');if(bt)bt.textContent=cf.teste?'🧪 Encerrar teste':'🧪 Iniciar teste';const tt=$('#tbTeste');if(tt)tt.classList.toggle('hide',!cf.teste)}
@@ -1417,12 +1422,23 @@ function motoCanvas(w,h,bg){
  const cv=document.createElement('canvas');cv.width=w;cv.height=h;
  const x=cv.getContext('2d');
  if(bg){x.fillStyle='#fff';x.fillRect(0,0,w,h)}
- if(MOTO_IMG.complete&&MOTO_IMG.naturalWidth)x.drawImage(MOTO_IMG,0,0,w,h);
+ const noel=noelOn2(),sc=noel?0.9:1;
+ if(MOTO_IMG.complete&&MOTO_IMG.naturalWidth){if(noel)x.drawImage(MOTO_IMG,w*0.05,h*(1-sc),w*sc,h*sc);else x.drawImage(MOTO_IMG,0,0,w,h)}
+ if(noel){
+  x.save();x.translate(w*0.05,h*(1-sc));x.scale(sc*w/800,sc*h/494);
+  x.lineJoin='round';x.fillStyle='#d81e2a';x.strokeStyle='#fff';x.lineWidth=5;
+  x.beginPath();x.moveTo(520,44);x.bezierCurveTo(516,-14,490,-40,456,-30);x.bezierCurveTo(470,-8,560,-4,630,30);x.closePath();x.fill();x.stroke();
+  x.save();x.translate(576,38);x.rotate(-0.2);x.fillStyle='#fff';x.strokeStyle='#999';x.lineWidth=3;
+  x.beginPath();if(x.roundRect)x.roundRect(-68,-15,136,30,15);else x.rect(-68,-15,136,30);x.fill();x.stroke();x.restore();
+  x.fillStyle='#fff';x.strokeStyle='#999';x.beginPath();x.arc(454,-28,18,0,7);x.fill();x.stroke();
+  x.restore();
+ }
  return cv;
 }
 const motoCache={};
+const noelOn2=()=>!!(S.config&&S.config.noel===true);
 function motoUrl(bg){
- const k=bg?'w':'t';if(motoCache[k])return motoCache[k];
+ const k=(bg?'w':'t')+(noelOn2()?'n':'');if(motoCache[k])return motoCache[k];
  const u=motoCanvas(800,494,bg).toDataURL('image/png');
  if(MOTO_IMG.complete&&MOTO_IMG.naturalWidth)motoCache[k]=u;
  return u;
@@ -1782,7 +1798,7 @@ function fcmVal(v){
 }
 $('#fBusca').oninput=e=>{fQ=norm(e.target.value.trim());renderFila()};
 const TIC={balcao:'<path d="M14 36l6-18h56l6 18M14 36h68v8a10 10 0 0 1-20 0 10 10 0 0 1-20 0 10 10 0 0 1-20 0 10 10 0 0 1-8 0zM20 56v24h56V56"/>',comanda:'<path d="M26 14h44v68L60 74l-12 8-12-8-10 8z"/><path d="M36 34h24M36 48h24"/>'};
-const tipoIc=o=>o.comanda?'<svg class="tic" viewBox="0 0 96 96" width="20" height="20" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+TIC.comanda+'</svg>':(o.tipo==='delivery'?'<span class="tic moto" aria-hidden="true"></span>':'<svg class="tic" viewBox="0 0 96 96" width="20" height="20" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+TIC.balcao+'</svg>');
+const tipoIc=o=>o.comanda?'<svg class="tic" viewBox="0 0 96 96" width="20" height="20" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+TIC.comanda+'</svg>':(o.tipo==='delivery'?'<span class="tic moto" aria-hidden="true"><i></i></span>':'<svg class="tic" viewBox="0 0 96 96" width="20" height="20" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+TIC.balcao+'</svg>');
 function renderFila(){
  if(filtroFila==='comandas'){
   const l=(S.comandas||[]).filter(c=>!fQ||norm(c.nome||'').includes(fQ));
@@ -2268,7 +2284,7 @@ function cfgRender(){
  thumbSet($('#cFundoTh'),cf.fundo,'🖼');$('#cFundoRm').classList.toggle('hide',!cf.fundo);
  const corAt=['laranja','preto','branco'].includes(cf.corTopo)?cf.corTopo:'vermelho';
  document.querySelectorAll('#cCores button').forEach(b=>b.classList.toggle('on',!cf.fundo&&b.dataset.c===corAt));
- $('#cBuz').checked=cf.buzina!==false;$('#cEscuro').checked=cf.escuro===true;$('#cMusOn')&&($('#cMusOn').checked=cf.musOk!==false);$('#cFag')&&($('#cFag').checked=cf.fagulhas===true);thumbSet($('#cPapelTh'),cf.papel,'🖼');$('#cPapelRm').classList.toggle('hide',!cf.papel);{const px=cf.pix||{};$('#cPixChave').value=px.chave||'';$('#cPixNome').value=px.nome||'';$('#cPixCid').value=px.cidade||''}$('#cNeve').checked=cf.neve!==undefined?cf.neve===true:cf.natal===true;
+ $('#cNoel').checked=cf.noel===true;$('#cBuz').checked=cf.buzina!==false;$('#cEscuro').checked=cf.escuro===true;$('#cMusOn')&&($('#cMusOn').checked=cf.musOk!==false);$('#cFag')&&($('#cFag').checked=cf.fagulhas===true);thumbSet($('#cPapelTh'),cf.papel,'🖼');$('#cPapelRm').classList.toggle('hide',!cf.papel);{const px=cf.pix||{};$('#cPixChave').value=px.chave||'';$('#cPixNome').value=px.nome||'';$('#cPixCid').value=px.cidade||''}$('#cNeve').checked=cf.neve!==undefined?cf.neve===true:cf.natal===true;
  $('#iTipo').value=ip.tipo;$('#iLarg').value=String(ip.largura);$('#iAcc').value=ip.acentos;
  $('#iCort').checked=!!ip.cortar;$('#iBaud').value=String(ip.baud);
  $('#iSerial').classList.toggle('hide',ip.tipo!=='serial');
@@ -2539,7 +2555,9 @@ FAG.set((S.config||{}).fagulhas===true);
 const neveOn=()=>{const c=S.config||{};return c.neve!==undefined?c.neve===true:c.natal===true};
 const tema=on=>document.body.classList.toggle('natal',on);
 
+$('#cNoel').onchange=()=>{S.config.noel=$('#cNoel').checked;save();document.body.classList.toggle('noel',S.config.noel);renderFila&&renderFila()};
 $('#cNeve').onchange=()=>{S.config.neve=$('#cNeve').checked;save();NEVE.set(S.config.neve)};
+document.body.classList.toggle('noel',noelOn2());$('#cNoel').checked=noelOn2();
 tema(false);NEVE.set(neveOn());$('#cNeve').checked=neveOn();
 $('#musMin').onclick=()=>{S.config.musMin=true;save();MUS.ui()};$('#musMini').onclick=()=>{S.config.musMin=false;save();MUS.ui()};
 /* botão da música: dá para arrastar e deixar em qualquer lugar da tela */
@@ -2770,7 +2788,7 @@ $('#limpaTudo').onclick=()=>{
 
 /* ===== SINCRONIZAÇÃO ENTRE APARELHOS (Firebase Firestore) ===== */
 const SYK='br_sync_v1',SYKN='br_sync_known';
-const CFG_SYNC=['planilha','titulo','logo','fundo','papel','corTopo','pin','pix','catOrdem','catsExtra','catsOcultas'];
+const CFG_SYNC=['noel','planilha','titulo','logo','fundo','papel','corTopo','pin','pix','catOrdem','catsExtra','catsOcultas'];
 const SY={code:'',ref:null,known:{},unsub:null,st:'off',timer:null,ready:false,reconciled:false,ord:{},msg:''};
 const syHash=str=>{let h=5381;for(let i=0;i<str.length;i++)h=((h<<5)+h+str.charCodeAt(i))|0;return h+':'+str.length};
 const syId=(t,k)=>t+'~'+encodeURIComponent(String(k));
