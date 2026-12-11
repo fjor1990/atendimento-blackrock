@@ -398,6 +398,16 @@ nav button[data-v=home]{background:#e06a1f!important;color:#111!important;box-sh
 .divq input{flex:1;text-align:center;font-size:24px;font-weight:800;min-width:0}
 .divres{margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(224,106,31,.14);border:1px solid #e06a1f;font-weight:700;font-size:15px;line-height:1.4}
 .divres b{font-size:20px}
+#cfgModal details.cfgs>summary{display:none}
+#cfgModal details.cfgs{border:0;background:none;padding:0;margin:4px 0}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}
+.ctile{border:0;border-radius:22px;aspect-ratio:1/1;background:#e06a1f;color:#111;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px;font:inherit;cursor:pointer;box-shadow:0 8px 18px rgba(224,106,31,.25),inset 0 1px 0 rgba(255,255,255,.28);-webkit-tap-highlight-color:transparent}
+.ctile:active{transform:scale(.96)}
+.ctile svg{width:54px;height:54px}
+.ctile b{font-size:15px;font-weight:800;text-align:center;line-height:1.15;color:#111}
+#cPgBar{display:flex;align-items:center;gap:10px;margin:2px 0 8px}
+#cPgBar button{border:0;border-radius:12px;padding:10px 14px;background:#e06a1f;color:#111;font:800 14px system-ui,sans-serif;cursor:pointer}
+#cPgBar b{font-size:17px}
 main>*{animation:subir .28s ease both}
 @keyframes subir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){main>*{animation:none}}
@@ -703,16 +713,25 @@ body{padding-bottom:92px}
  <h2><span>⚙ Ajustes</span><button class="btn sm sec" id="cfgX">Fechar</button></h2>
 
  
- <p class="hintbox" style="margin-top:0">Área do gerente. Tudo que muda a aparência ou o cardápio fica aqui, para os atendentes não mexerem sem querer.</p>
- <h3 class="sec" style="margin-top:6px">🛠 Atalhos de edição</h3>
+<div class="cgrid" id="cGrid">
+<button type="button" class="ctile" id="gCard"><svg viewBox="0 0 96 96" width="46" height="46" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M48 22C40 16 26 14 14 17v52c12-3 26-1 34 5 8-6 22-8 34-5V17c-12-3-26-1-34 5zM48 22v52"/></svg><b>Cardápio</b></button>
+<button type="button" class="ctile" data-sec="aparencia"><svg viewBox="0 0 96 96" width="46" height="46" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M48 12C27 12 12 28 12 48c0 18 13 32 30 32 7 0 9-5 6-10-3-5 0-10 6-10h12c9 0 18-6 18-16C84 24 68 12 48 12z"/><circle cx="30" cy="46" r="4" fill="#111"/><circle cx="42" cy="30" r="4" fill="#111"/><circle cx="60" cy="30" r="4" fill="#111"/></svg><b>Aparência</b></button>
+<button type="button" class="ctile" data-sec="sons"><svg viewBox="0 0 96 96" width="46" height="46" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 36h14l20-16v56L28 60H14z"/><path d="M62 36c6 6 6 18 0 24M72 26c12 12 12 32 0 44"/></svg><b>Sons e música</b></button>
+<button type="button" class="ctile" data-sec="pix"><svg viewBox="0 0 96 96" width="46" height="46" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M48 8l40 40-40 40L8 48z"/><path d="M28 48l10-10h6l8 8 8-8M28 48l10 10h6l8-8 8 8"/></svg><b>Pix</b></button>
+<button type="button" class="ctile" data-sec="impressora"><svg viewBox="0 0 96 96" width="46" height="46" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M28 34V14h40v20M28 68H16V34h64v34H68"/><rect x="28" y="54" width="40" height="28" rx="2"/><circle cx="70" cy="44" r="2.5" fill="#111"/></svg><b>Impressora</b></button>
+<button type="button" class="ctile" data-sec="planilha"><svg viewBox="0 0 96 96" width="46" height="46" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="14" width="68" height="68" rx="8"/><path d="M14 36h68M14 58h68M38 36v46"/></svg><b>Planilha</b></button>
+<button type="button" class="ctile" data-sec="sincronizar"><svg viewBox="0 0 96 96" width="46" height="46" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M26 74a16 16 0 0 1-2-32 24 24 0 0 1 46-6 18 18 0 0 1 2 38z"/><path d="M48 60V44M41 51l7-7 7 7"/></svg><b>Sincronizar aparelhos</b></button>
+<button type="button" class="ctile" data-sec="senha"><svg viewBox="0 0 96 96" width="46" height="46" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="18" y="42" width="60" height="42" rx="8"/><path d="M30 42V32a18 18 0 0 1 36 0v10"/><circle cx="48" cy="62" r="4.5" fill="#111"/></svg><b>Senha do gerente</b></button>
+<button type="button" class="ctile" data-sec="zero"><svg viewBox="0 0 96 96" width="46" height="46" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 28h64M36 28V16h24v12M24 28l5 54h38l5-54M40 44v26M56 44v26"/></svg><b>Começar do zero</b></button>
+</div>
+<div id="cPgBar" class="hide"><button type="button" id="cPgVolta">← Ajustes</button><b id="cPgT"></b></div>
+<details class="cfgs" data-sec-d="aparencia"><summary>🎨 Aparência</summary>
+ <label>🖼 Imagens dos botões</label>
  <div class="gatalhos">
-  <button class="gbtn" id="gCard" type="button"><b>📖 Editar cardápio</b><small>Produtos, preços e fotos</small></button>
   <button class="gbtn" id="gIcoHome" type="button"><b>🖼 Imagens da tela inicial</b><small>Troque a figura de cada botão</small></button>
   <button class="gbtn" id="gIcoCat" type="button"><b>🖼 Imagens das categorias</b><small>Lanches, Bebidas, Assados...</small></button>
   <button class="gbtn" id="gIcoFila" type="button"><b>🖼 Imagens da Fila</b><small>Botões de pedidos e comandas</small></button>
-  <button class="gbtn" id="gRes" type="button"><b>📊 Resumo e backup</b><small>Vendas do dia, Excel, PDF e cópia de segurança</small></button>
  </div>
-<details class="cfgs"><summary>🎨 Aparência</summary>
 <label>Título do topo</label>
  <input id="cTitulo" placeholder="Atendimento Black Rock">
 
@@ -761,7 +780,7 @@ body{padding-bottom:92px}
 
 
  </details>
-<details class="cfgs"><summary>🔊 Sons e música</summary>
+<details class="cfgs" data-sec-d="sons"><summary>🔊 Sons e música</summary>
 <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin-top:12px"><input type="checkbox" id="cBuz" style="width:auto"> 🏍️ Som de buzina ao escolher Delivery</label>
 
  <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin-top:12px"><input type="checkbox" id="cMusOn" style="width:auto"> 🎵 Música ambiente (botão de música na tela)</label>
@@ -771,13 +790,13 @@ body{padding-bottom:92px}
  <input type="file" id="cMus" accept="audio/*" class="hide">
 
  </details>
-<details class="cfgs"><summary>💠 Pix (QR no ticket)</summary>
+<details class="cfgs" data-sec-d="pix"><summary>💠 Pix (QR no ticket)</summary>
  <p class="hintbox">Cole a chave Pix exatamente como está cadastrada (telefone com +55). O QR sai no ticket quando o pagamento for Pix ou "A pagar", já com o valor.</p>
  <label>Chave Pix</label><input id="cPixChave" autocomplete="off" placeholder="CPF, CNPJ, e-mail, +55... ou chave aleatória">
  <div class="row"><div><label>Nome do recebedor</label><input id="cPixNome" maxlength="25" placeholder="Black Rock"></div><div><label>Cidade</label><input id="cPixCid" maxlength="15"></div></div>
 
  </details>
-<details class="cfgs"><summary>🖨 Impressora</summary>
+<details class="cfgs" data-sec-d="impressora"><summary>🖨 Impressora</summary>
  <label>Conexão</label>
  <select id="iTipo">
   <option value="sistema">Impressora do aparelho (janela de impressão)</option>
@@ -798,11 +817,11 @@ body{padding-bottom:92px}
   <button class="btn blu sm" id="iTeste">Imprimir teste</button>
  </div>
 </details>
-<details class="cfgs"><summary>🗑 Começar do zero</summary>
+<details class="cfgs" data-sec-d="zero"><summary>🗑 Começar do zero</summary>
  <p class="hintbox">Para limpar tudo antes de abrir a loja. Apaga todos os pedidos e comandas (e da nuvem, se a sincronização estiver ligada). Faça um backup antes se quiser guardar.</p>
  <button class="btn dng full" id="limpaTudo" type="button">🗑 Apagar TODOS os pedidos e comandas</button>
 </details>
-<details class="cfgs"><summary>📊 Planilha (Google Sheets)</summary>
+<details class="cfgs" data-sec-d="planilha"><summary>📊 Planilha (Google Sheets)</summary>
  <p class="hintbox">Envia os pedidos para uma planilha do Google, quase em tempo real, e cria o resumo de cada atendimento ao tocar em <b>Encerrar</b>. Os dias novos entram embaixo, sem apagar os anteriores. Quem tiver acesso à planilha acompanha de qualquer lugar.</p>
  <label>Endereço da planilha (termina em /exec)</label>
  <input id="shUrl" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://script.google.com/macros/s/.../exec">
@@ -811,7 +830,7 @@ body{padding-bottom:92px}
  <div class="row" style="margin-top:8px"><button class="btn grn sm" id="shSalva" type="button">Salvar</button><button class="btn blu sm" id="shTeste" type="button">Testar envio</button><button class="btn sec sm" id="shTudo" type="button">Reenviar tudo</button></div>
  <p class="hintbox" id="shStatus">Planilha não configurada.</p>
 </details>
-<details class="cfgs"><summary>☁ Sincronizar aparelhos</summary>
+<details class="cfgs" data-sec-d="sincronizar"><summary>☁ Sincronizar aparelhos</summary>
  <p class="hintbox">Use o <b>mesmo código</b> em todos os aparelhos da loja para que pedidos, comandas, cardápio e estoque fiquem iguais em todos, sem precisar de backup. Guarde o código só para a equipe: quem tem o código acessa os dados.</p>
  <label>Código da loja</label>
  <input id="syCode" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Toque em Gerar código ou digite o código da loja">
@@ -822,7 +841,7 @@ body{padding-bottom:92px}
  </div>
  <p class="hintbox" id="syStatus">Sincronização desligada.</p>
 </details>
-<details class="cfgs"><summary>🔒 Senha do gerente</summary>
+<details class="cfgs" data-sec-d="senha"><summary>🔒 Senha do gerente</summary>
  <p class="hintbox">Senha pedida ao tocar na engrenagem. Padrão: 1234 — troque por uma só sua. Deixe em branco para não pedir senha.</p>
  <label>Senha (números)</label><input id="cPin" inputmode="numeric" maxlength="8" autocomplete="off">
 </details>
@@ -2207,7 +2226,15 @@ function cfgRender(){
  impStatus();
 }
 function pedeSenha(){const pw=pinAtual();if(!pw)return true;const r=prompt('Senha do gerente para confirmar a exclusão');if(r===null)return false;if(r!==pw){alert('Senha incorreta. Nada foi excluído.');return false}return true}
-function abreCfg(){cfgRender();shCarrega();$('#cfgModal').classList.remove('hide');$('#cfgModal').scrollTop=0}
+function cfgPage(sec){
+ const m=$('#cfgModal');let tit='';
+ m.querySelectorAll('details.cfgs').forEach(d=>{const on=d.dataset.secD===sec;d.classList.toggle('hide',!on);if(on){d.open=true;tit=d.querySelector('summary').textContent}});
+ $('#cGrid').classList.toggle('hide',!!sec);$('#cPgBar').classList.toggle('hide',!sec);$('#cPgT').textContent=tit;
+ m.classList.toggle('pg',!!sec);m.scrollTop=0;
+}
+document.querySelectorAll('#cGrid [data-sec]').forEach(b=>b.onclick=()=>cfgPage(b.dataset.sec));
+$('#cPgVolta').onclick=()=>cfgPage(null);
+function abreCfg(){cfgRender();shCarrega();cfgPage(null);$('#cfgModal').classList.remove('hide');$('#cfgModal').scrollTop=0}
 const pinAtual=()=>{const p=S.config.pin;return p===undefined?'1234':String(p)};
 $('#btnCfg').onclick=()=>{
  if(!pinAtual()){abreCfg();return}
@@ -2222,7 +2249,6 @@ $('#cfgVolta').onclick=()=>{setVolta(false);setIcoEdit(false);abreCfg()};
 document.querySelector('nav button[data-v=home]').addEventListener('click',()=>setVolta(false));
 $('#icoFim').addEventListener('click',()=>setVolta(false));
 $('#gCard').onclick=()=>{fechaCfg();vaiPara('cardapio')};
-$('#gRes').onclick=()=>{fechaCfg();vaiPara('resumo')};
 $('#gIcoHome').onclick=()=>{fechaCfg();vaiPara('home');setIcoEdit(true)};
 $('#gIcoCat').onclick=()=>{fechaCfg();vaiPara('pedido');setIcoEdit(true)};
 $('#gIcoFila').onclick=()=>{fechaCfg();vaiPara('fila');setIcoEdit(true)};
