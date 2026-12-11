@@ -390,6 +390,12 @@ nav button[data-v=home]{background:#e06a1f!important;color:#111!important;box-sh
 #turno{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:12px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.45)}
 #turnoBtn{border:0;border-radius:999px;padding:3px 11px;font:800 12px system-ui,sans-serif;background:#2ecc71;color:#111;cursor:pointer;flex:none}
 #turnoBtn.enc{background:#e53935;color:#fff}
+#cmDivBox{margin-top:6px}
+.divq{display:flex;gap:8px;align-items:center}
+.divq button{width:48px;height:48px;border-radius:12px;border:0;background:#e06a1f;color:#111;font:800 26px system-ui,sans-serif;cursor:pointer}
+.divq input{flex:1;text-align:center;font-size:24px;font-weight:800;min-width:0}
+.divres{margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(224,106,31,.14);border:1px solid #e06a1f;font-weight:700;font-size:15px;line-height:1.4}
+.divres b{font-size:20px}
 main>*{animation:subir .28s ease both}
 @keyframes subir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){main>*{animation:none}}
@@ -621,6 +627,12 @@ body{padding-bottom:92px}
 <div class="modal hide z25" id="cmFim"><div class="sheet">
  <h2><span id="cmFimT">Finalizar comanda</span></h2>
  <div class="sum" style="border:0;margin:0"><div class="r tot"><span>Total</span><span id="cmFimTot"></span></div></div>
+ <button class="btn sec full" id="cmDivBtn" type="button" style="margin-top:8px">➗ Dividir a conta</button>
+ <div id="cmDivBox" class="hide">
+  <label>Quantas pessoas vão dividir?</label>
+  <div class="divq"><button type="button" id="cmDivMenos">−</button><input id="cmDivN" inputmode="numeric" value="2"><button type="button" id="cmDivMais">+</button></div>
+  <div class="divres" id="cmDivRes"></div>
+ </div>
  <label>Forma de pagamento</label>
  <select id="cmPag"><option>Dinheiro</option><option>Pix</option><option>Cartão débito</option><option>Cartão crédito</option></select>
  <div id="cmBoxRec"><label>Valor recebido (calcula o troco)</label><input id="cmRec" inputmode="decimal" placeholder="0,00"></div>
@@ -1880,11 +1892,29 @@ function abreFim(){
  const c=cmAtual();if(!c)return;
  if(!c.itens.length){alert('A comanda está vazia.');cmId=null;return}
  $('#cmFimT').textContent='Finalizar · '+c.nome;$('#cmFimTot').textContent=brl(cmTotal(c));
- $('#cmPag').value='Dinheiro';$('#cmRec').value='';cmFimCalc();
+ $('#cmPag').value='Dinheiro';$('#cmRec').value='';cmDivOn=false;$('#cmDivN').value='2';cmFimCalc();
  $('#cmFim').classList.remove('hide');
 };
+let cmDivOn=false;
+function cmDivInfo(t){
+ const n=Math.max(2,Math.min(50,parseInt($('#cmDivN').value,10)||2));
+ const cada=Math.ceil(t/n*100-1e-9)/100,ult=r2(t-cada*(n-1));
+ return {n,cada,ult,txt:'Conta dividida em '+n+' pessoas: '+brl(cada)+' cada'+(Math.abs(ult-cada)>0.004?' (a última pessoa paga '+brl(ult)+')':'')};
+}
+function cmDivRender(c){
+ $('#cmDivBox').classList.toggle('hide',!cmDivOn);
+ $('#cmDivBtn').textContent=cmDivOn?'✖ Não dividir a conta':'➗ Dividir a conta';
+ if(!cmDivOn)return;
+ const d=cmDivInfo(cmTotal(c));
+ $('#cmDivRes').innerHTML='Cada pessoa paga <b>'+brl(d.cada)+'</b>'+(Math.abs(d.ult-d.cada)>0.004?'<br><small>A última pessoa paga '+brl(d.ult)+' (total '+brl(cmTotal(c))+')</small>':'<br><small>'+d.n+' pessoas · total '+brl(cmTotal(c))+'</small>');
+}
+$('#cmDivBtn').onclick=()=>{cmDivOn=!cmDivOn;const c=cmAtual();if(c)cmDivRender(c)};
+$('#cmDivMenos').onclick=()=>{$('#cmDivN').value=Math.max(2,(parseInt($('#cmDivN').value,10)||2)-1);const c=cmAtual();if(c)cmDivRender(c)};
+$('#cmDivMais').onclick=()=>{$('#cmDivN').value=Math.min(50,(parseInt($('#cmDivN').value,10)||2)+1);const c=cmAtual();if(c)cmDivRender(c)};
+$('#cmDivN').oninput=()=>{const c=cmAtual();if(c)cmDivRender(c)};
 function cmFimCalc(){
  const c=cmAtual();if(!c)return;
+ cmDivRender(c);
  const t=cmTotal(c),pag=$('#cmPag').value,r=num($('#cmRec').value);
  $('#cmBoxRec').classList.toggle('hide',pag!=='Dinheiro');
  const tr=(pag==='Dinheiro'&&r>t)?r2(r-t):0;
@@ -1903,7 +1933,7 @@ function fechaComanda(baixa){
  const hoje=dkey();
  const o={id:uid(),ts:c.ts||Date.now(),num:c.num,dia:hoje,hora:new Date().toTimeString().slice(0,5),status:'entregue',tipo:'balcao',ref:c.nome,end:'',
   itens:c.itens.map(x=>x.kg?{nome:x.nome,preco:x.preco,qtd:1,obs:(x.obs||'').trim(),kg:1,gramas:x.gramas,precoKg:x.precoKg}:{nome:x.nome,preco:x.preco,qtd:x.qtd,obs:(x.obs||'').trim()}),
-  sub:t,taxa:0,total:t,pag,rec,pago:r2(pago),troco,obs:'Comanda aberta às '+c.hora,comanda:1};
+  sub:t,taxa:0,total:t,pag,rec,pago:r2(pago),troco,obs:'Comanda aberta às '+c.hora+(cmDivOn?' · '+cmDivInfo(t).txt:''),comanda:1};
  S.orders.push(o);
  S.comandas=S.comandas.filter(x=>x.id!==c.id);save();
  $('#cmFim').classList.add('hide');cmId=null;renderComanda();updBadge();
