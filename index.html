@@ -413,6 +413,18 @@ nav button[data-v=home]{background:#e06a1f!important;color:#111!important;box-sh
 .mini svg{width:100%;max-width:84px;height:auto}
 .mini b{font-size:13px;font-weight:800}
 .mini:active{transform:scale(.96)}
+.iopts{display:grid;gap:10px}
+.iopt{display:grid;grid-template-columns:44px 1fr;grid-template-rows:auto auto;column-gap:12px;align-items:center;text-align:left;border:0;border-radius:18px;background:#e06a1f;color:#111;padding:12px 14px;font:inherit;cursor:pointer}
+.iopt i{grid-row:1/3;font-style:normal;font-size:30px;text-align:center}
+.iopt b{font-size:16px;font-weight:800}.iopt small{font-size:12px;opacity:.8}
+.iopt:active{transform:scale(.98)}
+#iLista{display:grid;gap:8px}
+.iprn{display:flex;align-items:center;gap:10px;border:1px solid var(--bd);border-radius:14px;padding:10px 12px;background:var(--card)}
+.iprn.on{border-color:#e06a1f;box-shadow:0 0 0 2px rgba(224,106,31,.35)}
+.iprn>i{font-style:normal;font-size:26px}
+.iprn .in{flex:1;min-width:0}.iprn .in b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.iprn .in small{color:var(--mut);font-size:12px}
+.iprn button{border:0;border-radius:10px;padding:8px 12px;background:#e06a1f;color:#111;font:800 13px system-ui,sans-serif;cursor:pointer}
+.iprn button.x{background:transparent;color:inherit;padding:8px}
 main>*{animation:subir .28s ease both}
 @keyframes subir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){main>*{animation:none}}
@@ -804,8 +816,11 @@ body{padding-bottom:92px}
 
  </details>
 <details class="cfgs" data-sec-d="impressora"><summary>🖨 Impressora</summary>
- <label>Conexão</label>
- <select id="iTipo">
+ <label>Minhas impressoras</label>
+ <div id="iLista"></div>
+ <button class="btn grn full" id="iAdd" type="button" style="margin-top:8px">➕ Adicionar impressora</button>
+ <p class="hintbox" style="margin-top:6px">O navegador não deixa o app listar sozinho as impressoras do aparelho: ao adicionar, você escolhe como ela se conecta e o próprio aparelho mostra as que ele encontra.</p>
+ <select id="iTipo" class="hide">
   <option value="sistema">Impressora do aparelho (janela de impressão)</option>
   <option value="bt">Bluetooth (térmica ESC/POS)</option>
   <option value="usb">USB (térmica ESC/POS)</option>
@@ -820,7 +835,7 @@ body{padding-bottom:92px}
  <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px"><input type="checkbox" id="iCort" style="width:auto"> Cortar o papel ao final</label>
  <p class="hintbox" id="iStatus"></p>
  <div class="row">
-  <button class="btn sec sm" id="iConectar">Conectar impressora</button>
+  <button class="btn sec sm" id="iConectar">Reconectar</button>
   <button class="btn blu sm" id="iTeste">Imprimir teste</button>
  </div>
 </details>
@@ -854,6 +869,17 @@ body{padding-bottom:92px}
 </details>
 </div></div>
 
+
+<div class="modal hide z30" id="iAddModal" style="z-index:36"><div class="sheet">
+ <h2><span>➕ Adicionar impressora</span><button class="btn sm sec" id="iAddX" type="button">Fechar</button></h2>
+ <p class="hintbox" style="margin-top:0">Como a impressora está ligada neste aparelho?</p>
+ <div class="iopts">
+  <button type="button" class="iopt" data-t="sistema"><i>🖥</i><b>Do computador ou celular</b><small>Abre a lista das impressoras instaladas no aparelho</small></button>
+  <button type="button" class="iopt" data-t="bt"><i>📶</i><b>Bluetooth</b><small>Procura impressoras térmicas por perto</small></button>
+  <button type="button" class="iopt" data-t="usb"><i>🔌</i><b>Cabo USB</b><small>Escolha a impressora ligada na entrada USB</small></button>
+  <button type="button" class="iopt" data-t="serial"><i>🔗</i><b>Porta serial (COM)</b><small>Para impressoras antigas no computador</small></button>
+ </div>
+</div></div>
 
 <div class="modal hide z25" id="testeModal"><div class="sheet">
  <h2><span>🧪 Teste</span><button class="btn sm sec" id="testeX" type="button">Fechar</button></h2>
@@ -1521,7 +1547,7 @@ function compartilhar(o,fmt){
 
 /* IMPRESSORA */
 const IMP_DEF={tipo:'sistema',largura:80,acentos:'sem',cortar:true,baud:9600};
-function impCfg(){S.config=S.config||{};S.config.imp=Object.assign({},IMP_DEF,S.config.imp||{});return S.config.imp}
+function impCfg(){S.config=S.config||{};const c=S.config.imp=S.config.imp||{};for(const k in IMP_DEF)if(c[k]===undefined)c[k]=IMP_DEF[k];return c}
 const CP860={"á":160,"à":133,"â":131,"ã":132,"é":130,"ê":136,"è":138,"í":161,"ì":141,"ó":162,"ô":147,"õ":148,"ò":149,"ú":163,"ù":151,"ü":129,"ç":135,"Á":134,"À":145,"Â":143,"Ã":142,"É":144,"Ê":137,"È":146,"Í":139,"Ì":152,"Ó":159,"Ô":140,"Õ":153,"Ò":169,"Ú":150,"Ù":157,"Ü":154,"Ç":128,"ñ":164,"Ñ":165};
 const CP850={"á":160,"à":133,"â":131,"ã":198,"é":130,"ê":136,"è":138,"í":161,"ì":141,"ó":162,"ô":147,"õ":228,"ò":149,"ú":163,"ù":151,"ü":129,"ç":135,"Á":181,"À":183,"Â":182,"Ã":199,"É":144,"Ê":210,"È":212,"Í":214,"Ì":222,"Ó":224,"Ô":226,"Õ":229,"Ò":227,"Ú":233,"Ù":235,"Ü":154,"Ç":128,"ñ":164,"Ñ":165};
 function encTxt(s,modo){
@@ -2231,7 +2257,7 @@ function cfgRender(){
  $('#iCort').checked=!!ip.cortar;$('#iBaud').value=String(ip.baud);
  $('#iSerial').classList.toggle('hide',ip.tipo!=='serial');
  $('#iConectar').classList.toggle('hide',ip.tipo==='sistema');
- impStatus();
+ iRender();impStatus();
 }
 function pedeSenha(){const pw=pinAtual();if(!pw)return true;const r=prompt('Senha do gerente para confirmar a exclusão');if(r===null)return false;if(r!==pw){alert('Senha incorreta. Nada foi excluído.');return false}return true}
 function cfgPage(sec){
@@ -2286,6 +2312,42 @@ $('#cFundo').onchange=async e=>{
  e.target.value='';
 };
 $('#cFundoRm').onclick=()=>{delete S.config.fundo;save();renderHeader();cfgRender()};
+function impLista(){
+ const c=impCfg();
+ if(!Array.isArray(c.lista)||!c.lista.length){
+  c.lista=[{id:'sys',tipo:'sistema',nome:'Impressora do aparelho'}];
+  if(c.tipo&&c.tipo!=='sistema'&&impTipoTxt[c.tipo])c.lista.push({id:'t'+c.tipo,tipo:c.tipo,nome:impNome[c.tipo]||impTipoTxt[c.tipo]});
+  c.ativa=c.tipo&&c.tipo!=='sistema'?'t'+c.tipo:'sys';
+ }
+ if(!c.lista.some(x=>x.id===c.ativa))c.ativa=c.lista[0].id;
+ return c.lista;
+}
+const IMP_IC={sistema:'🖥',bt:'📶',usb:'🔌',serial:'🔗'};
+function iRender(){
+ const c=impCfg(),l=impLista(),el=$('#iLista');if(!el)return;
+ el.innerHTML=l.map(p=>'<div class="iprn'+(p.id===c.ativa?' on':'')+'"><i>'+IMP_IC[p.tipo]+'</i><div class="in"><b>'+esc(p.nome)+'</b><small>'+impTipoTxt[p.tipo]+(p.id===c.ativa?' · em uso':'')+'</small></div>'+(p.id===c.ativa?'':'<button type="button" data-iu="'+p.id+'">Usar</button>')+'<button type="button" class="x" data-ix="'+p.id+'" title="Remover">🗑</button></div>').join('');
+ el.querySelectorAll('[data-iu]').forEach(b=>b.onclick=()=>{const p=l.find(x=>x.id===b.dataset.iu);if(!p)return;c.ativa=p.id;c.tipo=p.tipo;save();cfgRender()});
+ el.querySelectorAll('[data-ix]').forEach(b=>b.onclick=()=>{
+  const p=l.find(x=>x.id===b.dataset.ix);if(!p||!confirm('Remover "'+p.nome+'" da lista?'))return;
+  c.lista=l.filter(x=>x.id!==p.id);
+  if(!c.lista.length)c.lista=[{id:'sys',tipo:'sistema',nome:'Impressora do aparelho'}];
+  if(c.ativa===p.id){c.ativa=c.lista[0].id;c.tipo=c.lista[0].tipo}
+  save();cfgRender()});
+}
+$('#iAdd').onclick=()=>$('#iAddModal').classList.remove('hide');
+$('#iAddX').onclick=()=>$('#iAddModal').classList.add('hide');
+document.querySelectorAll('#iAddModal .iopt').forEach(b=>b.onclick=async()=>{
+ const t=b.dataset.t,c=impCfg();impLista();let nome=impTipoTxt[t];
+ try{
+  if(t==='bt')nome=await btConectar();else if(t==='usb')nome=await usbConectar();else if(t==='serial')nome=await serConectar();
+ }catch(e){if(!(e&&e.name==='NotFoundError'))alert('Não foi possível adicionar: '+((e&&e.message)||e));return}
+ if(t==='sistema')nome='Impressora do aparelho';
+ impNome[t]=nome;
+ let p=c.lista.find(x=>x.tipo===t&&x.nome===nome);
+ if(!p){p={id:'p'+uid(),tipo:t,nome};c.lista.push(p)}
+ c.ativa=p.id;c.tipo=t;save();$('#iAddModal').classList.add('hide');cfgRender();
+ if(t==='sistema')alert('Pronto. Na hora de imprimir, o aparelho mostra a lista das impressoras instaladas nele e você escolhe a certa.');
+});
 $('#iTipo').onchange=()=>{impCfg().tipo=$('#iTipo').value;save();cfgRender()};
 $('#iLarg').onchange=()=>{impCfg().largura=+$('#iLarg').value;save()};
 $('#iAcc').onchange=()=>{impCfg().acentos=$('#iAcc').value;save()};
