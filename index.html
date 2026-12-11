@@ -432,8 +432,7 @@ nav button[data-v=home]{background:#e06a1f!important;color:#111!important;box-sh
 .tic{vertical-align:-4px;margin-right:6px;color:#e06a1f}
 .tic.moto{display:inline-block;position:relative;width:38px;height:24px;vertical-align:-7px}
 .tic.moto i{position:absolute;inset:0;background:#e06a1f;-webkit-mask:var(--moto) center/contain no-repeat;mask:var(--moto) center/contain no-repeat}
-body.noel .tic.moto::after{content:"";position:absolute;left:20px;top:-6px;border-left:4px solid transparent;border-right:8px solid transparent;border-bottom:9px solid #d81e2a;transform:rotate(-18deg);transform-origin:70% 100%}
-body.noel .tic.moto::before{content:"";position:absolute;left:15px;top:-5px;width:5px;height:5px;border-radius:50%;background:#fff;z-index:1;box-shadow:0 0 1px #999}
+
 .ord .vtot{font-size:22px;letter-spacing:-.01em}
 .ord .vtot .obs,.ord .vtot .tag{font-size:12px;letter-spacing:0}
 #cfgModal .btn.sec,#cfgModal .gbtn{background:#fff!important;color:#111!important;border:1.5px solid #e06a1f!important}
@@ -1426,16 +1425,13 @@ function motoCanvas(w,h,bg){
  if(MOTO_IMG.complete&&MOTO_IMG.naturalWidth){if(noel)x.drawImage(MOTO_IMG,w*0.05,h*(1-sc),w*sc,h*sc);else x.drawImage(MOTO_IMG,0,0,w,h)}
  if(noel){
   x.save();x.translate(w*0.05,h*(1-sc));x.scale(sc*w/800,sc*h/494);
-  x.lineJoin='round';x.fillStyle='#d81e2a';x.strokeStyle='#fff';x.lineWidth=5;
-  x.beginPath();x.moveTo(520,44);x.bezierCurveTo(516,-14,490,-40,456,-30);x.bezierCurveTo(470,-8,560,-4,630,30);x.closePath();x.fill();x.stroke();
-  x.save();x.translate(576,38);x.rotate(-0.2);x.fillStyle='#fff';x.strokeStyle='#999';x.lineWidth=3;
-  x.beginPath();if(x.roundRect)x.roundRect(-68,-15,136,30,15);else x.rect(-68,-15,136,30);x.fill();x.stroke();x.restore();
-  x.fillStyle='#fff';x.strokeStyle='#999';x.beginPath();x.arc(454,-28,18,0,7);x.fill();x.stroke();
+  if(HAT.complete&&HAT.naturalWidth)x.drawImage(HAT,470,-20,164,160*HAT.naturalHeight/HAT.naturalWidth);
   x.restore();
  }
  return cv;
 }
 const motoCache={};
+const HAT=new Image();HAT.src='icones/touca.png';
 const noelOn2=()=>!!(S.config&&S.config.noel===true);
 function motoUrl(bg){
  const k=(bg?'w':'t')+(noelOn2()?'n':'');if(motoCache[k])return motoCache[k];
