@@ -1098,7 +1098,7 @@ function lerImg(file,max,png,q){
 function vaiPara(v){document.querySelector('nav button[data-v="'+v+'"]').click()}
 /* navegação: histórico do app (gesto de voltar do celular) e animação de "voltar" */
 let curV='home',navPop=false,navDepth=0,lastPop=0;
-try{history.replaceState({v:'home'},'')}catch(e){}
+try{history.replaceState({v:'base'},'');history.pushState({v:'home'},'')}catch(e){}
 function slideVoltar(v){
  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  const el=$('#v-'+v);if(!el||!el.animate)return;
@@ -1137,16 +1137,17 @@ window.addEventListener('popstate',e=>{
   if(bt)bt.click();
   return;
  }
- const v=(e.state&&e.state.v)||'home';
+ if(curV==='home'){try{history.pushState({v:'home'},'')}catch(x){}return}
+ let v=(e.state&&e.state.v)||'home';if(v==='base')v='home';
  if(navDepth>0)navDepth--;
  if(v===curV)return;
  navPop=true;try{vaiPara(v)}finally{navPop=false}
 });
 (()=>{let sx=0,sy=0,ok=0;
  const rola=el=>{for(let n=el;n&&n!==document.body;n=n.parentElement){if(n.scrollWidth>n.clientWidth+4){const o=getComputedStyle(n).overflowX;if(o==='auto'||o==='scroll')return true}}return false};
- document.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;ok=(sx<window.innerWidth*0.4&&!rola(e.target))?1:0},{passive:true});
+ document.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;ok=rola(e.target)?0:1},{passive:true});
  document.addEventListener('touchend',e=>{
-  if(!ok||navDepth<1||Date.now()-lastPop<600)return;
+  if(!ok||curV==='home'||Date.now()-lastPop<600)return;
   if(document.querySelector('.modal:not(.hide)'))return;
   const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
   if(dx>80&&Math.abs(dy)<Math.abs(dx)*0.5)history.back();
