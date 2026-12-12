@@ -2738,7 +2738,7 @@ function renderTurno(){
  tx.textContent=txt;bt.textContent=aberto?'■ Encerrar':'▶ Iniciar';bt.classList.toggle('enc',aberto);
  const mi=$('#modoInd'),teste=!!(S.config&&S.config.teste);
  if(mi){const k=teste?'t':(aberto?'v':'f');if(mi.dataset.k!==k){mi.dataset.k=k;
-  mi.innerHTML=teste?flaskSvg(34):(aberto?'<span class="vivo"></span>':'<span class="vivo off"></span>');
+  mi.innerHTML=teste?'':(aberto?'<span class="vivo"></span>':'<span class="vivo off"></span>');
   mi.title=teste?'MODO TESTE':(aberto?'Atendimento aberto':'Atendimento fechado')}}
 }
 $('#turnoBtn').onclick=async()=>{
