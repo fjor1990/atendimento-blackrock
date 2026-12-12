@@ -454,10 +454,13 @@ body:not(.dark) .tic.moto i{background:#111}
 #dlg[data-tema=azul] .dlgIc{background:#1e88e5}#dlg[data-tema=azul] .dlgCard{border-color:#1e88e5;box-shadow:0 22px 60px rgba(0,0,0,.55),0 0 0 4px rgba(30,136,229,.16)}
 #dlgT{display:block;font-size:19px;font-weight:800;line-height:1.25;letter-spacing:-.01em}
 #dlgM{margin:8px 0 0;font-size:14px;line-height:1.45;color:var(--mut,#aaa);white-space:pre-line}
+#dlg[data-tema=vidro] #dlgIn{background:rgba(255,255,255,.1);color:#fff;border:1.5px solid rgba(224,106,31,.9);border-radius:14px;padding:12px}
+#dlg[data-tema=vidro] #dlgIn::placeholder{color:rgba(255,255,255,.45)}
 #dlgIn{margin-top:12px;width:100%;box-sizing:border-box;text-align:center;font-size:20px;font-weight:700}
 .dlgBt{display:flex;gap:10px;margin-top:18px}
 .dlgBt button{flex:1;border-radius:15px;padding:14px 8px;font:800 15px system-ui,sans-serif;cursor:pointer;background:#fff;color:#111;border:1.5px solid #e06a1f;box-shadow:0 4px 12px rgba(0,0,0,.2)}
 .dlgBt button:active{transform:scale(.96)}
+.dlgBt button:focus{outline:none}
 .dlgBt button.hide{display:none}
 #dlgOk{background:#e06a1f;color:#111}
 #dlg[data-tema=perigo] #dlgOk{background:#e53935;color:#fff;border-color:#e53935}
@@ -2858,7 +2861,7 @@ function dlgShow(c){
   inp.type=c.tipo==='senha'?'password':'text';inp.inputMode=c.tipo==='num'?'decimal':(c.tipo==='senha'?'numeric':'text');
   ok.textContent=c.ok||(campo?'Confirmar':(c.alerta?'Ok':'Sim'));no.textContent=c.no||(campo?'Cancelar':'Não');
   no.classList.toggle('hide',!!c.alerta);
-  box.dataset.tema=c.perigo?'perigo':(c.tema||'');
+  box.dataset.tema='vidro';
   const fim=v=>{box.classList.add('hide');ok.onclick=no.onclick=null;document.removeEventListener('keydown',tecla,true);res(v)};
   const tecla=e=>{if(e.key==='Enter'){e.preventDefault();ok.click()}else if(e.key==='Escape'){e.preventDefault();c.alerta?ok.click():no.click()}};
   ok.onclick=()=>fim(campo?inp.value.trim():true);
