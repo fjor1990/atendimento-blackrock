@@ -455,7 +455,7 @@ body{padding-bottom:92px}
  </div>
  <button class="gear" id="btnCfg" aria-label="Ajustes">⚙</button>
 </header>
-<div class="hide" id="testeBar" style="background:#1e88e5;color:#fff;padding:9px 16px;font-weight:800;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between"><span>TESTE em andamento: os pedidos feitos agora não entram no resumo nem no estoque.</span><button class="btn sm" id="testeOff" type="button" style="background:#fff;color:#1e88e5">Encerrar teste</button></div>
+<div class="hide" id="testeBar" style="background:#1e88e5;color:#fff;padding:9px 16px;font-weight:800;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between"><span>TESTE em andamento: os pedidos feitos agora não entram no resumo nem no estoque.</span><span style="display:flex;gap:6px;flex:none"><button class="btn sm" id="testeGer" type="button" style="background:rgba(255,255,255,.25);color:#fff">🗑 Apagar</button><button class="btn sm" id="testeOff" type="button" style="background:#fff;color:#1e88e5">Encerrar</button></span></div>
 <div class="banner hide" id="banner"><span id="bannerTxt"></span><button class="btn sm" id="bannerBtn">Fazer backup</button></div>
 <main>
 
@@ -1101,7 +1101,7 @@ window.addEventListener('popstate',e=>{
   if(dx>80&&Math.abs(dy)<Math.abs(dx)*0.5)history.back();
  },{passive:true});
 })();
-document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{if(t.dataset.modal){abreTeste();return}if(t.dataset.go==='pedido')catAberta=false;if(t.dataset.go==='fila'){filtroFila=t.dataset.fin?'todos':(filtroFila==='todos'?'ativos':filtroFila);fChips()}vaiPara(t.dataset.go)});
+document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{if(t.dataset.modal){if(!S.config.teste){S.config.teste=true;save();atualizaTodasTelas()}catAberta=false;vaiPara('pedido');return}if(t.dataset.go==='pedido')catAberta=false;if(t.dataset.go==='fila'){filtroFila=t.dataset.fin?'todos':(filtroFila==='todos'?'ativos':filtroFila);fChips()}vaiPara(t.dataset.go)});
 $('.brand').onclick=()=>vaiPara('home');
 $('#hoje').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'});
 
@@ -2805,15 +2805,9 @@ function atualizaTodasTelas(){
 function testeInfo(){const n=S.orders.filter(o=>o.teste).length;$('#testeInfo').textContent=(S.config.teste?'🟢 Teste em andamento':'⚪ Teste não iniciado')+' · '+n+' pedido(s) de teste'}
 function abreTeste(){testeInfo();$('#testeModal').classList.remove('hide')}
 $('#testeX').onclick=()=>$('#testeModal').classList.add('hide');
-$('#testeTg').onclick=()=>{
- const ligando=!S.config.teste;
- const msg=ligando
-  ?'Iniciar o modo teste?\n\nOs pedidos feitos agora ficam marcados como TESTE e não entram no resumo, no estoque nem na planilha.'+((S.turno&&!S.turno.fim)?'\n\nO atendimento real continua aberto.':'')
-  :'Encerrar o modo teste?\n\nOs pedidos de teste continuam guardados até você apagá-los. Os próximos pedidos serão REAIS.';
- if(!confirm(msg))return;
- S.config.teste=ligando;save();atualizaTodasTelas();testeInfo();
-};
-$('#testeOff').onclick=()=>{if(!confirm('Encerrar o modo teste?\n\nOs pedidos de teste continuam guardados até você apagá-los. Os próximos pedidos serão REAIS.'))return;S.config.teste=false;save();atualizaTodasTelas()};
+$('#testeTg').onclick=()=>{S.config.teste=!S.config.teste;save();atualizaTodasTelas();testeInfo()};
+$('#testeOff').onclick=()=>{S.config.teste=false;save();atualizaTodasTelas()};
+$('#testeGer').onclick=abreTeste;
 $('#testeLimpa').onclick=()=>{
  const n=S.orders.filter(o=>o.teste).length;
  if(!n){alert('Não há pedidos de teste.');return}
