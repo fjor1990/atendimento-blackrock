@@ -535,7 +535,8 @@ label.fx em{font-style:normal;font-size:32px}
 label.fx b{font-size:14px}label.fx small{font-size:11px;color:rgba(255,255,255,.6)}
 label.fx:has(input:checked){filter:none;opacity:1;border-color:#e06a1f;background:rgba(224,106,31,.22);box-shadow:0 0 0 2px rgba(224,106,31,.45)}
 label.fx:has(input:checked)::after{content:"✓";position:absolute;top:4px;right:8px;color:#e06a1f;font-weight:800}
-.gear{font-size:34px!important;line-height:1;padding:0;display:flex;align-items:center;justify-content:center}
+.gear{font-size:0!important;padding:0;display:flex;align-items:center;justify-content:center}
+.gear::before{content:"";width:28px;height:28px;background:currentColor;-webkit-mask:url(icones/engrenagem.png) center/contain no-repeat;mask:url(icones/engrenagem.png) center/contain no-repeat}
 main>*{animation:subir .28s ease both}
 @keyframes subir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){main>*{animation:none}}
