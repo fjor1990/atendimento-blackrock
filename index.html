@@ -587,7 +587,8 @@ body{padding-bottom:92px}
  <div id="cmLista">
   <div class="card">
    <h2>Nova comanda</h2>
-   <div class="row"><input id="cmNome" placeholder="Mesa ou nome (ex.: Mesa 3, João)" autocomplete="off"><button class="btn" id="cmNova" style="flex:none">Gerar</button></div>
+   <div class="row"><input id="cmNome" placeholder="Mesa ou nome (ex.: Mesa 3, João)" autocomplete="off"><input id="cmFis" type="number" inputmode="numeric" min="1" placeholder="Nº cartão" autocomplete="off" style="flex:none;width:105px"><button class="btn" id="cmNova" style="flex:none">Gerar</button></div>
+   <div class="obs" style="margin-top:6px">Nº do cartão físico é opcional: use se entregar comandas numeradas aos clientes.</div>
   </div>
  </div>
  <div id="cmDet" class="hide">
@@ -1890,8 +1891,8 @@ const TIC={balcao:'<path d="M14 36l6-18h56l6 18M14 36h68v8a10 10 0 0 1-20 0 10 1
 const tipoIc=o=>o.comanda?'<svg class="tic" viewBox="0 0 96 96" width="20" height="20" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+TIC.comanda+'</svg>':(o.tipo==='delivery'?'<span class="tic moto" aria-hidden="true"><i></i></span>':'<svg class="tic" viewBox="0 0 96 96" width="20" height="20" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+TIC.balcao+'</svg>');
 function renderFila(){
  if(filtroFila==='comandas'){
-  const l=(S.comandas||[]).filter(c=>!fQ||norm(c.nome||'').includes(fQ));
-  $('#fila').innerHTML=l.length?l.map(c=>`<div class="card ord fcm"><h3><span>Comanda #${nn(c.num)} · ${esc(c.nome)}</span></h3><div class="obs">Aberta às ${c.hora} · ${c.itens.reduce((s,i)=>s+(i.kg?1:i.qtd),0)} item(ns)</div><button type="button" class="resTg" data-rs="${c.id}" aria-expanded="${cmResAb.has(c.id)}"><span>Resumo da comanda</span><svg class="resCh" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5l6 6 6-6M6 12l6 6 6-6"/></svg></button><div class="resBox${cmResAb.has(c.id)?'':' hide'}"><ul>${c.itens.map(i=>`<li>${esc(itemTxt(i))}${i.obs?` <span class="obs">(${esc(i.obs)})</span>`:''}</li>`).join('')}</ul></div><div class="fcmrow"><div class="cmIcon sm"><img src="${COMANDA_IMG}" alt=""><div><small>COMANDA</small><b>#${nn(c.num)}</b></div></div><div class="fcmtot">${fcmVal(cmTotal(c))}</div><div class="acts col" style="margin:0"><button class="btn sm" data-oc="${c.id}" style="background:#e67e22;color:#fff">Abrir comanda</button><button class="btn sm grn" data-fc="${c.id}">💰 Finalizar comanda</button></div></div></div>`).join(''):'<div class="empty">'+(fQ?'Nenhuma comanda encontrada':'Nenhuma comanda aberta')+'</div>';
+  const l=(S.comandas||[]).filter(c=>!fQ||norm(c.nome||'').includes(fQ)||(c.fis&&String(c.fis)===fQ)).sort((a,b)=>(a.fis||1e9)-(b.fis||1e9)||a.num-b.num);
+  $('#fila').innerHTML=l.length?l.map(c=>`<div class="card ord fcm"><h3><span>${c.fis?'💳 Nº '+c.fis:'Comanda #'+nn(c.num)} · ${esc(c.nome)}</span></h3><div class="obs">Aberta às ${c.hora} · ${c.itens.reduce((s,i)=>s+(i.kg?1:i.qtd),0)} item(ns)</div><button type="button" class="resTg" data-rs="${c.id}" aria-expanded="${cmResAb.has(c.id)}"><span>Resumo da comanda</span><svg class="resCh" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5l6 6 6-6M6 12l6 6 6-6"/></svg></button><div class="resBox${cmResAb.has(c.id)?'':' hide'}"><ul>${c.itens.map(i=>`<li>${esc(itemTxt(i))}${i.obs?` <span class="obs">(${esc(i.obs)})</span>`:''}</li>`).join('')}</ul></div><div class="fcmrow"><div class="cmIcon sm"><img src="${COMANDA_IMG}" alt=""><div><small>COMANDA</small><b>#${nn(c.num)}</b></div></div><div class="fcmtot">${fcmVal(cmTotal(c))}</div><div class="acts col" style="margin:0"><button class="btn sm" data-oc="${c.id}" style="background:#e67e22;color:#fff">Abrir comanda</button><button class="btn sm grn" data-fc="${c.id}">💰 Finalizar comanda</button></div></div></div>`).join(''):'<div class="empty">'+(fQ?'Nenhuma comanda encontrada':'Nenhuma comanda aberta')+'</div>';
   $('#fila').querySelectorAll('.resTg').forEach(b=>b.onclick=()=>{
    const id=b.dataset.rs,aberto=!cmResAb.has(id);
    if(aberto)cmResAb.add(id);else cmResAb.delete(id);
@@ -1985,12 +1986,16 @@ function renderComanda(){
  updBadge();updFab();updAvisos();
 }
 $('#cmNova').onclick=()=>{
- const nome=$('#cmNome').value.trim().replace(/\s+/g,' ');
- if(!nome){dlgAlert('Digite a mesa ou o nome do cliente.');return}
+ let nome=$('#cmNome').value.trim().replace(/\s+/g,' ');
+ const fis=parseInt($('#cmFis').value,10)||0;
+ if(!nome&&!fis){dlgAlert('Digite a mesa ou o nome do cliente (ou o nº do cartão).');return}
+ if(fis&&S.comandas.some(c=>c.fis===fis)){dlgAlert('Já existe uma comanda aberta com o cartão nº '+fis+'.');return}
+ if(!nome)nome='Cartão '+fis;
  if(S.comandas.some(c=>norm(c.nome)===norm(nome))){dlgAlert('Já existe uma comanda aberta com esse nome.');return}
- const c={id:uid(),ts:Date.now(),num:proxNum(),nome,hora:new Date().toTimeString().slice(0,5),itens:[]};
- S.comandas.push(c);save();$('#cmNome').value='';cmId=c.id;cmCat='Todos';cmDeFila=false;renderComanda();
+ const c={id:uid(),ts:Date.now(),num:proxNum(),nome,fis:fis||0,hora:new Date().toTimeString().slice(0,5),itens:[]};
+ S.comandas.push(c);save();$('#cmNome').value='';$('#cmFis').value='';cmId=c.id;cmCat='Todos';cmDeFila=false;renderComanda();
 };
+$('#cmFis').onkeydown=e=>{if(e.key==='Enter')$('#cmNova').click()};
 $('#cmNome').onkeydown=e=>{if(e.key==='Enter')$('#cmNova').click()};
 let cmDeFila=false;
 function cmSai(){
@@ -2000,7 +2005,7 @@ function cmSai(){
 $('#cmVoltar').onclick=()=>{cmSai()};
 function renderComandaDet(){
  const c=cmAtual();if(!c){renderComanda();return}
- $('#cmTitulo').textContent='Comanda #'+nn(c.num)+' · '+c.nome;
+ $('#cmTitulo').textContent=(c.fis?'💳 Nº '+c.fis+' · ':'Comanda #'+nn(c.num)+' · ')+c.nome;
  $('#cmCats').innerHTML=cats().map(x=>catBtn(x,x===cmCat)).join('');
  $('#cmCats').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{cmCat=b.dataset.c;cmCatAberta=true;renderComandaDet();window.scrollTo(0,0)});
  $('#cmCatCard').classList.toggle('hide',cmCatAberta);$('#cmProdCard').classList.toggle('hide',!cmCatAberta);
@@ -2108,7 +2113,7 @@ async function fechaComanda(baixa){
  const hoje=dkey();
  const o={id:uid(),ts:c.ts||Date.now(),num:c.num,dia:hoje,hora:new Date().toTimeString().slice(0,5),status:'entregue',tipo:'balcao',ref:c.nome,end:'',
   itens:c.itens.map(x=>x.kg?{nome:x.nome,preco:x.preco,qtd:1,obs:(x.obs||'').trim(),kg:1,gramas:x.gramas,precoKg:x.precoKg}:{nome:x.nome,preco:x.preco,qtd:x.qtd,obs:(x.obs||'').trim()}),
-  sub:t,taxa:0,total:t,pag,rec,pago:r2(pago),troco,obs:'Comanda aberta às '+c.hora+(cmDivOn?' · '+cmDivInfo(t).txt:''),comanda:1};
+  sub:t,taxa:0,total:t,pag,rec,pago:r2(pago),troco,obs:(c.fis?'Cartão nº '+c.fis+' · ':'')+'Comanda aberta às '+c.hora+(cmDivOn?' · '+cmDivInfo(t).txt:''),comanda:1};
  S.orders.push(o);
  S.comandas=S.comandas.filter(x=>x.id!==c.id);save();
  $('#cmFim').classList.add('hide');cmId=null;renderComanda();updBadge();
