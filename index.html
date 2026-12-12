@@ -440,6 +440,18 @@ nav button[data-v=home]{background:#e06a1f!important;color:#111!important;box-sh
 .ctile img{width:50px;height:50px;object-fit:contain;display:block}
 body:not(.dark) .tic{color:#111}
 body:not(.dark) .tic.moto i{background:#111}
+#tstOv{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.4);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);opacity:0;transition:opacity .3s}
+#tstOv.on{opacity:1}#tstOv.sai{opacity:0;transition:opacity .4s}
+#tstOv .tstBox{text-align:center;color:#000;animation:tstPisca 1.1s ease-in-out infinite}
+#tstT{font-size:26px;font-weight:800;letter-spacing:-.01em}
+#tstN{font-size:92px;font-weight:900;line-height:1.05}
+@keyframes tstPisca{0%,100%{opacity:1}50%{opacity:.55}}
+#tstCf{position:fixed;inset:0;z-index:95;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.45);padding:24px}
+#tstCf.hide{display:none}
+.tstCard{background:#fff;color:#111;border-radius:22px;padding:22px 20px 18px;width:min(340px,100%);text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.tstCard b{font-size:20px}.tstCard p{margin:8px 0 16px;font-size:14px;color:#555}
+.tstBt{display:flex;gap:10px}.tstBt button{flex:1;border:0;border-radius:14px;padding:13px 8px;font:800 15px system-ui,sans-serif;cursor:pointer;background:#eee;color:#111}
+.tstBt button#tstSim{background:#1e88e5;color:#fff}
 main>*{animation:subir .28s ease both}
 @keyframes subir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){main>*{animation:none}}
@@ -455,7 +467,7 @@ body{padding-bottom:92px}
  </div>
  <button class="gear" id="btnCfg" aria-label="Ajustes">⚙</button>
 </header>
-<div class="hide" id="testeBar" style="background:#1e88e5;color:#fff;padding:9px 16px;font-weight:800;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between"><span>TESTE em andamento: os pedidos feitos agora não entram no resumo nem no estoque.</span><span style="display:flex;gap:6px;flex:none"><button class="btn sm" id="testeGer" type="button" style="background:rgba(255,255,255,.25);color:#fff">🗑 Apagar</button><button class="btn sm" id="testeOff" type="button" style="background:#fff;color:#1e88e5">Encerrar</button></span></div>
+<div class="hide" id="testeBar" style="background:#1e88e5;color:#fff;padding:9px 16px;font-weight:800;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:space-between"><span>TESTE em andamento: os pedidos feitos agora não entram no resumo nem no estoque.</span><button class="btn sm" id="testeOff" type="button" style="background:#fff;color:#1e88e5;flex:none">Encerrar</button></div>
 <div class="banner hide" id="banner"><span id="bannerTxt"></span><button class="btn sm" id="bannerBtn">Fazer backup</button></div>
 <main>
 
@@ -897,6 +909,9 @@ body{padding-bottom:92px}
  </div>
 </div></div>
 
+<div id="tstOv" class="hide"><div class="tstBox"><div id="tstT"></div><div id="tstN"></div></div></div>
+<div id="tstCf" class="hide"><div class="tstCard"><b>Deseja encerrar o teste?</b><p>Os pedidos de teste ficam guardados. Os próximos pedidos serão reais.</p><div class="tstBt"><button type="button" id="tstNao">Não</button><button type="button" id="tstSim">Sim, encerrar</button></div></div></div>
+
 <div class="modal hide z25" id="testeModal"><div class="sheet">
  <h2><span>🧪 Teste</span><button class="btn sm sec" id="testeX" type="button">Fechar</button></h2>
  <p class="hintbox" style="margin-top:0">Ao iniciar o teste, os pedidos que você fizer ficam marcados como <b>TESTE</b> (em azul) e <b>não entram no resumo, no estoque nem nos relatórios</b>.</p>
@@ -1101,7 +1116,7 @@ window.addEventListener('popstate',e=>{
   if(dx>80&&Math.abs(dy)<Math.abs(dx)*0.5)history.back();
  },{passive:true});
 })();
-document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{if(t.dataset.modal){if(!S.config.teste){S.config.teste=true;save();atualizaTodasTelas()}catAberta=false;vaiPara('pedido');return}if(t.dataset.go==='pedido')catAberta=false;if(t.dataset.go==='fila'){filtroFila=t.dataset.fin?'todos':(filtroFila==='todos'?'ativos':filtroFila);fChips()}vaiPara(t.dataset.go)});
+document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{if(t.dataset.modal){const novo=!S.config.teste;if(novo){S.config.teste=true;save();atualizaTodasTelas()}catAberta=false;vaiPara('pedido');if(novo)tstAnim('Teste iniciado em');return}if(t.dataset.go==='pedido')catAberta=false;if(t.dataset.go==='fila'){filtroFila=t.dataset.fin?'todos':(filtroFila==='todos'?'ativos':filtroFila);fChips()}vaiPara(t.dataset.go)});
 $('.brand').onclick=()=>vaiPara('home');
 $('#hoje').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'});
 
@@ -2806,8 +2821,22 @@ function testeInfo(){const n=S.orders.filter(o=>o.teste).length;$('#testeInfo').
 function abreTeste(){testeInfo();$('#testeModal').classList.remove('hide')}
 $('#testeX').onclick=()=>$('#testeModal').classList.add('hide');
 $('#testeTg').onclick=()=>{S.config.teste=!S.config.teste;save();atualizaTodasTelas();testeInfo()};
-$('#testeOff').onclick=()=>{S.config.teste=false;save();atualizaTodasTelas()};
-$('#testeGer').onclick=abreTeste;
+function tstAnim(titulo,aoFim){
+ const ov=$('#tstOv');$('#tstT').textContent=titulo;ov.classList.remove('hide','sai');void ov.offsetWidth;ov.classList.add('on');
+ let n=3;$('#tstN').textContent=n;
+ const iv=setInterval(()=>{
+  n--;
+  if(n>0){$('#tstN').textContent=n;return}
+  clearInterval(iv);ov.classList.add('sai');if(aoFim)aoFim();
+  setTimeout(()=>{ov.classList.add('hide');ov.classList.remove('on','sai')},420);
+ },1000);
+}
+$('#testeOff').onclick=()=>$('#tstCf').classList.remove('hide');
+$('#tstNao').onclick=()=>$('#tstCf').classList.add('hide');
+$('#tstSim').onclick=()=>{
+ $('#tstCf').classList.add('hide');
+ tstAnim('Encerrando teste em',()=>{S.config.teste=false;save();atualizaTodasTelas();vaiPara('home')});
+};
 $('#testeLimpa').onclick=()=>{
  const n=S.orders.filter(o=>o.teste).length;
  if(!n){alert('Não há pedidos de teste.');return}
