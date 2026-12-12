@@ -463,6 +463,13 @@ body:not(.dark) .tic.moto i{background:#111}
 #dlg[data-tema=perigo] #dlgOk{background:#e53935;color:#fff;border-color:#e53935}
 #dlg[data-tema=azul] #dlgOk{background:#1e88e5;color:#fff;border-color:#1e88e5}
 #dlg[data-tema=azul] #dlgNo{border-color:#1e88e5}
+#dlg[data-tema=vidro]{background:rgba(0,0,0,.28)}
+#dlg[data-tema=vidro] .dlgCard{background:rgba(20,20,20,.38);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);color:#fff;border-color:rgba(224,106,31,.9);box-shadow:0 18px 50px rgba(0,0,0,.4),0 0 0 4px rgba(224,106,31,.16)}
+#dlg[data-tema=vidro] #dlgM{color:rgba(255,255,255,.78)}
+#dlg[data-tema=vidro] #dlgNo{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.5);box-shadow:none}
+#dlg[data-tema=vidro] #dlgOk{background:#e06a1f;color:#111;border-color:#e06a1f}
+.dlgIc.img{background:none;box-shadow:0 8px 20px rgba(0,0,0,.4);overflow:hidden;padding:0}
+.dlgIc.img img{width:100%;height:100%;display:block;border-radius:20px}
 @keyframes dlgFade{from{opacity:0}to{opacity:1}}
 @keyframes dlgPop{from{opacity:0;transform:translateY(14px) scale(.92)}to{opacity:1;transform:none}}
 main>*{animation:subir .28s ease both}
@@ -2833,7 +2840,7 @@ function dlgShow(c){
   let tit=partes[0],msg=partes.slice(1).join('\n\n');
   if(!msg&&(c.alerta||tit.length>90)){msg=tit;tit=c.titulo||(c.alerta?'Atenção':'Confirmar')}
   $('#dlgT').textContent=tit;$('#dlgM').textContent=msg;$('#dlgM').classList.toggle('hide',!msg);
-  $('#dlgIc').textContent=c.icone||(c.perigo?'🗑':(c.alerta?'⚠️':'❓'));
+  const ic=$('#dlgIc');ic.classList.toggle('img',!!c.img);if(c.img)ic.innerHTML='<img alt="" src="'+esc(c.img)+'">';else ic.textContent=c.icone||(c.perigo?'🗑':(c.alerta?'⚠️':'❓'));
   const campo=!!c.campo;inp.classList.toggle('hide',!campo);inp.value='';inp.placeholder=c.ph||'';
   inp.type=c.tipo==='senha'?'password':'text';inp.inputMode=c.tipo==='num'?'decimal':(c.tipo==='senha'?'numeric':'text');
   ok.textContent=c.ok||(campo?'Confirmar':(c.alerta?'Ok':'Sim'));no.textContent=c.no||(campo?'Cancelar':'Não');
@@ -2877,7 +2884,7 @@ function tstAnim(titulo,aoFim){
  },1000);
 }
 $('#testeOff').onclick=async()=>{
- if(!(await dlgConfirm('Deseja encerrar o teste?\n\nOs pedidos de teste ficam guardados. Os próximos pedidos serão reais.',{icone:'🧪',ok:'Sim, encerrar',no:'Não',tema:'azul'})))return;
+ if(!(await dlgConfirm('Deseja encerrar o teste?\n\nOs pedidos de teste ficam guardados. Os próximos pedidos serão reais.',{img:icoSrc('home:teste'),ok:'Sim, encerrar',no:'Não',tema:'vidro'})))return;
  tstAnim('Encerrando teste em',()=>{S.config.teste=false;save();atualizaTodasTelas();vaiPara('home')});
 };
 $('#testeLimpa').onclick=async()=>{
