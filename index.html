@@ -2805,8 +2805,15 @@ function atualizaTodasTelas(){
 function testeInfo(){const n=S.orders.filter(o=>o.teste).length;$('#testeInfo').textContent=(S.config.teste?'🟢 Teste em andamento':'⚪ Teste não iniciado')+' · '+n+' pedido(s) de teste'}
 function abreTeste(){testeInfo();$('#testeModal').classList.remove('hide')}
 $('#testeX').onclick=()=>$('#testeModal').classList.add('hide');
-$('#testeTg').onclick=()=>{S.config.teste=!S.config.teste;save();atualizaTodasTelas();testeInfo()};
-$('#testeOff').onclick=()=>{S.config.teste=false;save();atualizaTodasTelas()};
+$('#testeTg').onclick=()=>{
+ const ligando=!S.config.teste;
+ const msg=ligando
+  ?'Iniciar o modo teste?\n\nOs pedidos feitos agora ficam marcados como TESTE e não entram no resumo, no estoque nem na planilha.'+((S.turno&&!S.turno.fim)?'\n\nO atendimento real continua aberto.':'')
+  :'Encerrar o modo teste?\n\nOs pedidos de teste continuam guardados até você apagá-los. Os próximos pedidos serão REAIS.';
+ if(!confirm(msg))return;
+ S.config.teste=ligando;save();atualizaTodasTelas();testeInfo();
+};
+$('#testeOff').onclick=()=>{if(!confirm('Encerrar o modo teste?\n\nOs pedidos de teste continuam guardados até você apagá-los. Os próximos pedidos serão REAIS.'))return;S.config.teste=false;save();atualizaTodasTelas()};
 $('#testeLimpa').onclick=()=>{
  const n=S.orders.filter(o=>o.teste).length;
  if(!n){alert('Não há pedidos de teste.');return}
