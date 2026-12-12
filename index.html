@@ -486,6 +486,24 @@ body:not(.dark) .tic.moto i{background:#111}
 header #turnoBtn{position:relative;z-index:1;margin-left:auto;flex:none;padding:8px 14px;font-size:14px}
 header #tituloTxt{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.12}
 body:has(#mus:not(.hide)) header #turnoBtn{margin-right:50px}
+/* Ajustes em vidro */
+#cfgModal{background:rgba(0,0,0,.35)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#cfgModal .sheet{background:rgba(24,20,17,.72)!important;color:#fff!important;border:1.5px solid #e06a1f;box-shadow:0 22px 60px rgba(0,0,0,.55),0 0 0 4px rgba(224,106,31,.14);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#cfgModal .sheet h2,#cfgModal .sheet b,#cfgModal .sheet label{color:#fff}
+#cfgModal .sheet .obs,#cfgModal .sheet small,#cfgModal .sheet .mut,#cfgModal .sheet p{color:rgba(255,255,255,.65)!important}
+#cfgModal .sheet input:not([type=checkbox]):not([type=range]),#cfgModal .sheet select,#cfgModal .sheet textarea{background:rgba(255,255,255,.1)!important;color:#fff!important;border:1.5px solid rgba(224,106,31,.8)!important;border-radius:14px}
+#cfgModal .sheet input::placeholder{color:rgba(255,255,255,.4)}
+#cfgModal .sheet input[type=checkbox]{accent-color:#e06a1f;width:22px;height:22px}
+#cfgModal .mini,#cfgModal .iprn{background:rgba(255,255,255,.08)!important;border:1.5px solid rgba(224,106,31,.7)!important;color:#fff!important;box-shadow:none}
+#cfgModal .mini b{color:#fff}
+#cfgModal .cores button{background:rgba(255,255,255,.08)!important;border:1.5px solid rgba(255,255,255,.18)!important;color:#fff!important}
+#cfgModal .cores button.on,#cfgModal .cores button.sel,#cfgModal .cores button.ativo{border-color:#e06a1f!important;box-shadow:0 0 0 2px rgba(224,106,31,.5)}
+#cfgModal .iprn .in small{color:rgba(255,255,255,.6)!important}
+#cfgModal .iprn button.x{color:#fff!important;background:transparent!important;border:0!important}
+#cfgModal #cfgX{background:rgba(255,255,255,.1)!important;color:#fff!important;border:1.5px solid #e06a1f!important}
+#cfgModal #cPgBar button{background:#fff!important;color:#111!important}
+#cfgModal .btn.sec:not(#cfgX){background:#fff!important;color:#111!important}
+#cfgModal .btn.dng{background:rgba(229,57,53,.15)!important;color:#ff8a80!important;border:1.5px solid #e53935!important}
 main>*{animation:subir .28s ease both}
 @keyframes subir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){main>*{animation:none}}
