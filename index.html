@@ -504,6 +504,36 @@ body:has(#mus:not(.hide)) header #turnoBtn{margin-right:50px}
 #cfgModal #cPgBar button{background:#fff!important;color:#111!important}
 #cfgModal .btn.sec:not(#cfgX){background:#fff!important;color:#111!important}
 #cfgModal .btn.dng{background:rgba(229,57,53,.15)!important;color:#ff8a80!important;border:1.5px solid #e53935!important}
+/* Aparência organizada */
+.aps{font:800 13px system-ui,sans-serif;color:#e06a1f;text-transform:uppercase;letter-spacing:.06em;margin:18px 0 4px;padding-top:12px;border-top:1px solid rgba(224,106,31,.35)}
+#cPrev{display:flex;align-items:center;gap:10px;border-radius:16px;padding:12px 14px;border:1.5px solid rgba(255,255,255,.2);min-height:56px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#cPrev .pvLogo{width:34px;height:34px;border-radius:9px;background:center/contain no-repeat;flex:none}
+#cPrev .pvTit{flex:1;font:800 16px system-ui,sans-serif;line-height:1.15}
+#cPrev .pvBtn{flex:none;background:#2ecc71;color:#fff;border-radius:12px;padding:7px 11px;font:800 13px system-ui,sans-serif}
+.thumb:empty{display:flex}
+#cfgModal .thumb{background-position:center!important;background-repeat:no-repeat!important;background-size:cover!important}#cfgModal .thumb.contain{background-size:contain!important}
+.thw{position:relative;flex:none}
+.thw .thumb{width:96px;height:96px}.thw .thumb.wide{width:140px}
+#cfgModal .thumb{background-color:rgba(255,255,255,.08);border-color:rgba(224,106,31,.7);color:#fff}
+.thx{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:#e53935;color:#fff;font:800 18px/1 system-ui,sans-serif;cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center}
+.thx.hide{display:none}
+#cLogoRm,#cPapelRm{display:none!important}
+#cCores button{position:relative}
+#cCores button.on{border-color:#e06a1f!important;box-shadow:0 0 0 2px rgba(224,106,31,.55)}
+#cCores button.on::after{content:"✓";position:absolute;top:4px;right:7px;color:#e06a1f;font-weight:800}
+label.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:16px;font-weight:700;margin-top:6px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.08);border:1.5px solid rgba(224,106,31,.7);cursor:pointer}
+label.sw input{position:absolute;opacity:0;pointer-events:none}
+label.sw i{flex:none;width:52px;height:30px;border-radius:30px;background:rgba(255,255,255,.25);position:relative;transition:.2s}
+label.sw i::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+label.sw:has(input:checked) i{background:#e06a1f}
+label.sw:has(input:checked) i::after{left:25px}
+.fxs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+label.fx{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 4px;border-radius:16px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.2);cursor:pointer;text-align:center;position:relative;filter:grayscale(.9);opacity:.75;transition:.15s}
+label.fx input{position:absolute;opacity:0;pointer-events:none}
+label.fx em{font-style:normal;font-size:32px}
+label.fx b{font-size:14px}label.fx small{font-size:11px;color:rgba(255,255,255,.6)}
+label.fx:has(input:checked){filter:none;opacity:1;border-color:#e06a1f;background:rgba(224,106,31,.22);box-shadow:0 0 0 2px rgba(224,106,31,.45)}
+label.fx:has(input:checked)::after{content:"✓";position:absolute;top:4px;right:8px;color:#e06a1f;font-weight:800}
 main>*{animation:subir .28s ease both}
 @keyframes subir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){main>*{animation:none}}
@@ -831,8 +861,11 @@ body{padding-bottom:92px}
   <button class="mini" id="gIcoFila" type="button"><svg viewBox="0 0 60 104" aria-hidden="true"><rect x="2" y="2" width="56" height="100" rx="9" fill="#171717" stroke="#8a8a8a" stroke-width="2.5"/><rect x="2" y="2" width="56" height="15" rx="9" fill="#c0392b"/><rect x="2" y="11" width="56" height="6" fill="#c0392b"/><circle cx="12" cy="9.5" r="3" fill="#e06a1f"/><rect x="18" y="7.5" width="22" height="4" rx="2" fill="#fff"/><rect x="8" y="22" width="44" height="24" rx="5" fill="#2a2a2a"/><rect x="8" y="22" width="3.5" height="24" rx="1.7" fill="#e53935"/><rect x="16" y="27" width="22" height="3.5" rx="1.7" fill="#ddd"/><rect x="16" y="34" width="14" height="3" rx="1.5" fill="#888"/><rect x="16" y="39" width="28" height="6" rx="3" fill="#e06a1f"/><rect x="8" y="50" width="44" height="24" rx="5" fill="#2a2a2a"/><rect x="8" y="50" width="3.5" height="24" rx="1.7" fill="#2ecc71"/><rect x="16" y="55" width="22" height="3.5" rx="1.7" fill="#ddd"/><rect x="16" y="62" width="14" height="3" rx="1.5" fill="#888"/><rect x="16" y="67" width="28" height="6" rx="3" fill="#e06a1f"/><rect x="8" y="78" width="44" height="24" rx="5" fill="#2a2a2a"/><rect x="8" y="78" width="3.5" height="24" rx="1.7" fill="#2ecc71"/><rect x="16" y="83" width="22" height="3.5" rx="1.7" fill="#ddd"/><rect x="16" y="90" width="14" height="3" rx="1.5" fill="#888"/><rect x="16" y="95" width="28" height="6" rx="3" fill="#e06a1f"/></svg><b>Fila</b></button>
  </div>
  <p class="hintbox" style="margin-top:6px">Toque na tela que você quer personalizar.</p>
-<label>Título do topo</label>
- <input id="cTitulo" placeholder="Atendimento Black Rock">
+<div class="aps">👁 Prévia do topo</div>
+ <div id="cPrev"><span class="pvLogo" id="cPrevLogo"></span><span class="pvTit" id="cPrevTit"></span><span class="pvBtn">▶ Iniciar</span></div>
+ <div class="aps">✏️ Topo</div>
+ <label>Título do topo</label>
+ <div class="row" style="align-items:center"><input id="cTitulo" placeholder="Atendimento Black Rock"><button class="btn sec sm" id="cTitRest" type="button" style="flex:none">Restaurar padrão</button></div>
 
  <label>Cor da faixa do topo</label>
  <div class="cores" id="cCores">
@@ -844,7 +877,7 @@ body{padding-bottom:92px}
 
  <label>Logo</label>
  <div class="row">
-  <div class="thumb contain" id="cLogoTh">🖼</div>
+  <div class="thw"><div class="thumb contain" id="cLogoTh">🖼</div><button class="thx hide" id="cLogoX" type="button" aria-label="Remover logo">×</button></div>
   <div style="flex:2">
    <button class="btn sec sm full" id="cLogoBtn" type="button">Escolher logo</button>
    <button class="btn sec sm full hide" id="cLogoRm" type="button" style="margin-top:6px">Remover logo</button>
@@ -864,20 +897,24 @@ body{padding-bottom:92px}
  </div>
 
 
- <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin-top:12px"><input type="checkbox" id="cEscuro" style="width:auto"> 🌙 Tema escuro</label>
+ <div class="aps">🎨 Fundo e tema</div>
+ <label class="sw"><span>🌙 Tema escuro</span><input type="checkbox" id="cEscuro"><i></i></label>
 
  <label>🖼 Papel de parede (fundo do app)</label>
  <div class="row">
-  <div class="thumb wide" id="cPapelTh">🖼</div>
+  <div class="thw"><div class="thumb wide" id="cPapelTh">🖼</div><button class="thx hide" id="cPapelX" type="button" aria-label="Remover papel de parede">×</button></div>
   <div style="flex:2">
    <button class="btn sec sm full" id="cPapelBtn" type="button">Escolher imagem</button>
    <button class="btn sec sm full hide" id="cPapelRm" type="button" style="margin-top:6px">Remover papel de parede</button>
   </div>
  </div>
  <input type="file" id="cPapel" accept="image/*" class="hide">
- <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin-top:12px"><input type="checkbox" id="cFag" style="width:auto"> 🔥 Fagulhas e vapor subindo na barra do topo</label>
- <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin-top:12px"><input type="checkbox" id="cNeve" style="width:auto"> ❄️ Neve caindo na tela</label>
- <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;margin-top:12px"><input type="checkbox" id="cNoel" style="width:auto"> 🎅 Touca de Papai Noel no motoboy</label>
+ <div class="aps">✨ Efeitos</div>
+ <div class="fxs">
+  <label class="fx"><input type="checkbox" id="cFag"><em>🔥</em><b>Fagulhas</b><small>no topo</small></label>
+  <label class="fx"><input type="checkbox" id="cNeve"><em>❄️</em><b>Neve</b><small>na tela</small></label>
+  <label class="fx"><input type="checkbox" id="cNoel"><em>🎅</em><b>Touca</b><small>no motoboy</small></label>
+ </div>
 
 
  </details>
@@ -2389,10 +2426,21 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 
 /* AJUSTES */
 function thumbSet(el,url,vazio){el.style.backgroundImage=url?'url("'+url+'")':'';el.textContent=url?'':vazio}
+function cfgPrev(){
+ const cf=S.config,v=$('#cPrev');if(!v)return;
+ const cor={vermelho:'#c0392b',laranja:'#e67e22',preto:'#111',branco:'#fff'}[['laranja','preto','branco'].includes(cf.corTopo)?cf.corTopo:'vermelho'];
+ v.style.background=cor;v.style.color=cf.corTopo==='branco'?'#111':'#fff';
+ const l=$('#cPrevLogo');l.style.backgroundImage=cf.logo?'url("'+cf.logo+'")':'';l.classList.toggle('hide',!cf.logo);
+ $('#cPrevTit').textContent=($('#cTitulo').value.trim()||TITULO_PADRAO);
+}
+$('#cTitulo').oninput=cfgPrev;
+$('#cTitRest').onclick=()=>{delete S.config.titulo;save();renderHeader();cfgRender()};
+$('#cLogoX').onclick=()=>$('#cLogoRm').click();
+$('#cPapelX').onclick=()=>$('#cPapelRm').click();
 function cfgRender(){
  const cf=S.config,ip=impCfg();
- $('#cTitulo').value=cf.titulo||'';$('#cPin').value=cf.pin===undefined?'1234':cf.pin;
- thumbSet($('#cLogoTh'),cf.logo,'🖼');$('#cLogoRm').classList.toggle('hide',!cf.logo);
+ $('#cTitulo').value=cf.titulo||TITULO_PADRAO;$('#cPin').value=cf.pin===undefined?'1234':cf.pin;
+ thumbSet($('#cLogoTh'),cf.logo,'🖼');$('#cLogoRm').classList.toggle('hide',!cf.logo);$('#cLogoX').classList.toggle('hide',!cf.logo);$('#cPapelX').classList.toggle('hide',!cf.papel);cfgPrev();
  thumbSet($('#cFundoTh'),cf.fundo,'🖼');$('#cFundoRm').classList.toggle('hide',!cf.fundo);
  const corAt=['laranja','preto','branco'].includes(cf.corTopo)?cf.corTopo:'vermelho';
  document.querySelectorAll('#cCores button').forEach(b=>b.classList.toggle('on',!cf.fundo&&b.dataset.c===corAt));
@@ -2431,7 +2479,7 @@ $('#gIcoHome').onclick=()=>{fechaCfg();vaiPara('home');setIcoEdit(true)};
 $('#gIcoCat').onclick=()=>{fechaCfg();vaiPara('pedido');setIcoEdit(true)};
 $('#gIcoFila').onclick=()=>{fechaCfg();vaiPara('fila');setIcoEdit(true)};
 $('#cfgX').onclick=()=>{$('#cfgModal').classList.add('hide');if(mOrder&&mFmt==='prt')$('#mHintTxt').textContent='Saída: '+impTipoTxt[impCfg().tipo]+'.'};
-$('#cTitulo').onchange=()=>{S.config.titulo=$('#cTitulo').value.trim()||TITULO_PADRAO;save();renderHeader();cfgRender()};
+$('#cTitulo').onchange=()=>{const t=$('#cTitulo').value.trim();if(!t||t===TITULO_PADRAO)delete S.config.titulo;else S.config.titulo=t;save();renderHeader();cfgRender()};
 $('#cEscuro').onchange=()=>{S.config.escuro=$('#cEscuro').checked;save();renderHeader()};
 $('#cPapelBtn').onclick=()=>$('#cPapel').click();
 $('#cPapel').onchange=async e=>{
