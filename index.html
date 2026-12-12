@@ -1149,7 +1149,7 @@ window.addEventListener('popstate',e=>{
   if(dx>80&&Math.abs(dy)<Math.abs(dx)*0.5)history.back();
  },{passive:true});
 })();
-document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{if(t.dataset.modal){if(!S.config.teste&&S.turno&&!S.turno.fim){dlgAlert('Não é possível iniciar o teste com o atendimento aberto.\n\nPara testar, primeiro encerre o atendimento (botão ■ Encerrar, no topo da tela). Depois toque em Pedido teste de novo.',{img:icoSrc('home:teste'),ok:'Entendi',tema:'vidro'});return}const novo=!S.config.teste;if(novo){S.config.teste=true;save();atualizaTodasTelas()}catAberta=false;vaiPara('pedido');if(novo)tstAnim('Iniciando teste em');return}if(t.dataset.go==='pedido')catAberta=false;if(t.dataset.go==='fila'){filtroFila=t.dataset.fin?'todos':(filtroFila==='todos'?'ativos':filtroFila);fChips()}vaiPara(t.dataset.go)});
+document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{if(t.dataset.modal){if(!S.config.teste&&S.turno&&!S.turno.fim){dlgAlert('Não é possível iniciar um teste com um atendimento aberto.\n\nPara testar, primeiro encerre o atendimento (botão ■ Encerrar, no topo da tela). Depois toque em Pedido teste de novo.',{img:icoSrc('home:teste'),ok:'Entendi',tema:'vidro'});return}const novo=!S.config.teste;if(novo){S.config.teste=true;save();atualizaTodasTelas()}catAberta=false;vaiPara('pedido');if(novo)tstAnim('Iniciando teste em');return}if(t.dataset.go==='pedido')catAberta=false;if(t.dataset.go==='fila'){filtroFila=t.dataset.fin?'todos':(filtroFila==='todos'?'ativos':filtroFila);fChips()}vaiPara(t.dataset.go)});
 $('.brand').onclick=()=>vaiPara('home');
 $('#hoje').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'});
 
@@ -2743,7 +2743,7 @@ function renderTurno(){
 }
 $('#turnoBtn').onclick=async()=>{
  const t=S.turno;
- if(!(t&&!t.fim)&&S.config&&S.config.teste){dlgAlert('Não é possível iniciar o atendimento durante o teste.\n\nPara iniciar o atendimento, primeiro encerre o teste (botão Encerrar, na faixa azul). Depois toque em Iniciar de novo.',{img:icoSrc('home:teste'),ok:'Entendi',tema:'vidro'});return}
+ if(!(t&&!t.fim)&&S.config&&S.config.teste){dlgAlert('Não é possível iniciar um atendimento durante um teste.\n\nPara iniciar o atendimento, primeiro encerre o teste (botão Encerrar, na faixa azul). Depois toque em Iniciar de novo.',{img:icoSrc('home:teste'),ok:'Entendi',tema:'vidro'});return}
  if(t&&!t.fim){
   const a=ativos().length,c=S.comandas.length;
   if(!await dlgConfirm('Encerrar o atendimento?'+((a||c)?'\n\nAinda há '+a+' pedido(s) em andamento e '+c+' comanda(s) aberta(s).':'')+'\n\nO resumo do dia será enviado para a planilha (se estiver configurada).',{icone:'⏹',ok:'Sim, encerrar',no:'Não',tema:'vidro',perigo:0}))return;
