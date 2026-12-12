@@ -480,6 +480,9 @@ body:not(.dark) .tic.moto i{background:#111}
 #testeBar .tbTx small{display:block;font-size:12px;color:var(--mut,#aaa);margin-top:2px}
 #testeBar #testeOff{flex:none;border:0;border-radius:14px;padding:11px 16px;background:#e06a1f;color:#111;font:800 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(224,106,31,.35)}
 #testeBar #testeOff:active{transform:scale(.96)}
+header #turnoBtn{position:relative;z-index:1;margin-left:auto;flex:none;padding:8px 14px;font-size:14px}
+header #tituloTxt{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.12}
+body:has(#mus:not(.hide)) header #turnoBtn{margin-right:50px}
 main>*{animation:subir .28s ease both}
 @keyframes subir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){main>*{animation:none}}
@@ -491,8 +494,9 @@ body{padding-bottom:92px}
  <canvas id="fag" class="hide"></canvas>
  <div class="brand">
   <img id="logoImg" class="hide" alt="">
-  <div><div id="tituloTxt">Atendimento Black Rock</div><small><span id="hoje"></span><span id="syTag"></span><span id="modoInd"></span></small><div id="turno"><span id="turnoTxt"></span><button type="button" id="turnoBtn"></button></div></div>
+  <div><div id="tituloTxt">Atendimento Black Rock</div><small><span id="hoje"></span><span id="syTag"></span><span id="modoInd"></span></small><div id="turno"><span id="turnoTxt"></span></div></div>
  </div>
+ <button type="button" id="turnoBtn"></button>
  <button class="gear" id="btnCfg" aria-label="Ajustes">⚙</button>
 </header>
 <div class="hide" id="testeBar"><span class="tbIc"></span><div class="tbTx"><b>Modo teste</b><small>Pedidos fora do resumo, do estoque e da planilha</small></div><button id="testeOff" type="button">Encerrar</button></div>
@@ -2729,8 +2733,8 @@ function renderTurno(){
  const t=S.turno,tx=$('#turnoTxt'),bt=$('#turnoBtn');if(!tx||!bt)return;
  const aberto=!!(t&&!t.fim);let txt;
  if(aberto)txt='🟢 Início às '+t.ini+(t.dia!==dkey()?' ('+dbr(t.dia).slice(0,5)+')':'');
- else if(t&&t.dia===dkey())txt='⏹ Encerrado às '+t.fim+' · início '+t.ini;
- else txt='⏸ Fora de atendimento';
+ else if(t&&t.dia===dkey())txt='⏹ Encerrado às '+t.fim;
+ else txt='⏸ Fechado';
  tx.textContent=txt;bt.textContent=aberto?'■ Encerrar':'▶ Iniciar';bt.classList.toggle('enc',aberto);
  const mi=$('#modoInd'),teste=!!(S.config&&S.config.teste);
  if(mi){const k=teste?'t':(aberto?'v':'f');if(mi.dataset.k!==k){mi.dataset.k=k;
