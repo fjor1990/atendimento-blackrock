@@ -1189,6 +1189,12 @@ window.addEventListener('popstate',e=>{
  lastPop=Date.now();
  if(!$('#dlg').classList.contains('hide')){try{history.pushState({v:curV},'')}catch(x){}$('#dlgNo').classList.contains('hide')?$('#dlgOk').click():$('#dlgNo').click();return}
  const aberto=[...document.querySelectorAll('.modal:not(.hide)')].pop();
+ if(aberto&&aberto.id==='cfgModal'){
+  try{history.pushState({v:curV},'')}catch(x){}
+  if(aberto.classList.contains('pg'))cfgPage(null);
+  else{$('#cfgX').click();if(curV!=='home')vaiPara('home')}
+  return;
+ }
  if(aberto){
   const bt=[...aberto.querySelectorAll('button')].find(x=>/^(←\s*)?(voltar|fechar|cancelar)/i.test(x.textContent.trim()));
   try{history.pushState({v:curV},'')}catch(x){}
@@ -1205,8 +1211,9 @@ window.addEventListener('popstate',e=>{
  const rola=el=>{for(let n=el;n&&n!==document.body;n=n.parentElement){if(n.scrollWidth>n.clientWidth+4){const o=getComputedStyle(n).overflowX;if(o==='auto'||o==='scroll')return true}}return false};
  document.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.clientX;sy=t.clientY;ok=rola(e.target)?0:1},{passive:true});
  document.addEventListener('touchend',e=>{
-  if(!ok||curV==='home'||Date.now()-lastPop<600)return;
-  if(document.querySelector('.modal:not(.hide)'))return;
+  const ms=[...document.querySelectorAll('.modal:not(.hide)')],soCfg=ms.length===1&&ms[0].id==='cfgModal';
+  if(!ok||(curV==='home'&&!soCfg)||Date.now()-lastPop<600)return;
+  if(ms.length&&!soCfg)return;
   const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
   if(dx>80&&Math.abs(dy)<Math.abs(dx)*0.5)history.back();
  },{passive:true});
