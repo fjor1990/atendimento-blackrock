@@ -163,4 +163,4 @@ Arquivos previstos: `index.html` (alterações incrementais), `vendor/leaflet.js
 - **Localização**: botão “📡 Usar localização atual” em cada endereço, com aviso para usar só no endereço do cliente, autorização do navegador, precisão em metros e aviso se for baixa. Nada de coordenada inventada. O mapa vem na próxima etapa.
 - **Rota**: `https://www.google.com/maps/dir/?api=1&destination=…&travelmode=driving`, sem `origin` (o Google usa a localização atual) e sem chave de API. Usa as coordenadas quando existem; senão, o endereço completo (sem “Ref.” e sem telefone).
 - Botões: **🗺 ABRIR ROTA NO GOOGLE MAPS** (azul, destacado) no pedido de delivery; **🗺 Abrir rota** em cada endereço da ficha; **🗺 Ver rota** no endereço com localização; **🗺 Rota** nos pedidos de delivery da Fila (único acréscimo feito na Fila).
-- Testes: `tests/t_etapa4.py` (20 verificações OK, com GPS simulado e conferência das URLs); Etapas 1 (21) e 3 (22) continuam OK.
+- Testes: `tests/t_etapa4.py` (18 verificações OK, com GPS simulado e conferência das URLs); Etapas 1 (21) e 3 (22) continuam OK.
