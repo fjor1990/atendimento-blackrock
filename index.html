@@ -564,6 +564,11 @@ body{padding-bottom:92px}
 .cfStat{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .cfStat span{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:6px 10px;font-size:13px}
 .cfStat b{font-size:15px}
+.sugBox .sugBtn{display:block;width:100%;text-align:left;margin-top:6px;border:1px solid var(--bd);border-left:4px solid #e06a1f;border-radius:10px;padding:8px 10px;background:var(--card);color:var(--ink);font:inherit}
+.sugBox .sugBtn b,.pdCliCard b{display:block}
+.sugBox .sugBtn small,.pdCliCard small{display:block;color:var(--mut);font-size:12px;margin-top:2px;overflow-wrap:anywhere}
+.pdCliCard{display:flex;justify-content:space-between;align-items:center;gap:8px;border:2px solid #e06a1f;border-radius:12px;padding:8px 10px;margin:10px 0 0}
+.pdEnds{display:flex;flex-wrap:wrap;gap:6px}
 </style>
 </head>
 <body class="home">
@@ -617,9 +622,15 @@ body{padding-bottom:92px}
   <div class="row">
    <div><label>Tipo</label>
     <select id="tipo"><option value="balcao">Consumo/Retirada no local</option><option value="delivery">Delivery</option></select></div>
-   <div><label id="lblRef">Nome do cliente *</label><input id="ref" placeholder="Obrigatório"></div>
+   <div><label id="lblRef">Nome do cliente *</label><input id="ref" placeholder="Obrigatório" autocomplete="off"></div>
   </div>
-  <div id="boxEnd" class="hide"><label>Endereço / telefone</label><input id="end"><label>Taxa de entrega (R$)</label><input id="taxa" inputmode="decimal" placeholder="0,00"></div>
+  <div id="refSug" class="sugBox hide"></div>
+  <div id="boxEnd" class="hide">
+   <div id="pdCli" class="hide"></div>
+   <label>Telefone / WhatsApp</label><input id="telPed" type="tel" inputmode="tel" autocomplete="off" placeholder="(41) 99999-9999"><div id="telSug" class="sugBox"></div>
+   <label id="lblEnd">Endereço de entrega *</label><input id="end" autocomplete="off" placeholder="Rua, número, bairro, referência">
+   <button class="btn sm sec hide" id="pdCad" type="button" style="margin-top:8px">＋ Cadastrar este cliente</button>
+   <label>Taxa de entrega (R$)</label><input id="taxa" inputmode="decimal" placeholder="0,00"></div>
   <div class="row hide">
    <div><label>Pagamento</label>
     <select id="pag"><option>Dinheiro</option><option>Pix</option><option>Cartão débito</option><option>Cartão crédito</option><option value="A pagar">A Pagar</option></select></div>
@@ -1538,6 +1549,7 @@ function updTot(){
 }
 function aplicaTipo(){
  $('#boxEnd').classList.toggle('hide',$('#tipo').value!=='delivery');
+ pdCliUI();
  updTot();
 }
 /* buzina de moto (sintetizada, sem arquivo de áudio) */
@@ -1573,6 +1585,7 @@ document.querySelectorAll('#paga button').forEach(b=>b.onclick=()=>setPaga('nao'
 function resetForm(){
  cart=[];['#ref','#end','#taxa','#rec','#obsPed'].forEach(s=>$(s).value='');
  $('#tipo').value='balcao';$('#pag').value='A pagar';paga='nao';syncPaga();
+ pdCliLimpa();
  aplicaTipo();renderCart();
 }
 function saiEdicao(){
@@ -1586,6 +1599,7 @@ function entraEdicao(o){
  $('#taxa').value=o.taxa?String(o.taxa).replace('.',','):'';
  if(![...$('#pag').options].some(x=>x.value===o.pag))$('#pag').add(new Option(o.pag,o.pag));$('#pag').value=o.pag;paga='nao';syncPaga();$('#rec').value='';
  $('#obsPed').value=o.obs||'';
+ pdCliCarrega(o);
  aplicaTipo();renderCart();
  $('#editTxt').textContent='Editando '+(o.comanda?'a comanda':'o pedido')+' #'+nn(o.num);
  $('#editBar').classList.remove('hide');$('#btnFinal').textContent='Salvar alterações';
@@ -1599,11 +1613,12 @@ function montaDados(){
  if(cart.some(c=>c.kg&&!(c.gramas>0))){dlgAlert('Informe o peso (em gramas) dos assados.');return null}
  if(!$('#ref').value.trim()){dlgAlert('Informe o nome do cliente para continuar.');$('#ref').focus();return null}
  const tipo=$('#tipo').value;
- if(tipo==='delivery'&&!$('#end').value.trim()){dlgAlert('Informe o endereço/telefone.');return null}
+ if(tipo==='delivery'&&!$('#end').value.trim()){dlgAlert('Informe o endereço de entrega.');$('#end').focus();return null}
  syncPaga();const sub=subtotal(),tx=r2(taxa()),total=r2(sub+tx),pag=editPed?$('#pag').value:APAGAR,rec=0,c=pagoBase(total);
  const dados={tipo,ref:$('#ref').value.trim(),end:$('#end').value.trim(),
   itens:cart.map(x=>x.kg?{nome:x.nome,preco:x.preco,qtd:1,obs:x.obs.trim(),kg:1,gramas:x.gramas,precoKg:x.precoKg}:{nome:x.nome,preco:x.preco,qtd:x.qtd,obs:x.obs.trim()}),
   sub,taxa:tx,total,pag,rec,pago:c.pago,troco:c.troco,obs:$('#obsPed').value.trim()};
+ pdCliAnexa(dados);
  return dados;
 }
 function finalizarPedido(){
@@ -3081,7 +3096,7 @@ function pedidosDoCliente(c){
  }).sort((a,b)=>(b.ts||0)-(a.ts||0));
 }
 const comprasDe=l=>l.filter(o=>!o.teste&&o.status!=='cancelado');
-let cliQ='',cliEdit=null,cliFichaId=null;
+let cliQ='',cliEdit=null,cliFichaId=null,cliAposSalvar=null;
 function renderClientes(){
  const q=norm(cliQ),qd=soDig(cliQ);
  const todos=(S.clientes||[]).slice().sort(cliOrdena);
@@ -3124,19 +3139,20 @@ $('#cfDel').onclick=async()=>{
 };
 
 /* formulário de cadastro/edição */
-function abreCliForm(id){
+function abreCliForm(id,pre){
  const c=id?(S.clientes||[]).find(x=>x.id===id):null;
  cliEdit={id:c?c.id:null,ends:c?JSON.parse(JSON.stringify(c.ends||[])):[]};
  if(!cliEdit.ends.length)cliEdit.ends.push(Object.assign(endVazio(),{principal:true}));
  $('#cliFT').textContent=c?'Editar cliente':'Novo cliente';
  $('#cliNome').value=c?c.nome:'';$('#cliTel').value=c?fmtTel(c.tel):'';$('#cliObs').value=c?(c.obs||''):'';$('#cliCpf').value=c?(c.cpf||''):'';
  const temCpf=!!(c&&c.cpf);$('#cliCpfBox').classList.toggle('hide',!temCpf);$('#cliCpfMostra').classList.toggle('hide',temCpf);
+ if(pre){if(pre.nome)$('#cliNome').value=pre.nome;if(pre.tel)$('#cliTel').value=fmtTel(pre.tel);if(pre.rua&&cliEdit.ends[0])cliEdit.ends[0].rua=pre.rua}
  renderCliEnds();
  $('#cliModal').classList.remove('hide');
  setTimeout(()=>{const s=$('#cliModal .sheet');if(s)s.scrollTop=0;if(!c)$('#cliNome').focus()},60);
 }
 $('#cliCpfMostra').onclick=()=>{$('#cliCpfBox').classList.remove('hide');$('#cliCpfMostra').classList.add('hide');$('#cliCpf').focus()};
-$('#cliX').onclick=()=>{$('#cliModal').classList.add('hide');cliEdit=null};
+$('#cliX').onclick=()=>{$('#cliModal').classList.add('hide');cliEdit=null;cliAposSalvar=null};
 $('#cliTel').onblur=e=>{const d=soDig(e.target.value);if(d)e.target.value=fmtTel(d)};
 const END_CAMPOS=['cep','rua','num','bairro','cidade','uf','compl','ref'];
 function lerCliEnds(){
@@ -3217,7 +3233,7 @@ $('#cliSalvar').onclick=async()=>{
  const dup=(S.clientes||[]).find(x=>x.id!==cliEdit.id&&soDig(x.tel)===tel);
  if(dup){
   const r=await dlgConfirm('Já existe um cliente com este telefone.\n\n'+dup.nome+' · '+fmtTel(dup.tel)+'\n\nAbrir o cadastro existente?',{ok:'Abrir existente',no:'Salvar mesmo assim'});
-  if(r){$('#cliModal').classList.add('hide');cliEdit=null;abreFicha(dup.id);return}
+  if(r){$('#cliModal').classList.add('hide');cliEdit=null;if(cliAposSalvar){const f=cliAposSalvar;cliAposSalvar=null;f(dup.id)}else abreFicha(dup.id);return}
  }
  const agora=Date.now();
  let c=cliEdit.id&&S.clientes.find(x=>x.id===cliEdit.id);
@@ -3226,9 +3242,100 @@ $('#cliSalvar').onclick=async()=>{
  save();
  $('#cliModal').classList.add('hide');cliEdit=null;
  renderClientes();
- abreFicha(c.id);
+ if(cliAposSalvar){const f=cliAposSalvar;cliAposSalvar=null;f(c.id)}else abreFicha(c.id);
 };
 
+
+/* ===== CLIENTE NO PEDIDO DE DELIVERY (Etapa 3) ===== */
+var PD=null;
+PD={sel:null,end:null,endTxt:'',orig:null};
+const cliDe=id=>id?(S.clientes||[]).find(x=>x.id===id)||null:null;
+function pdCliLimpa(){
+ if(!PD)return;
+ PD.sel=null;PD.end=null;PD.endTxt='';PD.orig=null;
+ const t=$('#telPed');if(t)t.value='';
+ ['#refSug','#telSug'].forEach(s=>{const b=$(s);if(b)b.innerHTML=''});
+ pdCliUI();
+}
+function pdCliCarrega(o){
+ if(!PD)return;
+ const c=cliDe(o.clienteId),k=o.cli||null;
+ PD.sel=c?c.id:null;PD.orig=k;
+ $('#telPed').value=k&&k.tel?fmtTel(k.tel):'';
+ if(k&&k.endTxt!=null)$('#end').value=k.endTxt;
+ PD.end=(k&&k.end&&k.end.id)||null;PD.endTxt=$('#end').value;
+ pdCliUI();
+}
+function pdCliUI(){
+ if(!PD)return;
+ const box=$('#pdCli');if(!box)return;
+ const dl=$('#tipo').value==='delivery',c=cliDe(PD.sel);
+ if(PD.sel&&!c)PD.sel=null;
+ $('#refSug').classList.toggle('hide',!dl);
+ $('#ref').placeholder=dl?'Nome ou telefone (busca clientes)':'Obrigatório';
+ box.classList.toggle('hide',!dl||!c);
+ $('#pdCad').classList.toggle('hide',!dl||!!c||!$('#ref').value.trim());
+ if(!dl||!c){box.innerHTML='';return}
+ const n=comprasDe(pedidosDoCliente(c)).length;
+ const ends=c.ends||[];
+ box.innerHTML=`<div class="pdCliCard"><div style="min-width:0"><b>👤 ${esc(c.nome)}</b><small>📞 ${esc(fmtTel(c.tel))} · ${n} ${n===1?'compra':'compras'}</small>${c.obs?`<small>📝 ${esc(c.obs)}</small>`:''}</div><button class="btn sm sec" type="button" id="pdTroca">Trocar</button></div>
+ <label>Endereço</label><div class="pdEnds">${ends.map(e=>`<button type="button" class="chip${PD.end===e.id?' on':''}" data-pe="${esc(e.id)}">${e.rotulo==='Trabalho'?'🏢':(e.rotulo==='Casa'?'🏠':'📍')} ${esc(e.rotulo||'Endereço')}${e.principal?' ★':''}</button>`).join('')}<button type="button" class="chip${PD.end?'':' on'}" data-pe="">✏️ Outro endereço</button></div>
+ ${ends.length?'':'<p class="mut" style="margin:4px 0 0">Sem endereço cadastrado: digite abaixo (vale só para este pedido).</p>'}`;
+ $('#pdTroca').onclick=()=>{PD.sel=null;PD.end=null;PD.orig=null;$('#ref').value='';$('#telPed').value='';$('#end').value='';PD.endTxt='';pdCliUI();$('#ref').focus()};
+ box.querySelectorAll('[data-pe]').forEach(b=>b.onclick=()=>{
+  const e=ends.find(x=>x.id===b.dataset.pe);
+  PD.end=e?e.id:null;$('#end').value=e?endTxt(e):'';PD.endTxt=$('#end').value;
+  pdCliUI();if(!e)$('#end').focus();
+ });
+}
+function pdSeleciona(id){
+ const c=cliDe(id);if(!c)return;
+ const e=endPrin(c);
+ PD.sel=c.id;PD.orig=null;PD.end=e?e.id:null;
+ $('#ref').value=c.nome;$('#telPed').value=fmtTel(c.tel);$('#end').value=e?endTxt(e):'';PD.endTxt=$('#end').value;
+ $('#refSug').innerHTML='';$('#telSug').innerHTML='';
+ pdCliUI();
+ if(!e)$('#end').focus();
+}
+function pdSugere(txt,box){
+ const b=$(box);if(!b)return;
+ if($('#tipo').value!=='delivery'||PD.sel){b.innerHTML='';return}
+ const q=norm(txt),qd=soDig(txt);
+ if(q.length<2&&qd.length<3){b.innerHTML='';return}
+ const l=(S.clientes||[]).filter(c=>(q.length>=2&&!/^\d+$/.test(q)&&norm(c.nome).includes(q))||(qd.length>=3&&soDig(c.tel).includes(qd))).sort(cliOrdena).slice(0,6);
+ b.innerHTML=l.map(c=>{const e=endPrin(c);return `<button type="button" class="sugBtn" data-sc="${esc(c.id)}"><b>👤 ${esc(c.nome)}</b><small>📞 ${esc(fmtTel(c.tel))}${e?' · '+esc(endTxt(e)):''}</small></button>`}).join('');
+ b.querySelectorAll('[data-sc]').forEach(x=>{x.onpointerdown=ev=>ev.preventDefault();x.onclick=()=>pdSeleciona(x.dataset.sc)});
+}
+$('#ref').addEventListener('input',()=>{
+ const c=cliDe(PD.sel);
+ if(c&&$('#ref').value.trim()!==c.nome){PD.sel=null;PD.end=null;PD.orig=null}
+ pdSugere($('#ref').value,'#refSug');pdCliUI();
+});
+$('#telPed').addEventListener('input',()=>pdSugere($('#telPed').value,'#telSug'));
+$('#telPed').addEventListener('blur',()=>{const d=soDig($('#telPed').value);if(d)$('#telPed').value=fmtTel(d)});
+['#ref','#telPed'].forEach(s=>$(s).addEventListener('blur',()=>setTimeout(()=>{const b=$(s==='#ref'?'#refSug':'#telSug');if(b)b.innerHTML=''},200)));
+$('#end').addEventListener('input',()=>{if(PD.end&&$('#end').value!==PD.endTxt){PD.end=null;pdCliUI()}});
+$('#pdCad').onclick=()=>{
+ cliAposSalvar=id=>pdSeleciona(id);
+ abreCliForm(null,{nome:$('#ref').value.trim(),tel:$('#telPed').value,rua:$('#end').value.trim()});
+};
+/* chamado por montaDados(): guarda clienteId e a foto do nome/endereço usados neste pedido */
+function pdCliAnexa(dados){
+ if(!PD)return;
+ if(dados.tipo!=='delivery'){dados.clienteId=undefined;dados.cli=undefined;return}
+ const tel=soDig($('#telPed').value),txt=$('#end').value.trim();
+ let end=txt;
+ if(tel&&!soDig(end).includes(tel.slice(-8)))end+=(end?' · ':'')+'Tel: '+fmtTel(tel);
+ dados.end=end;
+ const c=cliDe(PD.sel);
+ let e=null;
+ if(PD.end){
+  if(PD.orig&&PD.orig.end&&PD.orig.end.id===PD.end&&PD.orig.endTxt===txt)e=PD.orig.end;
+  else{const x=c&&(c.ends||[]).find(y=>y.id===PD.end);if(x)e=JSON.parse(JSON.stringify(x))}
+ }
+ dados.clienteId=c?c.id:undefined;
+ dados.cli={nome:dados.ref,tel,endTxt:txt,end:e,lat:e&&e.lat!=null?e.lat:null,lng:e&&e.lng!=null?e.lng:null};
+}
 
 /* ===== SINCRONIZAÇÃO ENTRE APARELHOS (Firebase Firestore) ===== */
 const SYK='br_sync_v1',SYKN='br_sync_known';

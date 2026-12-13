@@ -144,3 +144,15 @@ Arquivos previstos: `index.html` (alterações incrementais), `vendor/leaflet.js
 - Nenhuma função existente de pedido, pagamento, estoque, comanda, impressão ou relatório foi alterada.
 - Atenção (LGPD): o backup JSON agora inclui os clientes.
 - Teste automatizado: `tests/t_etapa1.py` (21 verificações, todas OK). `firebase.json` passou a ignorar `tests/**` na publicação.
+
+### Etapa 3 — Cliente no pedido de delivery (concluída na branch)
+
+- Em **Delivery**, o campo “Nome do cliente” busca clientes por nome ou telefone, com sugestões durante a digitação (o campo de telefone também sugere).
+- Ao escolher: preenche nome, telefone e endereço principal; um cartão mostra o cliente, as compras e botões para escolher **Casa / Trabalho / Outro endereço** (este vale só para o pedido).
+- Novo campo **Telefone / WhatsApp**; o campo antigo virou **Endereço de entrega**.
+- **＋ Cadastrar este cliente** abre o cadastro já preenchido e, ao salvar, volta ao pedido com o cliente selecionado.
+- Endereço avulso funciona sem cadastrar ninguém.
+- Novos campos no pedido: `clienteId` e `cli = {nome, tel, endTxt, end (cópia do endereço), lat, lng}`. `ref` e `end` continuam preenchidos como antes (o telefone é acrescentado ao `end` como “Tel: …”), então comprovante, impressão, Fila, Excel e planilha Google funcionam sem mudança.
+- Editar um pedido mantém a cópia do endereço da época, mesmo que o cadastro tenha mudado.
+- Balcão não ganhou nada novo. Valores, pagamentos e status não foram tocados.
+- Teste automatizado: `tests/t_etapa3.py` (22 verificações OK); `tests/t_etapa1.py` continua 21/21.
