@@ -156,3 +156,11 @@ Arquivos previstos: `index.html` (alterações incrementais), `vendor/leaflet.js
 - Editar um pedido mantém a cópia do endereço da época, mesmo que o cadastro tenha mudado.
 - Balcão não ganhou nada novo. Valores, pagamentos e status não foram tocados.
 - Teste automatizado: `tests/t_etapa3.py` (22 verificações OK); `tests/t_etapa1.py` continua 21/21.
+
+### Etapa 4 — Rota no Google Maps + campos do cadastro nos Ajustes (concluída na branch)
+
+- **Campos do cadastro** (pedido da loja): por padrão o cadastro pede só **nome, telefone, endereço (rua e número), bairro e localização**. Em **Ajustes → Cadastro de clientes** há chaves para ligar/desligar: endereço, bairro, localização, identificação (Casa/Trabalho/Outro), CEP com busca, cidade e estado, complemento, ponto de referência, observações e CPF. Nome e telefone são fixos. “Voltar ao padrão” restaura. Desligar um campo só o esconde; se um cliente já tem dado nesse campo, ele aparece e é preservado. A escolha fica em `S.config.cliCampos`, por aparelho (não sincroniza ainda, para não esbarrar no problema das versões antigas).
+- **Localização**: botão “📡 Usar localização atual” em cada endereço, com aviso para usar só no endereço do cliente, autorização do navegador, precisão em metros e aviso se for baixa. Nada de coordenada inventada. O mapa vem na próxima etapa.
+- **Rota**: `https://www.google.com/maps/dir/?api=1&destination=…&travelmode=driving`, sem `origin` (o Google usa a localização atual) e sem chave de API. Usa as coordenadas quando existem; senão, o endereço completo (sem “Ref.” e sem telefone).
+- Botões: **🗺 ABRIR ROTA NO GOOGLE MAPS** (azul, destacado) no pedido de delivery; **🗺 Abrir rota** em cada endereço da ficha; **🗺 Ver rota** no endereço com localização; **🗺 Rota** nos pedidos de delivery da Fila (único acréscimo feito na Fila).
+- Testes: `tests/t_etapa4.py` (20 verificações OK, com GPS simulado e conferência das URLs); Etapas 1 (21) e 3 (22) continuam OK.

@@ -569,6 +569,11 @@ body{padding-bottom:92px}
 .sugBox .sugBtn small,.pdCliCard small{display:block;color:var(--mut);font-size:12px;margin-top:2px;overflow-wrap:anywhere}
 .pdCliCard{display:flex;justify-content:space-between;align-items:center;gap:8px;border:2px solid #e06a1f;border-radius:12px;padding:8px 10px;margin:10px 0 0}
 .pdEnds{display:flex;flex-wrap:wrap;gap:6px}
+.btn.rota{background:#1a73e8;color:#fff;letter-spacing:.01em}
+.geoAct{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.cfEnd .geoAct{margin-top:4px}
+#cCliCampos label.sw{font-size:15px}
+#cCliCampos label.sw.fixo{opacity:.65;cursor:default}
 </style>
 </head>
 <body class="home">
@@ -630,6 +635,7 @@ body{padding-bottom:92px}
    <label>Telefone / WhatsApp</label><input id="telPed" type="tel" inputmode="tel" autocomplete="off" placeholder="(41) 99999-9999"><div id="telSug" class="sugBox"></div>
    <label id="lblEnd">Endereço de entrega *</label><input id="end" autocomplete="off" placeholder="Rua, número, bairro, referência">
    <button class="btn sm sec hide" id="pdCad" type="button" style="margin-top:8px">＋ Cadastrar este cliente</button>
+   <button class="btn rota full" id="pdRota" type="button" style="margin-top:10px">🗺 ABRIR ROTA NO GOOGLE MAPS</button>
    <label>Taxa de entrega (R$)</label><input id="taxa" inputmode="decimal" placeholder="0,00"></div>
   <div class="row hide">
    <div><label>Pagamento</label>
@@ -899,6 +905,7 @@ body{padding-bottom:92px}
 <button type="button" class="ctile" data-sec="planilha"><svg viewBox="0 0 96 96" width="46" height="46" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="14" width="68" height="68" rx="8"/><path d="M14 36h68M14 58h68M38 36v46"/></svg><b>Planilha</b></button>
 <button type="button" class="ctile" data-sec="sincronizar"><svg viewBox="0 0 96 96" width="46" height="46" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M26 74a16 16 0 0 1-2-32 24 24 0 0 1 46-6 18 18 0 0 1 2 38z"/><path d="M48 60V44M41 51l7-7 7 7"/></svg><b>Sincronizar aparelhos</b></button>
 <button type="button" class="ctile" data-sec="senha"><svg viewBox="0 0 96 96" width="46" height="46" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="18" y="42" width="60" height="42" rx="8"/><path d="M30 42V32a18 18 0 0 1 36 0v10"/><circle cx="48" cy="62" r="4.5" fill="#111"/></svg><b>Senha do gerente</b></button>
+<button type="button" class="ctile" data-sec="clientes"><svg viewBox="0 0 96 96" width="46" height="46" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="48" cy="34" r="13"/><path d="M22 78c3-15 14-23 26-23s23 8 26 23"/></svg><b>Cadastro de clientes</b></button>
 <button type="button" class="ctile" data-sec="zero"><svg viewBox="0 0 96 96" width="46" height="46" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 28h64M36 28V16h24v12M24 28l5 54h38l5-54M40 44v26M56 44v26"/></svg><b>Começar do zero</b></button>
 </div>
 <div id="cPgBar" class="hide"><button type="button" id="cPgVolta">← Ajustes</button><b id="cPgT"></b></div>
@@ -1031,6 +1038,11 @@ body{padding-bottom:92px}
  </div>
  <p class="hintbox" id="syStatus">Sincronização desligada.</p>
 </details>
+<details class="cfgs" data-sec-d="clientes"><summary>👥 Cadastro de clientes</summary>
+ <p class="hintbox">Escolha quais dados o cadastro de clientes pede. Nome e telefone são sempre pedidos. Desligar um campo só o esconde: o que já foi cadastrado continua guardado.</p>
+ <div id="cCliCampos"></div>
+ <button class="btn sec full" id="cCliPadrao" type="button" style="margin-top:10px">↩ Voltar ao padrão</button>
+</details>
 <details class="cfgs" data-sec-d="senha"><summary>🔒 Senha do gerente</summary>
  <p class="hintbox">Senha pedida ao tocar na engrenagem. Padrão: 1234 — troque por uma só sua. Deixe em branco para não pedir senha.</p>
  <label>Senha (números)</label><input id="cPin" inputmode="numeric" maxlength="8" autocomplete="off">
@@ -1059,8 +1071,8 @@ body{padding-bottom:92px}
  <label>Nome completo *</label><input id="cliNome" autocomplete="off" autocapitalize="words">
  <label>Telefone / WhatsApp *</label><input id="cliTel" type="tel" inputmode="tel" autocomplete="off" placeholder="(41) 99999-9999">
  <div id="cliCpfBox" class="hide"><label>CPF (opcional)</label><input id="cliCpf" inputmode="numeric" autocomplete="off" placeholder="Somente se for necessário"></div>
- <button class="btn sm sec" id="cliCpfMostra" type="button" style="margin-top:8px">＋ Informar CPF (opcional)</button>
- <label>Observações</label><textarea id="cliObs" rows="2" placeholder="Ex.: portão azul, sem cebola, troco para 50…"></textarea>
+ <button class="btn sm sec hide" id="cliCpfMostra" type="button" style="margin-top:8px">＋ Informar CPF (opcional)</button>
+ <div id="cliObsBox"><label>Observações</label><textarea id="cliObs" rows="2" placeholder="Ex.: portão azul, sem cebola, troco para 50…"></textarea></div>
  <h3 class="sec">Endereços</h3>
  <div id="cliEnds"></div>
  <button class="btn sec full" id="cliEndAdd" type="button">＋ Adicionar endereço</button>
@@ -2063,6 +2075,7 @@ function renderFila(){
   <div class="acts">
    ${nxt?`<button class="btn sm ${nxt[2]}" data-a="${nxt[0]}" data-id="${o.id}">${nxt[1]}</button>`:''}
    ${(!canc&&falta>0&&o.status==='entregue')?`<button class="btn sm grn" data-rc="${o.id}">💰 Receber / dar baixa</button>`:''}
+   ${(o.tipo==='delivery'&&!o.comanda)?`<button class="btn sm rota" data-rota="${o.id}">🗺 Rota</button>`:''}
    <button class="btn sm sec" data-pr="${o.id}">🧾 Resumo do pedido</button>
    <button class="btn sm sec" data-ed="${o.id}">✏️ Editar</button>
    ${filtroFila==='todos'?`<button class="btn sm dng" data-del="${o.id}">🗑 Excluir</button>`:''}
@@ -2077,6 +2090,7 @@ function renderFila(){
   if(o.status==='entregue'&&faltaDe(o)>0)abrePgto(o);
  });
  $('#fila').querySelectorAll('[data-pr]').forEach(b=>b.onclick=()=>abrirTicket(get(b.dataset.pr)));
+ $('#fila').querySelectorAll('[data-rota]').forEach(b=>b.onclick=()=>rotaPedido(get(b.dataset.rota)));
  $('#fila').querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{
   const o=get(b.dataset.del);if(!o)return;
   if(!await dlgConfirm('Excluir '+nomeDe(o)+' #'+nn(o.num)+' · '+(o.ref||'')+'? Isso não pode ser desfeito.'))return;
@@ -3119,13 +3133,14 @@ function abreFicha(id){
  const ped=pedidosDoCliente(c),comp=comprasDe(ped);
  $('#cfNome').textContent=c.nome;
  const dt=ts=>ts?new Date(ts).toLocaleDateString('pt-BR'):'—';
- const ends=(c.ends||[]).map(e=>`<div class="cfEnd${e.principal?' prin':''}"><b>${esc(e.rotulo||'Endereço')}</b>${e.principal?' <span class="tag" style="background:#e06a1f;color:#111">Principal</span>':''}<div>${esc(endTxt(e))||'<span class="mut">(sem detalhes)</span>'}</div>${e.cep?`<div class="mut">CEP ${esc(e.cep)}</div>`:''}<div class="mut">${e.lat!=null&&e.lng!=null?'📍 Localização marcada':'📍 Localização não marcada'}</div></div>`).join('');
+ const ends=(c.ends||[]).map(e=>`<div class="cfEnd${e.principal?' prin':''}"><b>${esc(e.rotulo||'Endereço')}</b>${e.principal?' <span class="tag" style="background:#e06a1f;color:#111">Principal</span>':''}<div>${esc(endTxt(e))||'<span class="mut">(sem detalhes)</span>'}</div>${e.cep?`<div class="mut">CEP ${esc(e.cep)}</div>`:''}<div class="mut">${e.lat!=null&&e.lng!=null?'📍 Localização marcada':'📍 Localização não marcada'}</div><div class="geoAct"><button class="btn sm rota" type="button" data-frota="${esc(e.id)}">🗺 Abrir rota</button></div></div>`).join('');
  const hist=ped.slice(0,50).map(o=>`<li data-ped="${esc(o.id)}"><span>${esc(numTxt(o))} · ${esc(dbr(o.dia||''))} ${esc(o.hora||'')}<br><small>${esc(tipoDe(o)||'')}${o.clienteId?'':' · ligado pelo telefone'}</small></span><span style="text-align:right"><b>${brl(o.total)}</b><br><span class="tag s-${esc(o.status)}">${esc(stDe(o)||'')}</span>${o.teste?' <span class="tag s-teste">TESTE</span>':''}</span></li>`).join('');
  $('#cfCorpo').innerHTML=`<div>📞 <b>${esc(fmtTel(c.tel))}</b>${c.cpf?` · CPF ${esc(c.cpf)}`:''}</div>
   ${c.obs?`<div class="hintbox" style="margin-top:6px;white-space:pre-line">📝 ${esc(c.obs)}</div>`:''}
   <div class="cfStat"><span><b>${comp.length}</b> ${comp.length===1?'compra':'compras'}</span><span>Última: <b>${comp[0]?esc(dbr(comp[0].dia||'')):'—'}</b></span><span>Cadastro: <b>${dt(c.criado)}</b></span><span>Atualizado: <b>${dt(c.atualizado)}</b></span></div>
   <h3 class="sec">Endereços</h3>${ends||'<p class="mut">Nenhum endereço cadastrado.</p>'}
   <h3 class="sec">Histórico de pedidos</h3>${hist?`<ul class="cfHist">${hist}</ul>${ped.length>50?`<p class="mut">Mostrando os 50 mais recentes de ${ped.length}.</p>`:''}`:'<p class="mut">Nenhum pedido encontrado para este cliente.</p>'}`;
+ $('#cfCorpo').querySelectorAll('[data-frota]').forEach(b=>b.onclick=()=>abreRota((c.ends||[]).find(x=>x.id===b.dataset.frota)));
  $('#cfCorpo').querySelectorAll('[data-ped]').forEach(li=>li.onclick=()=>{const o=S.orders.find(x=>x.id===li.dataset.ped);if(!o)return;$('#cliFicha').classList.add('hide');abrirTicket(o)});
  $('#cliFicha').classList.remove('hide');
 }
@@ -3145,7 +3160,8 @@ function abreCliForm(id,pre){
  if(!cliEdit.ends.length)cliEdit.ends.push(Object.assign(endVazio(),{principal:true}));
  $('#cliFT').textContent=c?'Editar cliente':'Novo cliente';
  $('#cliNome').value=c?c.nome:'';$('#cliTel').value=c?fmtTel(c.tel):'';$('#cliObs').value=c?(c.obs||''):'';$('#cliCpf').value=c?(c.cpf||''):'';
- const temCpf=!!(c&&c.cpf);$('#cliCpfBox').classList.toggle('hide',!temCpf);$('#cliCpfMostra').classList.toggle('hide',temCpf);
+ $('#cliCpfBox').classList.toggle('hide',!(cliCampo('cpf')||(c&&c.cpf)));$('#cliCpfMostra').classList.add('hide');
+ $('#cliObsBox').classList.toggle('hide',!(cliCampo('obs')||(c&&c.obs)));
  if(pre){if(pre.nome)$('#cliNome').value=pre.nome;if(pre.tel)$('#cliTel').value=fmtTel(pre.tel);if(pre.rua&&cliEdit.ends[0])cliEdit.ends[0].rua=pre.rua}
  renderCliEnds();
  $('#cliModal').classList.remove('hide');
@@ -3167,17 +3183,19 @@ function lerCliEnds(){
 }
 function renderCliEnds(){
  const inp=(f,lab,ph,extra)=>`<label>${lab}</label><input data-f="${f}" autocomplete="off"${ph?` placeholder="${ph}"`:''}${extra||''}>`;
+ const vis=(k,...v)=>(cliCampo(k)||v.some(x=>x!=null&&String(x).trim()!==''))?'':' hide';
  $('#cliEnds').innerHTML=cliEdit.ends.map((e,i)=>`<div class="endBox${e.principal?' prin':''}" data-eid="${esc(e.id)}">
-  <div class="endTop"><select data-f="rotulo">${END_ROT.map(r=>`<option${r===e.rotulo?' selected':''}>${r}</option>`).join('')}</select>
-   <label class="prinLb"><input type="radio" name="cliPrin" data-f="principal"${e.principal?' checked':''}> Principal</label>
+  <div class="endTop"><select data-f="rotulo" class="${vis('rotulo',cliEdit.ends.length>1?'x':'')}">${END_ROT.map(r=>`<option${r===e.rotulo?' selected':''}>${r}</option>`).join('')}</select>${cliCampo('rotulo')||cliEdit.ends.length>1?'':'<b style="flex:1">Endereço</b>'}
+   <label class="prinLb${cliEdit.ends.length>1?'':' hide'}"><input type="radio" name="cliPrin" data-f="principal"${e.principal?' checked':''}> Principal</label>
    <button class="btn sm dng" type="button" data-erm="${esc(e.id)}" title="Remover endereço">🗑</button></div>
-  <label>CEP</label><div class="cepRow"><input data-f="cep" inputmode="numeric" autocomplete="off" placeholder="00000-000"><button class="btn sm sec" type="button" data-cep="${esc(e.id)}">Buscar CEP</button></div>
-  ${inp('rua','Rua')}
-  <div class="row"><div style="flex:0 0 32%">${inp('num','Número','',' inputmode="text"')}</div><div>${inp('bairro','Bairro')}</div></div>
-  <div class="row"><div>${inp('cidade','Cidade')}</div><div style="flex:0 0 26%">${inp('uf','Estado','UF',' maxlength="2" autocapitalize="characters"')}</div></div>
-  ${inp('compl','Complemento','Apto, bloco, fundos…')}
-  ${inp('ref','Ponto de referência','Perto de…')}
-  <div class="geo">${e.lat!=null&&e.lng!=null?'📍 Localização marcada no mapa':'📍 Localização ainda não marcada (o mapa chega na próxima etapa)'}</div>
+  <div class="${vis('cep',e.cep)}"><label>CEP</label><div class="cepRow"><input data-f="cep" inputmode="numeric" autocomplete="off" placeholder="00000-000"><button class="btn sm sec" type="button" data-cep="${esc(e.id)}">Buscar CEP</button></div></div>
+  <div class="${vis('endereco',e.rua)}">${inp('rua','Rua / endereço','Rua, avenida…')}</div>
+  <div class="row"><div class="${vis('endereco',e.num)}" style="flex:0 0 32%">${inp('num','Número','',' inputmode="text"')}</div><div class="${vis('bairro',e.bairro)}">${inp('bairro','Bairro')}</div></div>
+  <div class="row${vis('cidade',e.cidade,e.uf)}"><div>${inp('cidade','Cidade')}</div><div style="flex:0 0 26%">${inp('uf','Estado','UF',' maxlength="2" autocapitalize="characters"')}</div></div>
+  <div class="${vis('compl',e.compl)}">${inp('compl','Complemento','Apto, bloco, fundos…')}</div>
+  <div class="${vis('ref',e.ref)}">${inp('ref','Ponto de referência','Perto de…')}</div>
+  <div class="geo${vis('loc',e.lat)}">${temGeo(e)?`📍 <b>Localização marcada</b>${e.prec?` (precisão ~${e.prec} m)`:''}`:'📍 Localização não marcada'}
+   <div class="geoAct"><button class="btn sm sec" type="button" data-gps="${esc(e.id)}">📡 Usar localização atual</button>${temGeo(e)?`<button class="btn sm rota" type="button" data-grota="${esc(e.id)}">🗺 Ver rota</button><button class="btn sm dng" type="button" data-gdel="${esc(e.id)}">Remover</button>`:''}</div></div>
  </div>`).join('')||'<p class="mut">Nenhum endereço. Toque em “Adicionar endereço”.</p>';
  $('#cliEnds').querySelectorAll('.endBox').forEach(bx=>{
   const e=cliEdit.ends.find(x=>x.id===bx.dataset.eid);
@@ -3193,6 +3211,9 @@ function renderCliEnds(){
   renderCliEnds();
  });
  $('#cliEnds').querySelectorAll('[data-cep]').forEach(b=>b.onclick=()=>buscaCep(b.dataset.cep,b));
+ $('#cliEnds').querySelectorAll('[data-gps]').forEach(b=>b.onclick=()=>pegaGps(b.dataset.gps,b));
+ $('#cliEnds').querySelectorAll('[data-gdel]').forEach(b=>b.onclick=()=>{lerCliEnds();const e=cliEdit.ends.find(x=>x.id===b.dataset.gdel);if(e){e.lat=null;e.lng=null;delete e.prec;delete e.fonte}renderCliEnds()});
+ $('#cliEnds').querySelectorAll('[data-grota]').forEach(b=>b.onclick=()=>{lerCliEnds();abreRota(cliEdit.ends.find(x=>x.id===b.dataset.grota))});
 }
 $('#cliEndAdd').onclick=()=>{
  lerCliEnds();
@@ -3336,6 +3357,71 @@ function pdCliAnexa(dados){
  dados.clienteId=c?c.id:undefined;
  dados.cli={nome:dados.ref,tel,endTxt:txt,end:e,lat:e&&e.lat!=null?e.lat:null,lng:e&&e.lng!=null?e.lng:null};
 }
+
+/* ===== CAMPOS DO CADASTRO (Ajustes) ===== */
+/* Padrão pedido pela loja: nome, telefone, endereço, bairro e localização. Os demais podem ser ligados nos Ajustes. */
+const CLI_OPC=[
+ {k:'endereco',t:'📍 Endereço (rua e número)',d:1},{k:'bairro',t:'🏘 Bairro',d:1},{k:'loc',t:'📡 Localização (GPS / mapa)',d:1},
+ {k:'rotulo',t:'🏠 Identificação (Casa, Trabalho, Outro)',d:0},{k:'cep',t:'🔎 CEP com busca automática',d:0},{k:'cidade',t:'🏙 Cidade e estado',d:0},
+ {k:'compl',t:'🚪 Complemento',d:0},{k:'ref',t:'🧭 Ponto de referência',d:0},{k:'obs',t:'📝 Observações do cliente',d:0},{k:'cpf',t:'🪪 CPF',d:0}];
+function cliCampo(k){const c=S.config&&S.config.cliCampos;if(c&&typeof c==='object'&&k in c)return !!c[k];const o=CLI_OPC.find(x=>x.k===k);return !!(o&&o.d)}
+function renderCliCampos(){
+ const b=$('#cCliCampos');if(!b)return;
+ b.innerHTML=`<label class="sw fixo"><span>👤 Nome (sempre)</span><input type="checkbox" checked disabled><i></i></label><label class="sw fixo"><span>📞 Telefone / WhatsApp (sempre)</span><input type="checkbox" checked disabled><i></i></label>`+
+  CLI_OPC.map(o=>`<label class="sw"><span>${o.t}</span><input type="checkbox" data-cc="${o.k}"${cliCampo(o.k)?' checked':''}><i></i></label>`).join('');
+ b.querySelectorAll('[data-cc]').forEach(x=>x.onchange=()=>{
+  S.config.cliCampos=Object.assign({},S.config.cliCampos||{});S.config.cliCampos[x.dataset.cc]=x.checked;save();
+ });
+}
+$('#cCliPadrao').onclick=()=>{delete S.config.cliCampos;save();renderCliCampos()};
+document.querySelector('#cGrid [data-sec=clientes]').addEventListener('click',renderCliCampos);
+
+/* ===== LOCALIZAÇÃO PELO GPS DO APARELHO ===== */
+const temGeo=e=>!!e&&typeof e.lat==='number'&&typeof e.lng==='number'&&isFinite(e.lat)&&isFinite(e.lng);
+async function pegaGps(eid,btn){
+ lerCliEnds();
+ const e=cliEdit&&cliEdit.ends.find(x=>x.id===eid);if(!e)return;
+ if(!navigator.geolocation){dlgAlert('Este aparelho ou navegador não informa a localização.');return}
+ if(!await dlgConfirm('Usar a localização atual deste aparelho?\n\nUse somente se você estiver NO ENDEREÇO DO CLIENTE (por exemplo, o entregador na porta). O navegador vai pedir sua autorização.',{ok:'Usar localização',no:'Voltar',icone:'📡'}))return;
+ const t=btn.textContent;btn.disabled=true;btn.textContent='Localizando…';
+ navigator.geolocation.getCurrentPosition(pos=>{
+  btn.disabled=false;btn.textContent=t;
+  const c=pos.coords;e.lat=+c.latitude.toFixed(6);e.lng=+c.longitude.toFixed(6);e.prec=Math.round(c.accuracy||0);e.fonte='gps';
+  renderCliEnds();
+  if(e.prec>100)dlgAlert('Localização marcada, mas com precisão baixa (~'+e.prec+' m).\n\nSe puder, tente de novo ao ar livre ou com o GPS ligado.');
+ },err=>{
+  btn.disabled=false;btn.textContent=t;
+  dlgAlert(err&&err.code===1?'A permissão de localização foi negada.\n\nLibere a localização para este site nas configurações do navegador e tente de novo.':'Não foi possível obter a localização agora. Tente de novo em um lugar aberto.');
+ },{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+}
+
+/* ===== ROTA NO GOOGLE MAPS (link público, sem chave de API) ===== */
+/* Sem "origin": o Google Maps usa a localização atual do aparelho como partida. */
+function rotaUrl(lat,lng,txt){
+ const dest=(typeof lat==='number'&&typeof lng==='number'&&isFinite(lat)&&isFinite(lng))?lat+','+lng:String(txt||'').trim();
+ if(!dest)return '';
+ return 'https://www.google.com/maps/dir/?api=1&destination='+encodeURIComponent(dest)+'&travelmode=driving';
+}
+function abreUrl(u){
+ if(!u){dlgAlert('Não há endereço nem localização para abrir a rota.');return}
+ const w=window.open(u,'_blank','noopener');if(!w)location.href=u;
+}
+function abreRota(e){if(!e){abreUrl('');return}abreUrl(rotaUrl(e.lat,e.lng,endTxtRota(e)))}
+/* texto para o Google: sem "Ref.:" e sem telefone */
+const endTxtRota=e=>[[e.rua,e.num].filter(Boolean).join(', '),e.bairro,[e.cidade,e.uf].filter(Boolean).join(' - '),e.cep].map(x=>String(x||'').trim()).filter(Boolean).join(', ');
+const semTel=t=>String(t||'').replace(/\s*·?\s*Tel:\s*[\d()\s-]+$/,'').trim();
+function rotaPedido(o){
+ if(!o)return;
+ const k=o.cli||{},e=k.end;
+ if(temGeo(k))return abreUrl(rotaUrl(k.lat,k.lng));
+ if(e&&k.endTxt===endTxt(e))return abreRota(e);
+ abreUrl(rotaUrl(null,null,semTel(k.endTxt||o.end)));
+}
+$('#pdRota').onclick=()=>{
+ const c=cliDe(PD.sel),e=c&&PD.end&&(c.ends||[]).find(x=>x.id===PD.end);
+ if(e&&$('#end').value===PD.endTxt)return abreRota(e);
+ abreUrl(rotaUrl(null,null,$('#end').value));
+};
 
 /* ===== SINCRONIZAÇÃO ENTRE APARELHOS (Firebase Firestore) ===== */
 const SYK='br_sync_v1',SYKN='br_sync_known';

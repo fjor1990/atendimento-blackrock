@@ -19,7 +19,7 @@ try:
   S=json.loads(pg.evaluate("localStorage.getItem('lanchonete_v1')") or 'null')
   if S is None:
    pg.evaluate("document.querySelector('nav button[data-v=home]').click()"); S=None
-  pg.evaluate("""()=>{const S=JSON.parse(localStorage.getItem('lanchonete_v1'))||{menu:[{id:'m1',nome:'Bacon Burguer',preco:22,cat:'Lanches'}],orders:[],comandas:[],estoque:[],icons:{},config:{titulo:'Atendimento Black Rock',corTopo:'preto'},seq:{d:'',n:0},seqC:{d:'',n:0}};delete S.clientes;
+  pg.evaluate("""()=>{const S=JSON.parse(localStorage.getItem('lanchonete_v1'))||{menu:[{id:'m1',nome:'Bacon Burguer',preco:22,cat:'Lanches'}],orders:[],comandas:[],estoque:[],icons:{},config:{titulo:'Atendimento Black Rock',corTopo:'preto',cliCampos:{endereco:true,bairro:true,loc:true,rotulo:true,cep:true,cidade:true,compl:true,ref:true,obs:true,cpf:true}},seq:{d:'',n:0},seqC:{d:'',n:0}};delete S.clientes;S.config.cliCampos={endereco:true,bairro:true,loc:true,rotulo:true,cep:true,cidade:true,compl:true,ref:true,obs:true,cpf:true};
    S.orders.push({id:'old1',ts:Date.now()-86400000,num:7,dia:'2026-12-01',hora:'19:30',status:'entregue',tipo:'delivery',ref:'Maria',end:'Rua A, 10 - fone 41 99876-5432',itens:[{nome:'X',preco:30,qtd:1,obs:''}],sub:30,taxa:5,total:35,pag:'Pix',rec:0,pago:35,troco:0,obs:''});
    S.orders.push({id:'old2',ts:Date.now()-3600000,num:8,dia:'2026-12-02',hora:'20:00',status:'cancelado',tipo:'delivery',ref:'Maria',end:'99876-5432',itens:[],sub:0,taxa:0,total:20,pag:'A pagar',rec:0,pago:0,troco:0,obs:''});
    localStorage.setItem('lanchonete_v1',JSON.stringify(S))}""")
@@ -93,7 +93,7 @@ try:
   pg.click('#cliNovo'); pg.go_back(); pg.wait_for_timeout(300)
   ok(pg.is_hidden('#cliModal') and pg.is_visible('#v-clientes'),'gesto voltar fecha o formulário')
   # modo escuro
-  pg.evaluate("""()=>{const S=JSON.parse(localStorage.getItem('lanchonete_v1'));S.config.escuro=true;localStorage.setItem('lanchonete_v1',JSON.stringify(S))}""")
+  pg.evaluate("""()=>{const S=JSON.parse(localStorage.getItem('lanchonete_v1'));S.config.escuro=true;S.config.cliCampos=S.config.cliCampos;localStorage.setItem('lanchonete_v1',JSON.stringify(S))}""")
   pg.reload(); pg.wait_for_timeout(600); pg.click('.tile.t-cli'); pg.click('#cliLista [data-cli]'); pg.wait_for_timeout(200)
   pg.screenshot(path='/home/claude/tests/05_escuro.png',full_page=True)
   b.close()
