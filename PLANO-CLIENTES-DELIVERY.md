@@ -175,3 +175,13 @@ Arquivos previstos: `index.html` (alterações incrementais), `vendor/leaflet.js
 - Lista: delivery de hoje + pendentes de ontem; sem balcão, comandas e cancelados. Pedidos antigos sem `o.ent` entram como “Entregue” se o pedido já estava entregue, senão “Aguardando”.
 - O campo `ent` vai junto com o pedido na sincronização atual (versões antigas preservam o campo ao editar o pedido).
 - Teste: `tests/t_etapa5.py` (17 verificações OK); Etapas 1, 3 e 4 continuam OK.
+
+### Etapa 2 — Mapa interno com Leaflet + OpenStreetMap (concluída na branch)
+
+- `vendor/leaflet.js`, `vendor/leaflet.css` (Leaflet 1.9.4, licença em `vendor/LEAFLET-LICENSE.txt`). Carregados só quando o mapa é aberto, a partir do próprio site (funcionam sem internet; as imagens do mapa precisam de internet, e o app avisa quando estiver offline).
+- **Marcar no mapa** (formulário do cliente, em cada endereço): tocar no mapa marca, arrastar o marcador corrige, **Minha localização** usa o GPS com autorização, **Buscar** procura o endereço no Nominatim (só ao tocar, com cache, no máximo 1 pedido por segundo, somente Brasil) e coloca o marcador para você conferir. Nada é salvo sem tocar em **Confirmar local**; fechar não salva.
+- **Mapa de clientes** (botão 🗺 Mapa na tela Clientes): todos os endereços com localização; o principal em laranja; tocar no marcador mostra nome, telefone, endereço, **Ficha** e **Rota**; informa quantos clientes estão sem localização; **Ver todos** e **Onde estou**.
+- **Ver no mapa** na ficha centraliza no endereço escolhido.
+- **📍 Localização** na tela de entregas abre o ponto no mapa interno, com **Abrir rota**.
+- Créditos “© OpenStreetMap” sempre visíveis; sem download em lote de imagens. A última posição do mapa fica guardada no aparelho para a próxima abertura.
+- Teste: `tests/t_etapa2.py` (20 verificações OK, com imagens do mapa e Nominatim simulados); demais etapas continuam OK.

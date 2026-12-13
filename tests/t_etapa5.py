@@ -25,7 +25,7 @@ try:
   ctx=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2)
   ctx.add_init_script("window.__urls=[];window.open=(u)=>{window.__urls.push(u);return {}}")
   pg=ctx.new_page(); pg.on('pageerror',lambda e:errs.append(str(e)))
-  pg.route('**/cdnjs.cloudflare.com/**',lambda r:r.abort())
+  pg.route('**/cdnjs.cloudflare.com/**',lambda r:r.abort()); pg.route('**/tile.openstreetmap.org/**',lambda r:r.abort())
   pg.goto(f'http://localhost:{PORT}/index.html')
   pg.evaluate("s=>localStorage.setItem('lanchonete_v1',JSON.stringify(s))",SEED); pg.reload(); pg.wait_for_timeout(700)
   antes={o['id']:o for o in pg.evaluate(LS)['orders']}
@@ -66,8 +66,9 @@ try:
   # rota e localização
   pg.click('[data-dla=saiu]'); pg.click('#dlLista [data-drota=a]'); u=pg.evaluate('window.__urls.pop()')
   ok(up.parse_qs(up.urlparse(u).query)['destination']==['-24.97,-49.08'],'Rota usa coordenadas')
-  pg.click('#dlLista [data-dloc=a]'); u=pg.evaluate('window.__urls.pop()')
-  ok('/maps/search/?api=1&query=-24.97%2C-49.08' in u,'Localização abre o ponto marcado')
+  pg.click('#dlLista [data-dloc=a]'); pg.wait_for_timeout(800)
+  ok(pg.is_visible('#mapaModal') and pg.locator('#mapaBox .mPin').count()==1,'Localização abre o ponto no mapa interno')
+  pg.click('#mapaX')
   pg.click('[data-dla=aguardando]'); pg.click('#dlLista [data-drota=c]'); u=pg.evaluate('window.__urls.pop()')
   ok(up.parse_qs(up.urlparse(u).query)['destination']==['Rua c, 1'],'pedido antigo: rota pelo endereço sem telefone')
   # Fila continua com o mesmo status
