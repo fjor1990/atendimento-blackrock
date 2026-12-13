@@ -164,3 +164,14 @@ Arquivos previstos: `index.html` (alterações incrementais), `vendor/leaflet.js
 - **Rota**: `https://www.google.com/maps/dir/?api=1&destination=…&travelmode=driving`, sem `origin` (o Google usa a localização atual) e sem chave de API. Usa as coordenadas quando existem; senão, o endereço completo (sem “Ref.” e sem telefone).
 - Botões: **🗺 ABRIR ROTA NO GOOGLE MAPS** (azul, destacado) no pedido de delivery; **🗺 Abrir rota** em cada endereço da ficha; **🗺 Ver rota** no endereço com localização; **🗺 Rota** nos pedidos de delivery da Fila (único acréscimo feito na Fila).
 - Testes: `tests/t_etapa4.py` (18 verificações OK, com GPS simulado e conferência das URLs); Etapas 1 (21) e 3 (22) continuam OK.
+
+### Etapa 5 — Gestão de entregas (concluída na branch)
+
+- Bloco **Delivery** na tela inicial (lado a lado com Clientes), com contador de entregas pendentes.
+- Tela **Entregas** com abas **Aguardando / Saiu para entrega / Entregues** e contadores.
+- Cada cartão: pedido e cliente, telefone (toque para ligar), endereço (selo GPS quando tem localização), horário do pedido, de saída e de entrega, valor da entrega, total e situação do pagamento, status do pedido.
+- Botões: **Saiu para entrega → Entregue**, **Voltar / Desfazer**, **🗺 Rota**, **📍 Localização** (abre o ponto marcado; passa para o mapa interno na próxima etapa) e **🧾 Pedido**.
+- O andamento fica só em `o.ent = {st, saiu, entregue}`. **`o.status`, valores e pagamento não são alterados** (o teste compara o pedido inteiro antes/depois). Marcar “Entregue” aqui não abre o recebimento; isso continua na Fila como antes.
+- Lista: delivery de hoje + pendentes de ontem; sem balcão, comandas e cancelados. Pedidos antigos sem `o.ent` entram como “Entregue” se o pedido já estava entregue, senão “Aguardando”.
+- O campo `ent` vai junto com o pedido na sincronização atual (versões antigas preservam o campo ao editar o pedido).
+- Teste: `tests/t_etapa5.py` (17 verificações OK); Etapas 1, 3 e 4 continuam OK.

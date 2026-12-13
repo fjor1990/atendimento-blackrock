@@ -573,6 +573,12 @@ body{padding-bottom:92px}
 .geoAct{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .cfEnd .geoAct{margin-top:4px}
 #cCliCampos label.sw{font-size:15px}
+#dlTabs.fbtns{grid-template-columns:repeat(3,1fr)!important;gap:8px!important}
+#dlTabs .fbtn{min-height:96px;font-size:13px!important;padding:10px 4px!important}
+.dlCard .dlLn{font-size:14px;margin:4px 0;overflow-wrap:anywhere}
+.dlCard .dlLn a{color:inherit;font-weight:700}
+.tag.dlGeo{background:#1a73e8;font-size:11px;padding:1px 7px}
+.tile.t-del .ti,.tile.t-cli .ti{width:76px;height:76px}
 #cCliCampos label.sw.fixo{opacity:.65;cursor:default}
 </style>
 </head>
@@ -598,7 +604,8 @@ body{padding-bottom:92px}
   <button class="tile t-cm" data-go="comanda" data-icon="home:comanda"><span class="ti" data-def="🍽">🍽</span><b>Comandas</b><i class="tb hide" id="tbCm">0</i></button>
   <button class="tile t-card hide" data-go="cardapio" data-icon="home:cardapio"><span class="ti" data-def="📖">📖</span><b>Cardápio</b></button>
   <button class="tile t-est" data-go="estoque" data-icon="home:estoque"><span class="ti" data-def="🍗">🍗</span><b>Assados de domingo</b><i class="tb hide" id="tbEst">0</i></button>
-  <button class="tile t-res t-cli" data-go="clientes" data-icon="home:clientes"><span class="ti" data-def="👥">👥</span><b>Clientes</b></button>
+  <button class="tile t-del" data-go="delivery" data-icon="home:delivery"><span class="ti" data-def="🛵">🛵</span><b>Delivery</b><i class="tb hide" id="tbDel">0</i></button>
+   <button class="tile t-cli" data-go="clientes" data-icon="home:clientes"><span class="ti" data-def="👥">👥</span><b>Clientes</b></button>
    <button class="tile t-res t-fin" data-go="fila" data-fin="1" data-icon="home:finalizados"><span class="ti" data-def="✅">✅</span><b>Finalizados</b></button>
   <button class="tile t-res" data-go="resumo" data-icon="home:resumo"><span class="ti" data-def="📊">📊</span><b>Resumo e backup</b></button>
   <button class="tile t-res t-teste" data-modal="testeModal" data-icon="home:teste"><span class="ti" data-def="🧪">🧪</span><b>Pedido teste</b><i class="tb hide" id="tbTeste">ON</i></button>
@@ -750,6 +757,13 @@ body{padding-bottom:92px}
   <button class="btn dng full hide" id="esZera" style="margin-top:10px">Limpar estoque do dia</button></div>
 </section>
 
+<!-- DELIVERY -->
+<section id="v-delivery" class="hide">
+ <h2 style="margin:4px 2px 12px">🛵 Entregas</h2>
+ <div class="fbtns" id="dlTabs"></div>
+ <div id="dlLista"></div>
+</section>
+
 <!-- CLIENTES -->
 <section id="v-clientes" class="hide">
  <div class="card">
@@ -816,6 +830,7 @@ body{padding-bottom:92px}
  <button data-v="estoque">📦 Estoque</button>
  <button data-v="resumo">📊 Resumo</button>
   <button data-v="clientes">👥 Clientes</button>
+  <button data-v="delivery">🛵 Delivery</button>
 </nav>
 
 <!-- FECHAR COMANDA -->
@@ -1249,7 +1264,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=ev=>{
  if(mudou&&!navPop){try{history.pushState({v:alvo},'');navDepth++}catch(e){}}
  if(mudou)curV=alvo;
  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
- ['home','pedido','pedatual','fila','comanda','cardapio','estoque','resumo','clientes'].forEach(v=>$('#v-'+v).classList.toggle('hide',v!==b.dataset.v));
+ ['home','pedido','pedatual','fila','comanda','cardapio','estoque','resumo','clientes','delivery'].forEach(v=>$('#v-'+v).classList.toggle('hide',v!==b.dataset.v));
  if(b.dataset.v==='fila')renderFila();
  if(b.dataset.v==='comanda')renderComanda();
  if(b.dataset.v==='estoque')renderEstoque();
@@ -1260,6 +1275,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=ev=>{
  if(b.dataset.v==='resumo')renderResumo();
  if(b.dataset.v==='cardapio')renderMenu();
  if(b.dataset.v==='clientes')renderClientes();
+ if(b.dataset.v==='delivery')renderDelivery();
  window.scrollTo(0,0);
  if(voltando)slideVoltar(alvo);
 });
@@ -1320,6 +1336,8 @@ function brIco(k){
 }
 BR_SVG.clientes='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="#e06a1f"/><circle cx="48" cy="36" r="12" fill="none" stroke="#111" stroke-width="6"/><path d="M24 74c3-14 13-21 24-21s21 7 24 21" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round"/></svg>';
 BR_MAP['home:clientes']='clientes';
+BR_SVG.delivery='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="#e06a1f"/><g fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><circle cx="27" cy="64" r="9"/><circle cx="70" cy="64" r="9"/><path d="M36 64h22l8-22h-9M58 64l-8-18H32"/><path d="M22 36h18v12H22z"/></g></svg>';
+BR_MAP['home:delivery']='delivery';
 const icoSrc=k=>(S.icons&&S.icons[k])||brIco(k);
 const icoHtml=(k,def)=>{const s=icoSrc(k);return s?`<img src="${esc(s)}" alt="">`:esc(def)};
 const catBtn=(c,on)=>`<button class="chip ${on?'on':''}" data-c="${esc(c)}" data-icon="cat:${esc(c)}"><span class="ci">${icoHtml('cat:'+c,catIco(c))}</span><span>${esc(c)}</span></button>`;
@@ -2027,7 +2045,7 @@ $('#mCanc').onclick=async()=>{
 
 /* FILA */
 function ativos(){return S.orders.filter(o=>o.dia===dkey()&&['novo','preparo','pronto'].includes(o.status))}
-function updBadge(){updAvisos();const n=ativos().length;const nc=(S.comandas||[]).length,b=$('#bdg');b.textContent=n+nc;b.classList.toggle('hide',!(n+nc));const bc=$('#bdgCm');const fa=$('#fbA'),fc=$('#fbC');if(fa){fa.textContent=n;fa.classList.toggle('hide',!n)}if(fc){fc.textContent=nc;fc.classList.toggle('hide',!nc)}const tf=$('#tbFila'),tc=$('#tbCm'),tot=n+nc;if(tf){tf.textContent=tot;tf.classList.toggle('hide',!tot)}if(tc){tc.classList.add('hide')}if(bc){bc.classList.add('hide')}checkBanner()}
+function updBadge(){updAvisos();updBdgDel();const n=ativos().length;const nc=(S.comandas||[]).length,b=$('#bdg');b.textContent=n+nc;b.classList.toggle('hide',!(n+nc));const bc=$('#bdgCm');const fa=$('#fbA'),fc=$('#fbC');if(fa){fa.textContent=n;fa.classList.toggle('hide',!n)}if(fc){fc.textContent=nc;fc.classList.toggle('hide',!nc)}const tf=$('#tbFila'),tc=$('#tbCm'),tot=n+nc;if(tf){tf.textContent=tot;tf.classList.toggle('hide',!tot)}if(tc){tc.classList.add('hide')}if(bc){bc.classList.add('hide')}checkBanner()}
 let fQ='';
 const fChips=()=>{const bq=$('#fBusca');if(bq){const mostra=filtroFila!=='ativos';bq.classList.toggle('hide',!mostra);if(!mostra||bq.dataset.m!==filtroFila){bq.value='';fQ=''}bq.dataset.m=filtroFila}$('#fbtns').classList.toggle('hide',filtroFila==='todos');$('#finT').classList.toggle('hide',filtroFila!=='todos');$('#fAtivos').classList.toggle('on',filtroFila==='ativos');$('#fComandas').classList.toggle('on',filtroFila==='comandas');0};
 $('#fAtivos').onclick=()=>{filtroFila='ativos';fChips();renderFila()};
@@ -3054,7 +3072,7 @@ function dlgPrompt(msg,o){return dlgShow(Object.assign({msg,campo:1},o||{}))}
 function atualizaTodasTelas(){
  try{renderHeader();updBadge();
   const on=document.querySelector('nav button.on'),v=on&&on.dataset.v;
-  if(v==='fila')renderFila();else if(v==='comanda')renderComanda();else if(v==='estoque')renderEstoque();else if(v==='pedido')renderProds();else if(v==='resumo')renderResumo();else if(v==='clientes')renderClientes();
+  if(v==='fila')renderFila();else if(v==='comanda')renderComanda();else if(v==='estoque')renderEstoque();else if(v==='pedido')renderProds();else if(v==='resumo')renderResumo();else if(v==='clientes')renderClientes();else if(v==='delivery')renderDelivery();
  }catch(e){}
 }
 function testeInfo(){const n=S.orders.filter(o=>o.teste).length;$('#testeInfo').textContent=(S.config.teste?'🟢 Teste em andamento':'⚪ Teste não iniciado')+' · '+n+' pedido(s) de teste'}
@@ -3423,6 +3441,70 @@ $('#pdRota').onclick=()=>{
  abreUrl(rotaUrl(null,null,$('#end').value));
 };
 
+/* ===== GESTÃO DE ENTREGAS (Etapa 5) =====
+   O andamento da entrega fica em o.ent = {st:'aguardando'|'saiu'|'entregue', saiu, entregue}.
+   Não mexe em o.status (que encerra o pedido e abre o recebimento), nem em valores ou pagamento. */
+function entSt(o){
+ if(o.ent&&['aguardando','saiu','entregue'].includes(o.ent.st))return o.ent.st;
+ return o.status==='entregue'?'entregue':'aguardando'; /* pedidos antigos */
+}
+function pedidosDelivery(){
+ const hoje=dkey(),d=new Date();d.setDate(d.getDate()-1);const ontem=dkey(d);
+ return (S.orders||[]).filter(o=>o.tipo==='delivery'&&!o.comanda&&o.status!=='cancelado'&&(o.dia===hoje||(o.dia>=ontem&&entSt(o)!=='entregue')));
+}
+function updBdgDel(){
+ const t=document.getElementById('tbDel');if(!t||!S||!S.orders)return;
+ const n=pedidosDelivery().filter(o=>entSt(o)!=='entregue').length;
+ t.textContent=n;t.classList.toggle('hide',!n);
+}
+var dlAba='aguardando';
+const DL_ABAS=[['aguardando','⏳','Aguardando'],['saiu','🛵','Saiu para entrega'],['entregue','✅','Entregues']];
+function renderDelivery(){
+ const todos=pedidosDelivery(),cont={aguardando:0,saiu:0,entregue:0};
+ todos.forEach(o=>cont[entSt(o)]++);
+ $('#dlTabs').innerHTML=DL_ABAS.map(([k,ic,t])=>`<button type="button" class="fbtn${dlAba===k?' on':''}" data-dla="${k}"><span style="font-size:26px">${ic}</span><b>${t}</b><i class="tb2${cont[k]?'':' hide'}">${cont[k]}</i></button>`).join('');
+ $('#dlTabs').querySelectorAll('[data-dla]').forEach(b=>b.onclick=()=>{dlAba=b.dataset.dla;renderDelivery()});
+ const ord={aguardando:(a,b)=>(a.ts||0)-(b.ts||0),saiu:(a,b)=>((a.ent&&a.ent.saiu)||0)-((b.ent&&b.ent.saiu)||0),entregue:(a,b)=>((b.ent&&b.ent.entregue)||b.ts||0)-((a.ent&&a.ent.entregue)||a.ts||0)}[dlAba];
+ const l=todos.filter(o=>entSt(o)===dlAba).sort(ord);
+ const hm=ts=>ts?new Date(ts).toTimeString().slice(0,5):'';
+ $('#dlLista').innerHTML=l.length?l.map(o=>{
+  const k=o.cli||{},tm=/Tel:\s*([\d()\s-]+)$/.exec(String(o.end||'')),tel=k.tel||(tm?soDig(tm[1]):''),end=k.endTxt!=null&&k.endTxt!==''?k.endTxt:semTel(o.end),falta=faltaDe(o),geo=temGeo(k);
+  const st=entSt(o),e=o.ent||{};
+  const acao=st==='aguardando'?`<button class="btn sm yel" data-dst="saiu" data-id="${o.id}">🛵 Saiu para entrega</button>`
+   :st==='saiu'?`<button class="btn sm grn" data-dst="entregue" data-id="${o.id}">✅ Entregue</button><button class="btn sm sec" data-dst="aguardando" data-id="${o.id}">↩ Voltar</button>`
+   :`<button class="btn sm sec" data-dst="saiu" data-id="${o.id}">↩ Desfazer entrega</button>`;
+  return `<div class="card ord dlCard" data-oid="${o.id}"><h3><span>${nomeDe(o)} #${nn(o.num)} · ${esc(o.ref||'')}</span><span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="tag s-${o.status}">${stDe(o)}</span>${o.teste?'<span class="tag s-teste">🧪 TESTE</span>':''}</span></h3>
+   ${tel?`<div class="dlLn">📞 <a href="tel:+55${esc(soDig(tel))}">${esc(fmtTel(tel))}</a></div>`:''}
+   <div class="dlLn">📍 ${esc(end)||'<span class="mut">sem endereço</span>'}${geo?' <span class="tag dlGeo">GPS</span>':''}</div>
+   <div class="dlLn">🕒 Pedido ${esc(o.hora||'')}${o.dia!==dkey()?' ('+esc(dbr(o.dia))+')':''}${e.saiu?' · saiu '+hm(e.saiu):''}${e.entregue?' · entregue '+hm(e.entregue):''}</div>
+   <div class="dlLn">🛵 Entrega <b>${brl(o.taxa||0)}</b> · Total <b>${brl(o.total)}</b> ${falta>0?`<span class="tag s-falta">A pagar ${brl(falta)}</span>`:(o.total>0?'<span class="tag s-pago">Pago</span>':'')}</div>
+   <div class="acts">${acao}<button class="btn sm rota" data-drota="${o.id}">🗺 Rota</button><button class="btn sm sec" data-dloc="${o.id}">📍 Localização</button><button class="btn sm sec" data-dpr="${o.id}">🧾 Pedido</button></div></div>`;
+ }).join(''):`<div class="empty">${{aguardando:'Nenhuma entrega aguardando.',saiu:'Nenhuma entrega em rota.',entregue:'Nenhuma entrega concluída hoje.'}[dlAba]}</div>`;
+ const get=id=>S.orders.find(x=>x.id===id);
+ $('#dlLista').querySelectorAll('[data-dst]').forEach(b=>b.onclick=()=>{const o=get(b.dataset.id);if(o)mudaEntrega(o,b.dataset.dst)});
+ $('#dlLista').querySelectorAll('[data-drota]').forEach(b=>b.onclick=()=>rotaPedido(get(b.dataset.drota)));
+ $('#dlLista').querySelectorAll('[data-dloc]').forEach(b=>b.onclick=()=>locPedido(get(b.dataset.dloc)));
+ $('#dlLista').querySelectorAll('[data-dpr]').forEach(b=>b.onclick=()=>abrirTicket(get(b.dataset.dpr)));
+}
+function mudaEntrega(o,st){
+ const e=Object.assign({},o.ent||{st:entSt(o)}),agora=Date.now();
+ if(st==='saiu'){e.saiu=e.saiu&&e.st!=='aguardando'?e.saiu:agora;delete e.entregue}
+ else if(st==='entregue'){e.entregue=agora;if(!e.saiu)e.saiu=agora}
+ else{delete e.saiu;delete e.entregue}
+ e.st=st;o.ent=e; /* só o andamento da entrega; status do pedido, valores e pagamento ficam iguais */
+ save();updBadge();renderDelivery();
+}
+/* Localização: mostra o ponto marcado (no mapa interno quando existir; por enquanto, no Google Maps) */
+function locPedido(o){
+ if(!o)return;
+ const k=o.cli||{};
+ if(typeof abreMapaPonto==='function'&&temGeo(k))return abreMapaPonto(k.lat,k.lng,o.ref,k.endTxt||semTel(o.end));
+ if(temGeo(k))return abreUrl('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(k.lat+','+k.lng));
+ const t=k.endTxt||semTel(o.end);
+ if(!t)return abreUrl('');
+ abreUrl('https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(t));
+}
+
 /* ===== SINCRONIZAÇÃO ENTRE APARELHOS (Firebase Firestore) ===== */
 const SYK='br_sync_v1',SYKN='br_sync_known';
 const CFG_SYNC=['noel','planilha','titulo','logo','fundo','papel','corTopo','pin','pix','catOrdem','catsExtra','catsOcultas'];
@@ -3503,7 +3585,7 @@ function syRefresh(){
   syPersistS();renderHeader();updBadge();
   const on=document.querySelector('nav button.on'),v=on&&on.dataset.v;
   if(v==='fila')renderFila();else if(v==='comanda')renderComanda();else if(v==='estoque')renderEstoque();
-  else if(v==='pedido')renderProds();else if(v==='cardapio')renderMenu();else if(v==='resumo')renderResumo();else if(v==='clientes')renderClientes();
+  else if(v==='pedido')renderProds();else if(v==='cardapio')renderMenu();else if(v==='resumo')renderResumo();else if(v==='clientes')renderClientes();else if(v==='delivery')renderDelivery();
  }catch(e){console.warn(e)}
 }
 function syOnSnap(snap){
