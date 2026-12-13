@@ -3,6 +3,8 @@
 Branch de trabalho: `feature/clientes-delivery` (criada a partir de `main`, commit `db14ccc`).
 Nada foi alterado no código ainda. Nenhum deploy, nenhuma alteração no Firebase.
 
+**Decisões aprovadas (13/12/2026):** clientes na coleção separada `lojas/{codigo}/cli`; login por **e-mail e senha** (contas criadas pelo dono no Firebase); trabalho nesta branch, sem merge no `main` até aprovação.
+
 ---
 
 ## 1. Como o sistema funciona hoje
@@ -81,7 +83,7 @@ o.ent = { st:'aguardando'|'saiu'|'entregue', saiu:ts, entregue:ts }    // NÃO m
 | Fase | O que muda | Aparelhos antigos |
 |---|---|---|
 | F0 (hoje) | Nada | Funcionam |
-| F1 | App ganha login (Firebase Authentication — e-mail/senha ou Google por aparelho/pessoa). Novas regras **acrescentam** `/cli` e `/membros` protegidos por login + participação na loja; `/d` fica como está. Clientes só com dados de teste. | Funcionam |
+| F1 | App ganha login (Firebase Authentication — e-mail e senha, contas criadas pelo dono). Novas regras **acrescentam** `/cli` e `/membros` protegidos por login + participação na loja; `/d` fica como está. Clientes só com dados de teste. | Funcionam |
 | F2 | Quando todos os aparelhos estiverem atualizados e logados: `/d` passa a exigir membro da loja para ler/gravar/excluir. A partir daqui pode usar dados reais. | Param de sincronizar (continuam funcionando localmente) |
 
 Esboço das regras (será testado no Emulador do Firestore antes de qualquer publicação):
