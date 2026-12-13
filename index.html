@@ -541,6 +541,29 @@ main>*{animation:subir .28s ease both}
 @keyframes subir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){main>*{animation:none}}
 body{padding-bottom:92px}
+/* ===== CLIENTES ===== */
+#v-clientes .cliH,#cliModal .cliH,#cliFicha .cliH{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cliRow{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card)}
+.cliRow .cliNm{font-weight:800;font-size:16px}
+.cliRow .cliSub{color:var(--mut);font-size:13px;margin-top:2px;overflow-wrap:anywhere}
+.cliQt{flex:none;background:#e06a1f;color:#111;border-radius:12px;padding:4px 10px;font-weight:800;font-size:13px;white-space:nowrap}
+.endBox{border:1px solid var(--bd);border-radius:12px;padding:10px;margin:0 0 10px}
+.endBox.prin{border:2px solid #e06a1f}
+.endBox .endTop{display:flex;gap:8px;align-items:center;justify-content:space-between}
+.endBox .endTop select{flex:1}
+.endBox .prinLb{display:flex;align-items:center;gap:6px;margin:0;font-size:13px;color:var(--ink);white-space:nowrap}
+.endBox .prinLb input{width:auto}
+.endBox .geo{font-size:12px;color:var(--mut);margin-top:8px}
+.cepRow{display:flex;gap:8px;align-items:center}
+.cepRow input{flex:1}
+.cfEnd{border-left:3px solid var(--bd);padding:4px 0 4px 10px;margin:8px 0;font-size:14px}
+.cfEnd.prin{border-left-color:#e06a1f}
+.cfHist{list-style:none;padding:0;margin:6px 0 0}
+.cfHist li{border-top:1px solid var(--bd);padding:8px 0;display:flex;justify-content:space-between;gap:8px;align-items:center;font-size:14px;cursor:pointer}
+.cfHist li small{color:var(--mut)}
+.cfStat{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.cfStat span{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:6px 10px;font-size:13px}
+.cfStat b{font-size:15px}
 </style>
 </head>
 <body class="home">
@@ -565,7 +588,8 @@ body{padding-bottom:92px}
   <button class="tile t-cm" data-go="comanda" data-icon="home:comanda"><span class="ti" data-def="🍽">🍽</span><b>Comandas</b><i class="tb hide" id="tbCm">0</i></button>
   <button class="tile t-card hide" data-go="cardapio" data-icon="home:cardapio"><span class="ti" data-def="📖">📖</span><b>Cardápio</b></button>
   <button class="tile t-est" data-go="estoque" data-icon="home:estoque"><span class="ti" data-def="🍗">🍗</span><b>Assados de domingo</b><i class="tb hide" id="tbEst">0</i></button>
-  <button class="tile t-res t-fin" data-go="fila" data-fin="1" data-icon="home:finalizados"><span class="ti" data-def="✅">✅</span><b>Finalizados</b></button>
+  <button class="tile t-res t-cli" data-go="clientes" data-icon="home:clientes"><span class="ti" data-def="👥">👥</span><b>Clientes</b></button>
+   <button class="tile t-res t-fin" data-go="fila" data-fin="1" data-icon="home:finalizados"><span class="ti" data-def="✅">✅</span><b>Finalizados</b></button>
   <button class="tile t-res" data-go="resumo" data-icon="home:resumo"><span class="ti" data-def="📊">📊</span><b>Resumo e backup</b></button>
   <button class="tile t-res t-teste" data-modal="testeModal" data-icon="home:teste"><span class="ti" data-def="🧪">🧪</span><b>Pedido teste</b><i class="tb hide" id="tbTeste">ON</i></button>
  </div>
@@ -709,6 +733,16 @@ body{padding-bottom:92px}
   <button class="btn dng full hide" id="esZera" style="margin-top:10px">Limpar estoque do dia</button></div>
 </section>
 
+<!-- CLIENTES -->
+<section id="v-clientes" class="hide">
+ <div class="card">
+  <h2 class="cliH"><span>👥 Clientes</span><button class="btn sm" id="cliNovo" type="button">＋ Novo cliente</button></h2>
+  <input id="cliBusca" type="search" placeholder="🔍 Buscar por nome ou telefone" autocomplete="off">
+  <p class="hintbox" id="cliInfo" style="margin:8px 0 0"></p>
+ </div>
+ <div id="cliLista"></div>
+</section>
+
 <!-- RESUMO -->
 <section id="v-resumo" class="hide">
  <div class="card">
@@ -764,6 +798,7 @@ body{padding-bottom:92px}
  <button data-v="cardapio">📖 Cardápio</button>
  <button data-v="estoque">📦 Estoque</button>
  <button data-v="resumo">📊 Resumo</button>
+  <button data-v="clientes">👥 Clientes</button>
 </nav>
 
 <!-- FECHAR COMANDA -->
@@ -1003,6 +1038,23 @@ body{padding-bottom:92px}
  </div>
 </div></div>
 
+<div class="modal hide z25" id="cliFicha"><div class="sheet">
+ <h2 class="cliH"><span id="cfNome"></span><button class="btn sm sec" id="cfX" type="button">Fechar</button></h2>
+ <div id="cfCorpo"></div>
+ <div class="row" style="margin-top:12px"><button class="btn sec" id="cfEd" type="button">✏️ Editar</button><button class="btn dng" id="cfDel" type="button">🗑 Excluir</button></div>
+</div></div>
+<div class="modal hide z25" id="cliModal"><div class="sheet">
+ <h2 class="cliH"><span id="cliFT">Novo cliente</span><button class="btn sm sec" id="cliX" type="button">Cancelar</button></h2>
+ <label>Nome completo *</label><input id="cliNome" autocomplete="off" autocapitalize="words">
+ <label>Telefone / WhatsApp *</label><input id="cliTel" type="tel" inputmode="tel" autocomplete="off" placeholder="(41) 99999-9999">
+ <div id="cliCpfBox" class="hide"><label>CPF (opcional)</label><input id="cliCpf" inputmode="numeric" autocomplete="off" placeholder="Somente se for necessário"></div>
+ <button class="btn sm sec" id="cliCpfMostra" type="button" style="margin-top:8px">＋ Informar CPF (opcional)</button>
+ <label>Observações</label><textarea id="cliObs" rows="2" placeholder="Ex.: portão azul, sem cebola, troco para 50…"></textarea>
+ <h3 class="sec">Endereços</h3>
+ <div id="cliEnds"></div>
+ <button class="btn sec full" id="cliEndAdd" type="button">＋ Adicionar endereço</button>
+ <button class="btn grn full" id="cliSalvar" type="button" style="margin-top:12px">Salvar cliente</button>
+</div></div>
 <div id="dlg" class="hide"><div class="dlgCard"><div class="dlgIc" id="dlgIc"></div><b id="dlgT"></b><p id="dlgM"></p><input id="dlgIn" class="hide" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="dlgBt"><button type="button" id="dlgNo"></button><button type="button" id="dlgOk"></button></div></div></div>
 <div id="tstOv" class="hide"><div class="tstBox"><div id="tstT"></div><div id="tstN"></div></div></div>
 
@@ -1086,6 +1138,7 @@ function migra(){
  if(!Array.isArray(S.comandas))S.comandas=[];
  if(!Array.isArray(S.estoque))S.estoque=[];
  if(!S.icons||typeof S.icons!=='object')S.icons={};
+ if(!Array.isArray(S.clientes))S.clientes=[];
  (S.orders||[]).forEach(o=>{
   if(o.pag==='Fiado / a pagar')o.pag=APAGAR;
   if(o.tipo==='mesa'){o.tipo='balcao';o.ref=o.ref?'Mesa '+o.ref:'Mesa'}
@@ -1173,7 +1226,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=ev=>{
  if(mudou&&!navPop){try{history.pushState({v:alvo},'');navDepth++}catch(e){}}
  if(mudou)curV=alvo;
  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
- ['home','pedido','pedatual','fila','comanda','cardapio','estoque','resumo'].forEach(v=>$('#v-'+v).classList.toggle('hide',v!==b.dataset.v));
+ ['home','pedido','pedatual','fila','comanda','cardapio','estoque','resumo','clientes'].forEach(v=>$('#v-'+v).classList.toggle('hide',v!==b.dataset.v));
  if(b.dataset.v==='fila')renderFila();
  if(b.dataset.v==='comanda')renderComanda();
  if(b.dataset.v==='estoque')renderEstoque();
@@ -1183,6 +1236,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=ev=>{
  updFab();updAvisos();
  if(b.dataset.v==='resumo')renderResumo();
  if(b.dataset.v==='cardapio')renderMenu();
+ if(b.dataset.v==='clientes')renderClientes();
  window.scrollTo(0,0);
  if(voltando)slideVoltar(alvo);
 });
@@ -1241,6 +1295,8 @@ function brIco(k){
  if(!n&&String(k).startsWith('cat:')){n=norm(k.slice(4));if(n==='assados'||n==='assado')n='frango';if(!BR_SVG[n])n='outros'}
  return n&&BR_SVG[n]?'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(BR_SVG[n]):'';
 }
+BR_SVG.clientes='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="#e06a1f"/><circle cx="48" cy="36" r="12" fill="none" stroke="#111" stroke-width="6"/><path d="M24 74c3-14 13-21 24-21s21 7 24 21" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round"/></svg>';
+BR_MAP['home:clientes']='clientes';
 const icoSrc=k=>(S.icons&&S.icons[k])||brIco(k);
 const icoHtml=(k,def)=>{const s=icoSrc(k);return s?`<img src="${esc(s)}" alt="">`:esc(def)};
 const catBtn=(c,on)=>`<button class="chip ${on?'on':''}" data-c="${esc(c)}" data-icon="cat:${esc(c)}"><span class="ci">${icoHtml('cat:'+c,catIco(c))}</span><span>${esc(c)}</span></button>`;
@@ -2969,7 +3025,7 @@ function dlgPrompt(msg,o){return dlgShow(Object.assign({msg,campo:1},o||{}))}
 function atualizaTodasTelas(){
  try{renderHeader();updBadge();
   const on=document.querySelector('nav button.on'),v=on&&on.dataset.v;
-  if(v==='fila')renderFila();else if(v==='comanda')renderComanda();else if(v==='estoque')renderEstoque();else if(v==='pedido')renderProds();else if(v==='resumo')renderResumo();
+  if(v==='fila')renderFila();else if(v==='comanda')renderComanda();else if(v==='estoque')renderEstoque();else if(v==='pedido')renderProds();else if(v==='resumo')renderResumo();else if(v==='clientes')renderClientes();
  }catch(e){}
 }
 function testeInfo(){const n=S.orders.filter(o=>o.teste).length;$('#testeInfo').textContent=(S.config.teste?'🟢 Teste em andamento':'⚪ Teste não iniciado')+' · '+n+' pedido(s) de teste'}
@@ -3005,6 +3061,174 @@ $('#limpaTudo').onclick=async()=>{
  S.orders=[];S.comandas=[];S.seq={d:'',n:0};S.seqC={d:'',n:0};S.seqT={d:'',n:0};
  S.meta=S.meta||{};save(true);atualizaTodasTelas();dlgAlert('Pedidos e comandas apagados.');
 };
+
+/* ===== CLIENTES (cadastro local; sincronização entra na Etapa 6) ===== */
+const soDig=s=>String(s||'').replace(/\D/g,'');
+const fmtTel=t=>{const d=soDig(t);if(d.length===11)return '('+d.slice(0,2)+') '+d.slice(2,7)+'-'+d.slice(7);if(d.length===10)return '('+d.slice(0,2)+') '+d.slice(2,6)+'-'+d.slice(6);if(d.length===9)return d.slice(0,5)+'-'+d.slice(5);if(d.length===8)return d.slice(0,4)+'-'+d.slice(4);return d};
+const novoId=p=>p+((window.crypto&&crypto.randomUUID)?crypto.randomUUID().replace(/-/g,''):(uid()+uid()));
+const END_ROT=['Casa','Trabalho','Outro'];
+const endVazio=()=>({id:novoId('e'),rotulo:'Casa',cep:'',rua:'',num:'',bairro:'',cidade:'',uf:'',compl:'',ref:'',lat:null,lng:null,principal:false});
+const endTxt=e=>{if(!e)return '';const a=[[e.rua,e.num].filter(Boolean).join(', '),e.compl,e.bairro,[e.cidade,e.uf].filter(Boolean).join('/')].filter(x=>String(x||'').trim());let t=a.join(' - ');if(e.ref)t+=(t?' · ':'')+'Ref.: '+e.ref;return t};
+const endPrin=c=>(c.ends||[]).find(e=>e.principal)||(c.ends||[])[0]||null;
+const cliOrdena=(a,b)=>String(a.nome||'').localeCompare(String(b.nome||''),'pt-BR',{sensitivity:'base'});
+/* pedidos do cliente: ligados pelo clienteId (Etapa 3) ou, nos pedidos antigos, pelo telefone digitado no campo endereço/telefone */
+function pedidosDoCliente(c){
+ const t8=soDig(c.tel).slice(-8);
+ return (S.orders||[]).filter(o=>{
+  if(o.clienteId)return o.clienteId===c.id;
+  if(t8.length<8)return false;
+  return soDig(o.end).includes(t8)||soDig(o.cli&&o.cli.tel).endsWith(t8);
+ }).sort((a,b)=>(b.ts||0)-(a.ts||0));
+}
+const comprasDe=l=>l.filter(o=>!o.teste&&o.status!=='cancelado');
+let cliQ='',cliEdit=null,cliFichaId=null;
+function renderClientes(){
+ const q=norm(cliQ),qd=soDig(cliQ);
+ const todos=(S.clientes||[]).slice().sort(cliOrdena);
+ const l=todos.filter(c=>!q||norm(c.nome).includes(q)||(qd.length>=2&&soDig(c.tel).includes(qd)));
+ $('#cliInfo').textContent=todos.length?(q?l.length+' de '+todos.length+' cliente(s)':todos.length+' cliente(s) cadastrado(s)'):'Nenhum cliente cadastrado ainda. Os dados ficam somente neste aparelho por enquanto.';
+ const mx=200,vis=l.slice(0,mx);
+ $('#cliLista').innerHTML=vis.length?vis.map(c=>{
+  const n=comprasDe(pedidosDoCliente(c)).length,e=endPrin(c);
+  return `<button type="button" class="card cliRow" data-cli="${esc(c.id)}"><div style="min-width:0"><div class="cliNm">${esc(c.nome)}</div><div class="cliSub">📞 ${esc(fmtTel(c.tel))}${e?' · 📍 '+esc(endTxt(e)):''}</div></div><span class="cliQt">${n} ${n===1?'compra':'compras'}</span></button>`;
+ }).join('')+(l.length>mx?`<div class="empty">Mostrando ${mx} de ${l.length}. Refine a busca.</div>`:''):(todos.length?'<div class="empty">Nenhum cliente encontrado.</div>':'');
+ $('#cliLista').querySelectorAll('[data-cli]').forEach(b=>b.onclick=()=>abreFicha(b.dataset.cli));
+}
+$('#cliBusca').oninput=e=>{cliQ=e.target.value.trim();renderClientes()};
+$('#cliNovo').onclick=()=>abreCliForm(null);
+
+/* ficha do cliente */
+function abreFicha(id){
+ const c=(S.clientes||[]).find(x=>x.id===id);if(!c)return;
+ cliFichaId=id;
+ const ped=pedidosDoCliente(c),comp=comprasDe(ped);
+ $('#cfNome').textContent=c.nome;
+ const dt=ts=>ts?new Date(ts).toLocaleDateString('pt-BR'):'—';
+ const ends=(c.ends||[]).map(e=>`<div class="cfEnd${e.principal?' prin':''}"><b>${esc(e.rotulo||'Endereço')}</b>${e.principal?' <span class="tag" style="background:#e06a1f;color:#111">Principal</span>':''}<div>${esc(endTxt(e))||'<span class="mut">(sem detalhes)</span>'}</div>${e.cep?`<div class="mut">CEP ${esc(e.cep)}</div>`:''}<div class="mut">${e.lat!=null&&e.lng!=null?'📍 Localização marcada':'📍 Localização não marcada'}</div></div>`).join('');
+ const hist=ped.slice(0,50).map(o=>`<li data-ped="${esc(o.id)}"><span>${esc(numTxt(o))} · ${esc(dbr(o.dia||''))} ${esc(o.hora||'')}<br><small>${esc(tipoDe(o)||'')}${o.clienteId?'':' · ligado pelo telefone'}</small></span><span style="text-align:right"><b>${brl(o.total)}</b><br><span class="tag s-${esc(o.status)}">${esc(stDe(o)||'')}</span>${o.teste?' <span class="tag s-teste">TESTE</span>':''}</span></li>`).join('');
+ $('#cfCorpo').innerHTML=`<div>📞 <b>${esc(fmtTel(c.tel))}</b>${c.cpf?` · CPF ${esc(c.cpf)}`:''}</div>
+  ${c.obs?`<div class="hintbox" style="margin-top:6px;white-space:pre-line">📝 ${esc(c.obs)}</div>`:''}
+  <div class="cfStat"><span><b>${comp.length}</b> ${comp.length===1?'compra':'compras'}</span><span>Última: <b>${comp[0]?esc(dbr(comp[0].dia||'')):'—'}</b></span><span>Cadastro: <b>${dt(c.criado)}</b></span><span>Atualizado: <b>${dt(c.atualizado)}</b></span></div>
+  <h3 class="sec">Endereços</h3>${ends||'<p class="mut">Nenhum endereço cadastrado.</p>'}
+  <h3 class="sec">Histórico de pedidos</h3>${hist?`<ul class="cfHist">${hist}</ul>${ped.length>50?`<p class="mut">Mostrando os 50 mais recentes de ${ped.length}.</p>`:''}`:'<p class="mut">Nenhum pedido encontrado para este cliente.</p>'}`;
+ $('#cfCorpo').querySelectorAll('[data-ped]').forEach(li=>li.onclick=()=>{const o=S.orders.find(x=>x.id===li.dataset.ped);if(!o)return;$('#cliFicha').classList.add('hide');abrirTicket(o)});
+ $('#cliFicha').classList.remove('hide');
+}
+$('#cfX').onclick=()=>{$('#cliFicha').classList.add('hide');cliFichaId=null};
+$('#cfEd').onclick=()=>{if(cliFichaId)abreCliForm(cliFichaId)};
+$('#cfDel').onclick=async()=>{
+ const c=(S.clientes||[]).find(x=>x.id===cliFichaId);if(!c)return;
+ if(!await dlgConfirm('Excluir o cliente '+c.nome+'?\n\nApaga somente o cadastro. Os pedidos antigos continuam no histórico, nos relatórios e na planilha, com o nome e o endereço usados na época.',{ok:'Excluir',no:'Voltar'}))return;
+ S.clientes=S.clientes.filter(x=>x.id!==c.id);save();
+ $('#cliFicha').classList.add('hide');cliFichaId=null;renderClientes();
+};
+
+/* formulário de cadastro/edição */
+function abreCliForm(id){
+ const c=id?(S.clientes||[]).find(x=>x.id===id):null;
+ cliEdit={id:c?c.id:null,ends:c?JSON.parse(JSON.stringify(c.ends||[])):[]};
+ if(!cliEdit.ends.length)cliEdit.ends.push(Object.assign(endVazio(),{principal:true}));
+ $('#cliFT').textContent=c?'Editar cliente':'Novo cliente';
+ $('#cliNome').value=c?c.nome:'';$('#cliTel').value=c?fmtTel(c.tel):'';$('#cliObs').value=c?(c.obs||''):'';$('#cliCpf').value=c?(c.cpf||''):'';
+ const temCpf=!!(c&&c.cpf);$('#cliCpfBox').classList.toggle('hide',!temCpf);$('#cliCpfMostra').classList.toggle('hide',temCpf);
+ renderCliEnds();
+ $('#cliModal').classList.remove('hide');
+ setTimeout(()=>{const s=$('#cliModal .sheet');if(s)s.scrollTop=0;if(!c)$('#cliNome').focus()},60);
+}
+$('#cliCpfMostra').onclick=()=>{$('#cliCpfBox').classList.remove('hide');$('#cliCpfMostra').classList.add('hide');$('#cliCpf').focus()};
+$('#cliX').onclick=()=>{$('#cliModal').classList.add('hide');cliEdit=null};
+$('#cliTel').onblur=e=>{const d=soDig(e.target.value);if(d)e.target.value=fmtTel(d)};
+const END_CAMPOS=['cep','rua','num','bairro','cidade','uf','compl','ref'];
+function lerCliEnds(){
+ if(!cliEdit)return;
+ $('#cliEnds').querySelectorAll('.endBox').forEach(bx=>{
+  const e=cliEdit.ends.find(x=>x.id===bx.dataset.eid);if(!e)return;
+  e.rotulo=bx.querySelector('[data-f=rotulo]').value;
+  END_CAMPOS.forEach(f=>{e[f]=bx.querySelector('[data-f='+f+']').value.trim()});
+  e.uf=e.uf.toUpperCase().slice(0,2);
+  e.principal=bx.querySelector('[data-f=principal]').checked;
+ });
+}
+function renderCliEnds(){
+ const inp=(f,lab,ph,extra)=>`<label>${lab}</label><input data-f="${f}" autocomplete="off"${ph?` placeholder="${ph}"`:''}${extra||''}>`;
+ $('#cliEnds').innerHTML=cliEdit.ends.map((e,i)=>`<div class="endBox${e.principal?' prin':''}" data-eid="${esc(e.id)}">
+  <div class="endTop"><select data-f="rotulo">${END_ROT.map(r=>`<option${r===e.rotulo?' selected':''}>${r}</option>`).join('')}</select>
+   <label class="prinLb"><input type="radio" name="cliPrin" data-f="principal"${e.principal?' checked':''}> Principal</label>
+   <button class="btn sm dng" type="button" data-erm="${esc(e.id)}" title="Remover endereço">🗑</button></div>
+  <label>CEP</label><div class="cepRow"><input data-f="cep" inputmode="numeric" autocomplete="off" placeholder="00000-000"><button class="btn sm sec" type="button" data-cep="${esc(e.id)}">Buscar CEP</button></div>
+  ${inp('rua','Rua')}
+  <div class="row"><div style="flex:0 0 32%">${inp('num','Número','',' inputmode="text"')}</div><div>${inp('bairro','Bairro')}</div></div>
+  <div class="row"><div>${inp('cidade','Cidade')}</div><div style="flex:0 0 26%">${inp('uf','Estado','UF',' maxlength="2" autocapitalize="characters"')}</div></div>
+  ${inp('compl','Complemento','Apto, bloco, fundos…')}
+  ${inp('ref','Ponto de referência','Perto de…')}
+  <div class="geo">${e.lat!=null&&e.lng!=null?'📍 Localização marcada no mapa':'📍 Localização ainda não marcada (o mapa chega na próxima etapa)'}</div>
+ </div>`).join('')||'<p class="mut">Nenhum endereço. Toque em “Adicionar endereço”.</p>';
+ $('#cliEnds').querySelectorAll('.endBox').forEach(bx=>{
+  const e=cliEdit.ends.find(x=>x.id===bx.dataset.eid);
+  END_CAMPOS.forEach(f=>{bx.querySelector('[data-f='+f+']').value=e[f]||''});
+  bx.querySelector('[data-f=principal]').onchange=()=>{lerCliEnds();renderCliEnds()};
+ });
+ $('#cliEnds').querySelectorAll('[data-erm]').forEach(b=>b.onclick=async()=>{
+  lerCliEnds();
+  const e=cliEdit.ends.find(x=>x.id===b.dataset.erm);
+  if((endTxt(e)||e.cep)&&!await dlgConfirm('Remover este endereço?\n\n'+(endTxt(e)||e.cep),{ok:'Remover',no:'Voltar'}))return;
+  cliEdit.ends=cliEdit.ends.filter(x=>x.id!==b.dataset.erm);
+  if(cliEdit.ends.length&&!cliEdit.ends.some(x=>x.principal))cliEdit.ends[0].principal=true;
+  renderCliEnds();
+ });
+ $('#cliEnds').querySelectorAll('[data-cep]').forEach(b=>b.onclick=()=>buscaCep(b.dataset.cep,b));
+}
+$('#cliEndAdd').onclick=()=>{
+ lerCliEnds();
+ cliEdit.ends.push(Object.assign(endVazio(),{rotulo:END_ROT[Math.min(cliEdit.ends.length,2)],principal:!cliEdit.ends.length}));
+ renderCliEnds();
+ const l=$('#cliEnds').querySelectorAll('.endBox');const u=l[l.length-1];if(u){u.scrollIntoView({behavior:'smooth',block:'center'});u.querySelector('[data-f=cep]').focus()}
+};
+async function buscaCep(eid,btn){
+ lerCliEnds();
+ const e=cliEdit.ends.find(x=>x.id===eid);if(!e)return;
+ const cep=soDig(e.cep);
+ if(cep.length!==8){dlgAlert('Digite o CEP com 8 números.');return}
+ if(!navigator.onLine){dlgAlert('Sem internet agora. Preencha o endereço manualmente.');return}
+ const t=btn.textContent;btn.disabled=true;btn.textContent='Buscando…';
+ try{
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),8000);
+  const r=await fetch('https://viacep.com.br/ws/'+cep+'/json/',{signal:ctl.signal});clearTimeout(to);
+  const d=await r.json();
+  if(!r.ok||d.erro){dlgAlert('CEP não encontrado. Confira o número ou preencha manualmente.');return}
+  e.cep=cep.slice(0,5)+'-'+cep.slice(5);
+  if(d.logradouro)e.rua=d.logradouro;if(d.bairro)e.bairro=d.bairro;if(d.localidade)e.cidade=d.localidade;if(d.uf)e.uf=d.uf;
+  renderCliEnds();
+  const bx=$('#cliEnds').querySelector('.endBox[data-eid="'+eid+'"]');if(bx)bx.querySelector('[data-f=num]').focus();
+ }catch(x){dlgAlert('Não foi possível consultar o CEP agora. Preencha o endereço manualmente.')}
+ finally{btn.disabled=false;btn.textContent=t}
+}
+$('#cliSalvar').onclick=async()=>{
+ if(!cliEdit)return;
+ lerCliEnds();
+ const nome=$('#cliNome').value.trim().replace(/\s+/g,' '),tel=soDig($('#cliTel').value),obs=$('#cliObs').value.trim(),cpf=soDig($('#cliCpf').value);
+ if(!nome){dlgAlert('Informe o nome do cliente.');$('#cliNome').focus();return}
+ if(tel.length<8){dlgAlert('Informe o telefone/WhatsApp com DDD.');$('#cliTel').focus();return}
+ if(tel.length<10&&!await dlgConfirm('Telefone sem DDD.\n\nSalvar assim mesmo?',{ok:'Salvar',no:'Corrigir'}))return;
+ if(cpf&&cpf.length!==11){dlgAlert('O CPF deve ter 11 números (ou deixe em branco).');return}
+ const ends=cliEdit.ends.filter(e=>END_CAMPOS.some(f=>e[f])||(e.lat!=null&&e.lng!=null));
+ if(ends.length&&!ends.some(e=>e.principal))ends[0].principal=true;
+ let achou=false;ends.forEach(e=>{if(e.principal){if(achou)e.principal=false;achou=true}});
+ const dup=(S.clientes||[]).find(x=>x.id!==cliEdit.id&&soDig(x.tel)===tel);
+ if(dup){
+  const r=await dlgConfirm('Já existe um cliente com este telefone.\n\n'+dup.nome+' · '+fmtTel(dup.tel)+'\n\nAbrir o cadastro existente?',{ok:'Abrir existente',no:'Salvar mesmo assim'});
+  if(r){$('#cliModal').classList.add('hide');cliEdit=null;abreFicha(dup.id);return}
+ }
+ const agora=Date.now();
+ let c=cliEdit.id&&S.clientes.find(x=>x.id===cliEdit.id);
+ if(c){Object.assign(c,{nome,tel,obs,ends,atualizado:agora});if(cpf)c.cpf=cpf;else delete c.cpf}
+ else{c=Object.assign({id:novoId('c'),nome,tel,obs,ends,criado:agora,atualizado:agora},cpf?{cpf}:{});S.clientes.push(c)}
+ save();
+ $('#cliModal').classList.add('hide');cliEdit=null;
+ renderClientes();
+ abreFicha(c.id);
+};
+
 
 /* ===== SINCRONIZAÇÃO ENTRE APARELHOS (Firebase Firestore) ===== */
 const SYK='br_sync_v1',SYKN='br_sync_known';
@@ -3086,7 +3310,7 @@ function syRefresh(){
   syPersistS();renderHeader();updBadge();
   const on=document.querySelector('nav button.on'),v=on&&on.dataset.v;
   if(v==='fila')renderFila();else if(v==='comanda')renderComanda();else if(v==='estoque')renderEstoque();
-  else if(v==='pedido')renderProds();else if(v==='cardapio')renderMenu();else if(v==='resumo')renderResumo();
+  else if(v==='pedido')renderProds();else if(v==='cardapio')renderMenu();else if(v==='resumo')renderResumo();else if(v==='clientes')renderClientes();
  }catch(e){console.warn(e)}
 }
 function syOnSnap(snap){
@@ -3153,7 +3377,7 @@ async function syAtivar(code){
   }else{
    if(!await dlgConfirm('Já existem dados da loja na nuvem com esse código.\n\nEste aparelho vai passar a usar os dados da nuvem e os dados que estão aqui (pedidos, comandas, cardápio) serão SUBSTITUÍDOS.\n\nFaça um backup antes se quiser guardar os dados deste aparelho. Continuar?')){syStatus('off');return}
    const keep={};Object.keys(S.config||{}).forEach(k=>{if(!CFG_SYNC.includes(k))keep[k]=S.config[k]});
-   S={menu:[],orders:[],comandas:[],estoque:[],icons:{},config:keep,seq:{d:'',n:0},seqC:{d:'',n:0},meta:S.meta||{}};
+   S={menu:[],orders:[],comandas:[],estoque:[],icons:{},config:keep,seq:{d:'',n:0},seqC:{d:'',n:0},meta:S.meta||{},clientes:S.clientes||[]};
    SY.known={};SY.ord={};
    snap.docs.forEach(d=>{const x=d.data();try{syApply(x.t,x.k,JSON.parse(x.j),d.id);SY.known[d.id]=syHash(x.j)}catch(e){}});
    migra();SY.ref=ref;SY.code=code;syKnownSave();syRefresh();

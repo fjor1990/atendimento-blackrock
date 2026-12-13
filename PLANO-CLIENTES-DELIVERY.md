@@ -129,3 +129,18 @@ Arquivos previstos: `index.html` (alterações incrementais), `vendor/leaflet.js
 - Sincronização: dois "aparelhos" (duas sessões) contra o Emulador do Firebase, incluindo offline → reconexão e um aparelho com a versão antiga, para comprovar que ele não apaga clientes.
 - Regras: testes automatizados no Emulador (membro lê/grava; não-membro e outra loja são bloqueados; `/d` intacto na F1).
 - O que só você consegue testar: celulares reais, impressora, GPS e Google Maps no aparelho.
+
+---
+
+## Andamento
+
+### Etapa 1 — Cadastro de clientes (concluída na branch)
+
+- `index.html`: bloco **Clientes** na tela inicial; seção `#v-clientes` (lista + busca por nome ou telefone); ficha do cliente (telefone, observações, compras, última compra, datas, endereços, histórico); formulário com vários endereços (Casa/Trabalho/Outro, principal, CEP com busca no ViaCEP, rua, número, bairro, cidade, UF, complemento, referência); CPF só aparece se tocar em “Informar CPF”; exclusão com confirmação.
+- Dados em `S.clientes` (somente neste aparelho; **não** entram na sincronização ainda). `migra()` cria a lista em dados antigos; ativar a sincronização não apaga os clientes locais.
+- Histórico: pedidos com `clienteId` (Etapa 3) e, nos pedidos antigos, os que têm o mesmo telefone (últimos 8 dígitos) no campo “Endereço / telefone”. Cancelados e testes não contam como compra.
+- Telefone duplicado: avisa e oferece abrir o cadastro existente.
+- Coordenadas ficam `null` até serem marcadas no mapa (Etapa 5).
+- Nenhuma função existente de pedido, pagamento, estoque, comanda, impressão ou relatório foi alterada.
+- Atenção (LGPD): o backup JSON agora inclui os clientes.
+- Teste automatizado: `tests/t_etapa1.py` (21 verificações, todas OK). `firebase.json` passou a ignorar `tests/**` na publicação.
