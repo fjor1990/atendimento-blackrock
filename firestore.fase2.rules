@@ -1,0 +1,53 @@
+rules_version = '2';
+// FASE 2 — publicar SÓ quando TODOS os aparelhos estiverem atualizados e com login aprovado.
+// Fecha também lojas/{codigo}/d (pedidos, comandas, cardápio, estoque) para quem não for membro.
+// Aparelho sem login aprovado deixa de sincronizar (continua funcionando com os dados dele).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function logado() { return request.auth != null; }
+    function membroDoc(loja) { return /databases/$(database)/documents/lojas/$(loja)/membros/$(request.auth.uid); }
+    function membro(loja) { return logado() && exists(membroDoc(loja)); }
+    function dono(loja) { return logado() && get(membroDoc(loja)).data.papel == 'dono'; }
+    function unidade() {
+      return request.resource.data.keys().hasOnly(['t','k','j','u'])
+          && request.resource.data.j is string
+          && request.resource.data.j.size() < 900000;
+    }
+
+    // Dados da loja: só membros.
+    match /lojas/{loja}/d/{doc} {
+      allow read, delete: if membro(loja);
+      allow create, update: if membro(loja) && unidade();
+    }
+
+    // Clientes: só membros da loja.
+    match /lojas/{loja}/cli/{doc} {
+      allow read, delete: if membro(loja);
+      allow create, update: if membro(loja) && unidade()
+                            && request.resource.data.t in ['cli', 'cfg']
+                            && request.resource.data.k is string
+                            && request.resource.data.k.size() < 200;
+    }
+
+    // Logins com acesso. O primeiro "dono" é criado à mão no Console do Firebase.
+    match /lojas/{loja}/membros/{uid} {
+      allow get: if logado() && (request.auth.uid == uid || membro(loja));
+      allow list: if membro(loja);
+      allow create, update: if dono(loja)
+                            && request.resource.data.keys().hasOnly(['papel','email','em'])
+                            && request.resource.data.papel == 'membro';
+      allow delete: if dono(loja) && resource.data.papel != 'dono';
+    }
+
+    // Pedidos de acesso: cada login só cria o próprio; o dono aprova ou recusa.
+    match /lojas/{loja}/acesso/{uid} {
+      allow create: if logado() && request.auth.uid == uid
+                    && request.resource.data.keys().hasOnly(['email','nome','em'])
+                    && request.resource.data.email == request.auth.token.email
+                    && request.resource.data.nome is string && request.resource.data.nome.size() < 200;
+      allow get: if logado() && (request.auth.uid == uid || dono(loja));
+      allow list, delete: if dono(loja);
+    }
+  }
+}

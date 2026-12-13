@@ -185,3 +185,30 @@ Arquivos previstos: `index.html` (alterações incrementais), `vendor/leaflet.js
 - **📍 Localização** na tela de entregas abre o ponto no mapa interno, com **Abrir rota**.
 - Créditos “© OpenStreetMap” sempre visíveis; sem download em lote de imagens. A última posição do mapa fica guardada no aparelho para a próxima abertura.
 - Teste: `tests/t_etapa2.py` (20 verificações OK, com imagens do mapa e Nominatim simulados); demais etapas continuam OK.
+
+### Etapas 6 e 7 — Login, clientes na nuvem e regras de segurança (código pronto na branch; falta rodar no emulador)
+
+**No app**
+- Ajustes → Sincronizar aparelhos ganhou **Login da loja (clientes)**: e-mail e senha, “Esqueci a senha”, Sair.
+- Depois do login: “👑 Dono”, “✅ Membro” ou “⏳ não aprovado” (com botão **Pedir acesso ao dono**). O dono vê **Pedidos de acesso** (Aprovar/Recusar) e **Logins com acesso** (Remover).
+- Clientes sincronizam em `lojas/{codigo}/cli/{clienteId}` (mesmo formato `{t,k,j,u}` e mesmo mecanismo de hash/known do `SY`), somente com login de membro. Sem login, ficam só no aparelho. A escolha de campos do cadastro (Ajustes) também sincroniza (`cli/_campos`).
+- Primeira conexão junta (não substitui): clientes locais sobem, os da nuvem descem. Exclusões feitas em outro aparelho enquanto este estava offline são aplicadas na reconexão.
+- **Duplicados**: mesmo telefone em dois cadastros (ex.: criados offline em aparelhos diferentes) aparecem como “possível duplicado”; a ficha oferece **Juntar com este cadastro** (junta endereços e observações e passa os pedidos para o cadastro que fica — só o `clienteId`; a cópia do endereço e os valores do pedido não mudam).
+- Funciona offline: persistência do Firestore já existente + último papel conhecido guardado no aparelho.
+- Pedidos, comandas, cardápio e estoque continuam exatamente como antes (só o código da loja).
+
+**Regras**
+- `firestore.rules` = **Fase 1** (pode publicar com os aparelhos atuais): `/d` idêntico ao atual; `/cli`, `/membros`, `/acesso` exigem login e aprovação; nenhuma loja enxerga outra; ninguém se autoaprova; o dono não cria outro dono pelo app nem remove o registro de dono.
+- `firestore.fase2.rules` = **Fase 2**: fecha também o `/d` para quem não for membro. Publicar só quando todos os aparelhos estiverem atualizados e com login aprovado.
+
+**Testes**
+- Aqui: `tests/t_etapa67_ui.py` (10 OK: login, sem internet, duplicados e junção) + todas as etapas anteriores OK.
+- Emulador (pronto para rodar — ver `tests/regras/LEIA-ME.md`): `regras.test.mjs` (regras fase 1 e 2) e `sync.test.mjs` (dono + funcionário em tempo real, offline/reconexão sem duplicar, exclusão, pedido e aprovação de acesso, e um aparelho com a versão antiga do app que **não** apaga os clientes). Não rodou aqui porque o download do emulador (`storage.googleapis.com`) está bloqueado neste ambiente.
+
+**Passo a passo no Console do Firebase (só depois dos testes no emulador)**
+1. Authentication → Método de login → ativar **E-mail/senha**.
+2. Authentication → Usuários → **Adicionar usuário** (a sua conta de dono e as dos funcionários). Copie o **UID** da sua conta.
+3. Firestore → Dados → criar o documento `lojas/{codigo da loja}/membros/{seu UID}` com os campos `papel` = `dono` e `email` = seu e-mail. (Os funcionários entram pedindo acesso pelo app e você aprova.)
+4. Firestore → Regras → colar o conteúdo de `firestore.rules` (Fase 1) → **Publicar**.
+5. Publicar o app (merge no `main`) e atualizar todos os aparelhos; entrar com o login em cada um.
+6. Só depois: publicar `firestore.fase2.rules` e, então, começar a usar dados reais de clientes.

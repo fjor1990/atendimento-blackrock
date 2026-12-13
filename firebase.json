@@ -9,7 +9,8 @@
       "**/node_modules/**",
       "*.md",
       "planilha/**",
-      "tests/**"
+      "tests/**",
+      "firestore.fase2.rules"
     ],
     "headers": [
       {

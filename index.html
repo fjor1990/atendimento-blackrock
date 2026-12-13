@@ -588,6 +588,10 @@ body{padding-bottom:92px}
 .mPop .btn{margin-top:6px}
 #mapaAcoes{display:flex;gap:8px;margin-top:10px}#mapaAcoes .btn{flex:1}
 #mapaInfo{font-size:13px;color:var(--mut);margin-top:8px}
+#auBox{margin-top:14px;border-top:1px solid rgba(224,106,31,.5);padding-top:10px}
+#auBox .auLn{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.15);font-size:14px}
+#auBox .auLn small{opacity:.75}
+.cliDup{background:#fff3cd;color:#664d03;border-radius:10px;padding:8px 10px;font-size:13px;margin:8px 0}
 #mapaAviso{background:#fff3cd;color:#664d03;border-radius:10px;padding:8px 10px;font-size:13px;margin-top:8px}
 #cCliCampos label.sw.fixo{opacity:.65;cursor:default}
 </style>
@@ -1062,6 +1066,26 @@ body{padding-bottom:92px}
   <button class="btn dng sm hide" id="syOff" type="button">Desligar</button>
  </div>
  <p class="hintbox" id="syStatus">Sincronização desligada.</p>
+ <div id="auBox">
+  <div class="aps">🔐 Login da loja (clientes)</div>
+  <p class="hintbox">Os <b>clientes</b> só sincronizam com login de um membro aprovado. Pedidos, comandas, cardápio e estoque continuam usando só o código da loja.</p>
+  <p class="hintbox" id="auSemSync">Ative a sincronização acima para entrar com o login.</p>
+  <div id="auOut" class="hide">
+   <label>E-mail</label><input id="auEmail" type="email" autocomplete="username" autocapitalize="off" spellcheck="false">
+   <label>Senha</label><input id="auSenha" type="password" autocomplete="current-password">
+   <div class="row" style="margin-top:8px"><button class="btn grn sm" id="auEntrar" type="button">Entrar</button><button class="btn sec sm" id="auEsqueci" type="button">Esqueci a senha</button></div>
+  </div>
+  <div id="auIn" class="hide">
+   <p id="auQuem" style="margin:6px 0"></p>
+   <p class="hintbox" id="auCli"></p>
+   <div class="row"><button class="btn sm" id="auPede" type="button">Pedir acesso ao dono</button><button class="btn sec sm" id="auSair" type="button">Sair</button></div>
+   <div id="auDono" class="hide">
+    <div class="aps">⏳ Pedidos de acesso</div><div id="auPend"></div>
+    <div class="aps">👥 Logins com acesso</div><div id="auMem"></div>
+   </div>
+  </div>
+  <p class="hintbox" id="auMsg" style="color:#ffb199"></p>
+ </div>
 </details>
 <details class="cfgs" data-sec-d="clientes"><summary>👥 Cadastro de clientes</summary>
  <p class="hintbox">Escolha quais dados o cadastro de clientes pede. Nome e telefone são sempre pedidos. Desligar um campo só o esconde: o que já foi cadastrado continua guardado.</p>
@@ -1205,11 +1229,12 @@ function load(){
  if(!S||!S.menu){S=JSON.parse(JSON.stringify(seed))}
  migra();
 }
-let memOnly=false,syHook=null,shHook=null;
+let memOnly=false,syHook=null,shHook=null,cyHook=null;
 function save(clean){
  S.meta=S.meta||{};S.meta.dirty=!clean;
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!memOnly){memOnly=true;dlgAlert('Atenção: não foi possível salvar no aparelho (espaço cheio ou navegação anônima). Os dados serão perdidos ao fechar a página.')}}
  if(syHook)syHook();
+ if(cyHook)cyHook();
  if(shHook)shHook();
 }
 load();
@@ -3147,6 +3172,21 @@ function pedidosDoCliente(c){
 }
 const comprasDe=l=>l.filter(o=>!o.teste&&o.status!=='cancelado');
 let cliQ='',cliEdit=null,cliFichaId=null,cliAposSalvar=null;
+function telDup(c){const t=soDig(c.tel);return t.length>=8?(S.clientes||[]).find(x=>x.id!==c.id&&soDig(x.tel)===t)||null:null}
+/* junta dois cadastros do mesmo cliente: mantém este, traz os endereços/observações do outro e liga os pedidos dele a este (só o clienteId; a cópia do endereço nos pedidos não muda) */
+async function cliMescla(fica,sai){
+ const a=(S.clientes||[]).find(x=>x.id===fica),b=(S.clientes||[]).find(x=>x.id===sai);if(!a||!b)return;
+ if(!await dlgConfirm('Juntar os cadastros?\n\nFica: '+a.nome+'\nSai: '+b.nome+'\n\nOs endereços e o histórico do outro cadastro passam para este.',{ok:'Juntar',no:'Voltar'}))return;
+ const tem=new Set((a.ends||[]).map(e=>norm(endTxt(e))));
+ a.ends=(a.ends||[]).concat((b.ends||[]).filter(e=>!tem.has(norm(endTxt(e)))).map(e=>Object.assign({},e,{principal:false})));
+ if(a.ends.length&&!a.ends.some(e=>e.principal))a.ends[0].principal=true;
+ if(b.obs&&!(a.obs||'').includes(b.obs))a.obs=[a.obs,b.obs].filter(Boolean).join('\n');
+ if(!a.cpf&&b.cpf)a.cpf=b.cpf;
+ a.criado=Math.min(a.criado||Date.now(),b.criado||Date.now());a.atualizado=Date.now();
+ (S.orders||[]).forEach(o=>{if(o.clienteId===b.id)o.clienteId=a.id});
+ S.clientes=S.clientes.filter(x=>x.id!==b.id);
+ save();renderClientes();abreFicha(a.id);
+}
 function renderClientes(){
  const q=norm(cliQ),qd=soDig(cliQ);
  const todos=(S.clientes||[]).slice().sort(cliOrdena);
@@ -3155,7 +3195,8 @@ function renderClientes(){
  const mx=200,vis=l.slice(0,mx);
  $('#cliLista').innerHTML=vis.length?vis.map(c=>{
   const n=comprasDe(pedidosDoCliente(c)).length,e=endPrin(c);
-  return `<button type="button" class="card cliRow" data-cli="${esc(c.id)}"><div style="min-width:0"><div class="cliNm">${esc(c.nome)}</div><div class="cliSub">📞 ${esc(fmtTel(c.tel))}${e?' · 📍 '+esc(endTxt(e)):''}</div></div><span class="cliQt">${n} ${n===1?'compra':'compras'}</span></button>`;
+  const dup=telDup(c);
+  return `<button type="button" class="card cliRow" data-cli="${esc(c.id)}"><div style="min-width:0"><div class="cliNm">${esc(c.nome)}${dup?' <span class="tag" style="background:#f39c12;color:#111">possível duplicado</span>':''}</div><div class="cliSub">📞 ${esc(fmtTel(c.tel))}${e?' · 📍 '+esc(endTxt(e)):''}</div></div><span class="cliQt">${n} ${n===1?'compra':'compras'}</span></button>`;
  }).join('')+(l.length>mx?`<div class="empty">Mostrando ${mx} de ${l.length}. Refine a busca.</div>`:''):(todos.length?'<div class="empty">Nenhum cliente encontrado.</div>':'');
  $('#cliLista').querySelectorAll('[data-cli]').forEach(b=>b.onclick=()=>abreFicha(b.dataset.cli));
 }
@@ -3171,11 +3212,13 @@ function abreFicha(id){
  const dt=ts=>ts?new Date(ts).toLocaleDateString('pt-BR'):'—';
  const ends=(c.ends||[]).map(e=>`<div class="cfEnd${e.principal?' prin':''}"><b>${esc(e.rotulo||'Endereço')}</b>${e.principal?' <span class="tag" style="background:#e06a1f;color:#111">Principal</span>':''}<div>${esc(endTxt(e))||'<span class="mut">(sem detalhes)</span>'}</div>${e.cep?`<div class="mut">CEP ${esc(e.cep)}</div>`:''}<div class="mut">${e.lat!=null&&e.lng!=null?'📍 Localização marcada':'📍 Localização não marcada'}</div><div class="geoAct"><button class="btn sm rota" type="button" data-frota="${esc(e.id)}">🗺 Abrir rota</button>${temGeo(e)?`<button class="btn sm sec" type="button" data-fmapa="${esc(e.id)}">📍 Ver no mapa</button>`:''}</div></div>`).join('');
  const hist=ped.slice(0,50).map(o=>`<li data-ped="${esc(o.id)}"><span>${esc(numTxt(o))} · ${esc(dbr(o.dia||''))} ${esc(o.hora||'')}<br><small>${esc(tipoDe(o)||'')}${o.clienteId?'':' · ligado pelo telefone'}</small></span><span style="text-align:right"><b>${brl(o.total)}</b><br><span class="tag s-${esc(o.status)}">${esc(stDe(o)||'')}</span>${o.teste?' <span class="tag s-teste">TESTE</span>':''}</span></li>`).join('');
- $('#cfCorpo').innerHTML=`<div>📞 <b>${esc(fmtTel(c.tel))}</b>${c.cpf?` · CPF ${esc(c.cpf)}`:''}</div>
+ const dup=telDup(c);
+ $('#cfCorpo').innerHTML=`${dup?`<div class="cliDup">⚠️ Há outro cadastro com este telefone: <b>${esc(dup.nome)}</b> (pode ter sido criado em outro aparelho). <button class="btn sm sec" type="button" id="cfMescla" style="margin-top:6px">Juntar com este cadastro</button></div>`:''}<div>📞 <b>${esc(fmtTel(c.tel))}</b>${c.cpf?` · CPF ${esc(c.cpf)}`:''}</div>
   ${c.obs?`<div class="hintbox" style="margin-top:6px;white-space:pre-line">📝 ${esc(c.obs)}</div>`:''}
   <div class="cfStat"><span><b>${comp.length}</b> ${comp.length===1?'compra':'compras'}</span><span>Última: <b>${comp[0]?esc(dbr(comp[0].dia||'')):'—'}</b></span><span>Cadastro: <b>${dt(c.criado)}</b></span><span>Atualizado: <b>${dt(c.atualizado)}</b></span></div>
   <h3 class="sec">Endereços</h3>${ends||'<p class="mut">Nenhum endereço cadastrado.</p>'}
   <h3 class="sec">Histórico de pedidos</h3>${hist?`<ul class="cfHist">${hist}</ul>${ped.length>50?`<p class="mut">Mostrando os 50 mais recentes de ${ped.length}.</p>`:''}`:'<p class="mut">Nenhum pedido encontrado para este cliente.</p>'}`;
+ if(dup)$('#cfMescla').onclick=()=>cliMescla(c.id,dup.id);
  $('#cfCorpo').querySelectorAll('[data-fmapa]').forEach(b=>b.onclick=()=>{$('#cliFicha').classList.add('hide');abreMapaClientes(c.id,b.dataset.fmapa)});
  $('#cfCorpo').querySelectorAll('[data-frota]').forEach(b=>b.onclick=()=>abreRota((c.ends||[]).find(x=>x.id===b.dataset.frota)));
  $('#cfCorpo').querySelectorAll('[data-ped]').forEach(li=>li.onclick=()=>{const o=S.orders.find(x=>x.id===li.dataset.ped);if(!o)return;$('#cliFicha').classList.add('hide');abrirTicket(o)});
@@ -3798,6 +3841,7 @@ async function syInit(code){
  if(!firebase.apps.length)firebase.initializeApp(FB_CONFIG);
  if(!syDb){
   syDb=firebase.firestore();
+  if(window.FB_EMU&&FB_EMU.fs){try{syDb.useEmulator(FB_EMU.fs[0],FB_EMU.fs[1])}catch(e){}} /* só nos testes locais */
   try{syDb.settings({ignoreUndefinedProperties:true,experimentalAutoDetectLongPolling:true,merge:true})}catch(e){}
   try{await syDb.enablePersistence({synchronizeTabs:true})}catch(e){}
  }
@@ -3807,6 +3851,7 @@ function syListen(){
  if(SY.unsub)SY.unsub();
  SY.reconciled=false;SY.ready=true;
  SY.unsub=SY.ref.onSnapshot({includeMetadataChanges:true},syOnSnap,syErr);
+ cyAvalia();
 }
 async function syAtivar(code){
  code=String(code||'').trim();
@@ -3833,6 +3878,7 @@ async function syDesativar(){
  if(!await dlgConfirm('Desligar a sincronização neste aparelho? Os dados ficam salvos aqui, mas deixam de ser compartilhados.'))return;
  if(SY.unsub)SY.unsub();SY.unsub=null;SY.ref=null;SY.ready=false;SY.code='';SY.known={};
  localStorage.removeItem(SYK);localStorage.removeItem(SYKN);
+ cyAvalia();
  syStatus('off');
 }
 async function syBoot(){
@@ -3848,6 +3894,170 @@ $('#syOn').onclick=()=>syAtivar($('#syCode').value);
 $('#syOff').onclick=syDesativar;
 window.addEventListener('online',()=>{if(SY.ref)syPush()});
 syBoot();
+
+/* ===== LOGIN (Firebase Authentication, e-mail e senha) E CLIENTES NA NUVEM — Etapas 6 e 7 =====
+   - Clientes ficam em lojas/{codigo}/cli/{clienteId} (coleção separada: aparelhos com versão antiga não os enxergam nem apagam).
+   - Só sincroniza com login de um MEMBRO da loja (lojas/{codigo}/membros/{uid}); sem login, os clientes ficam só no aparelho.
+   - Mesmo formato de documento do restante da sincronização: {t, k, j, u}. */
+const CYK='br_sync_cli_known',CYP='br_cli_papel';
+const CY={ref:null,code:'',unsub:null,known:{},reconciled:false,timer:null,user:null,papel:null,msg:'',seq:0};
+function cyKnownLoad(code){try{const x=JSON.parse(localStorage.getItem(CYK)||'null');return x&&x.code===code&&x.map?x.map:{}}catch(e){return {}}}
+function cyKnownSave(){try{localStorage.setItem(CYK,JSON.stringify({code:CY.code,map:CY.known}))}catch(e){}}
+function cyPapelCache(uid,code,v){try{const m=JSON.parse(localStorage.getItem(CYP)||'{}'),k=uid+'@'+code;if(v===undefined)return m[k]||null;if(v)m[k]=v;else delete m[k];localStorage.setItem(CYP,JSON.stringify(m))}catch(e){return null}}
+let auObj=null;
+function auCarrega(){
+ return syLoadSdk().then(()=>new Promise((res,rej)=>{
+  if(firebase.auth)return res();
+  const s=document.createElement('script');s.src='vendor/firebase-auth-compat.js';s.onload=()=>res();s.onerror=()=>rej(new Error('Não foi possível carregar o login.'));document.head.appendChild(s);
+ }));
+}
+async function auInit(){
+ await auCarrega();
+ if(!firebase.apps.length)firebase.initializeApp(FB_CONFIG);
+ if(!auObj){
+  auObj=firebase.auth();
+  if(window.FB_EMU&&FB_EMU.auth){try{auObj.useEmulator(FB_EMU.auth)}catch(e){}}
+  auObj.onAuthStateChanged(u=>{CY.user=u||null;cyAvalia()});
+ }
+ return auObj;
+}
+const membrosRef=code=>syDb.collection('lojas').doc(code).collection('membros');
+const acessoRef=code=>syDb.collection('lojas').doc(code).collection('acesso');
+async function cyAvalia(){
+ const my=++CY.seq,code=(SY.ref&&SY.code)?SY.code:'';
+ if(!code){cyPara();CY.papel=null;auUI();return}
+ if(!auObj){try{await auInit()}catch(e){CY.msg=e.message;auUI();return}return} /* onAuthStateChanged chama de novo */
+ const u=CY.user;
+ if(!u){cyPara();CY.papel=null;auUI();return}
+ let papel=null;
+ try{const m=await membrosRef(code).doc(u.uid).get();papel=m.exists?(m.data().papel==='dono'?'dono':'membro'):null;cyPapelCache(u.uid,code,papel)}
+ catch(e){papel=cyPapelCache(u.uid,code)} /* sem internet: usa o último papel conhecido neste aparelho */
+ if(my!==CY.seq)return;
+ CY.papel=papel;
+ if(papel)cyInicia(code);else cyPara();
+ auUI();
+}
+function cyUnits(){
+ const u={};
+ (S.clientes||[]).forEach(c=>{if(c&&c.id)u[c.id]={t:'cli',k:c.id,j:JSON.stringify(c)}});
+ u['_campos']={t:'cfg',k:'cliCampos',j:JSON.stringify((S.config&&S.config.cliCampos)||null)};
+ return u;
+}
+function cyInicia(code){
+ if(CY.ref&&CY.code===code)return;
+ cyPara();
+ CY.code=code;CY.known=cyKnownLoad(code);CY.reconciled=false;
+ CY.ref=syDb.collection('lojas').doc(code).collection('cli');
+ CY.unsub=CY.ref.onSnapshot({includeMetadataChanges:true},cyOnSnap,e=>{console.warn('cli',e);CY.msg='Erro ao sincronizar clientes: '+(e.code||e.message);auUI()});
+}
+function cyPara(){if(CY.unsub)CY.unsub();CY.unsub=null;CY.ref=null;clearTimeout(CY.timer)}
+function cyPush(){
+ if(!CY.ref)return;
+ const cur=cyUnits();let n=0;
+ Object.keys(cur).forEach(id=>{
+  const c=cur[id],h=syHash(c.j);
+  if(CY.known[id]!==h){CY.known[id]=h;n++;CY.ref.doc(id).set({t:c.t,k:c.k,j:c.j,u:Date.now()}).catch(e=>{delete CY.known[id];cyKnownSave();CY.msg='Erro ao enviar cliente: '+(e.code||e.message);auUI()})}
+ });
+ Object.keys(CY.known).forEach(id=>{
+  if(!cur[id]){const h=CY.known[id];delete CY.known[id];n++;CY.ref.doc(id).delete().catch(e=>{CY.known[id]=h;cyKnownSave()})}
+ });
+ if(n)cyKnownSave();
+}
+cyHook=()=>{if(!CY.ref)return;clearTimeout(CY.timer);CY.timer=setTimeout(cyPush,400)};
+function cyAplica(id,x){
+ const v=JSON.parse(x.j);
+ if(x.t==='cfg'){if(v&&typeof v==='object')S.config.cliCampos=v;else delete S.config.cliCampos;return}
+ if(x.t!=='cli'||!v||!v.id)return;
+ S.clientes=S.clientes||[];const i=S.clientes.findIndex(c=>c.id===v.id);if(i>=0)S.clientes[i]=v;else S.clientes.push(v);
+}
+function cyRemove(id){if(id==='_campos'){delete S.config.cliCampos;return}S.clientes=(S.clientes||[]).filter(c=>c.id!==id)}
+function cyOnSnap(snap){
+ let ch=false;
+ snap.docChanges().forEach(c=>{
+  const d=c.doc,id=d.id,hp=d.metadata&&d.metadata.hasPendingWrites;
+  if(c.type==='removed'){if(CY.known[id]!==undefined&&!hp){cyRemove(id);delete CY.known[id];ch=true}return}
+  if(hp)return;
+  const x=d.data();if(!x||typeof x.j!=='string')return;
+  const h=syHash(x.j);if(CY.known[id]===h)return;
+  try{cyAplica(id,x)}catch(e){console.warn(e);return}
+  CY.known[id]=h;ch=true;
+ });
+ if(!snap.metadata.fromCache&&!CY.reconciled){
+  CY.reconciled=true;
+  const ids=new Set(snap.docs.map(d=>d.id)),cur=cyUnits();
+  /* apagado em outro aparelho enquanto este estava sem internet (e sem mudança local) */
+  Object.keys(CY.known).forEach(id=>{if(ids.has(id))return;if(cur[id]&&syHash(cur[id].j)===CY.known[id]){cyRemove(id);ch=true}delete CY.known[id]});
+ }
+ if(ch){cyKnownSave();syPersistS();cyTelas()}
+ CY.msg='';auUI();
+ clearTimeout(CY.timer);CY.timer=setTimeout(cyPush,200);
+}
+function cyTelas(){
+ try{
+  if(curV==='clientes')renderClientes();
+  if(cliFichaId&&!$('#cliFicha').classList.contains('hide'))abreFicha(cliFichaId);
+  if(curV==='pedatual')pdCliUI();
+  if(curV==='delivery')renderDelivery();
+ }catch(e){console.warn(e)}
+}
+/* --- tela de login nos Ajustes (Sincronizar aparelhos) --- */
+function auUI(){
+ const box=$('#auBox');if(!box)return;
+ const code=SY.ref&&SY.code,u=CY.user;
+ $('#auSemSync').classList.toggle('hide',!!code);
+ $('#auOut').classList.toggle('hide',!code||!!u);
+ $('#auIn').classList.toggle('hide',!code||!u);
+ if(!code||!u){$('#auMsg').textContent=CY.msg||'';return}
+ const p=CY.papel;
+ $('#auQuem').innerHTML=`Conectado como <b>${esc(u.email||'')}</b><br>${p==='dono'?'👑 Dono da loja':p==='membro'?'✅ Membro da loja':'⏳ Este login ainda não foi aprovado nesta loja'}`;
+ $('#auCli').textContent=p?(CY.ref?'☁ Clientes sincronizados entre os aparelhos autorizados.':'Conectando clientes…'):'Os clientes ficam só neste aparelho até o dono aprovar o acesso.';
+ $('#auPede').classList.toggle('hide',!!p);
+ $('#auDono').classList.toggle('hide',p!=='dono');
+ $('#auMsg').textContent=CY.msg||'';
+ if(p==='dono'&&!$('#cfgModal').classList.contains('hide'))auListas();
+}
+async function auListas(){
+ const code=SY.code;if(!code||CY.papel!=='dono')return;
+ try{
+  const [ps,ms]=await Promise.all([acessoRef(code).get(),membrosRef(code).get()]);
+  $('#auPend').innerHTML=ps.empty?'<p class="mut">Nenhum pedido de acesso.</p>':ps.docs.map(d=>{const x=d.data();return `<div class="auLn"><span>${esc(x.email||d.id)}${x.nome?'<br><small>'+esc(x.nome)+'</small>':''}</span><span><button class="btn sm grn" type="button" data-auok="${esc(d.id)}">Aprovar</button> <button class="btn sm dng" type="button" data-aunao="${esc(d.id)}">Recusar</button></span></div>`}).join('');
+  $('#auMem').innerHTML=ms.docs.map(d=>{const x=d.data(),eu=CY.user&&d.id===CY.user.uid;return `<div class="auLn"><span>${esc(x.email||d.id)}<br><small>${x.papel==='dono'?'👑 dono':'membro'}${eu?' · você':''}</small></span>${eu||x.papel==='dono'?'':`<button class="btn sm dng" type="button" data-aurm="${esc(d.id)}">Remover</button>`}</div>`}).join('');
+  $('#auPend').querySelectorAll('[data-auok]').forEach(b=>b.onclick=async()=>{
+   const id=b.dataset.auok,d=ps.docs.find(x=>x.id===id).data();
+   try{const bt=syDb.batch();bt.set(membrosRef(code).doc(id),{papel:'membro',email:String(d.email||''),em:Date.now()});bt.delete(acessoRef(code).doc(id));await bt.commit();auListas()}catch(e){dlgAlert('Não foi possível aprovar: '+(e.code||e.message))}
+  });
+  $('#auPend').querySelectorAll('[data-aunao]').forEach(b=>b.onclick=async()=>{try{await acessoRef(code).doc(b.dataset.aunao).delete();auListas()}catch(e){dlgAlert('Não foi possível recusar: '+(e.code||e.message))}});
+  $('#auMem').querySelectorAll('[data-aurm]').forEach(b=>b.onclick=async()=>{
+   if(!await dlgConfirm('Remover o acesso deste login?\n\nO aparelho deixa de receber e enviar clientes.',{ok:'Remover',no:'Voltar'}))return;
+   try{await membrosRef(code).doc(b.dataset.aurm).delete();auListas()}catch(e){dlgAlert('Não foi possível remover: '+(e.code||e.message))}
+  });
+ }catch(e){$('#auPend').innerHTML='<p class="mut">Sem conexão para listar os acessos agora.</p>';$('#auMem').innerHTML=''}
+}
+const AU_ERR={'auth/invalid-credential':'E-mail ou senha incorretos.','auth/wrong-password':'E-mail ou senha incorretos.','auth/user-not-found':'E-mail ou senha incorretos.','auth/invalid-email':'E-mail inválido.','auth/too-many-requests':'Muitas tentativas. Aguarde alguns minutos.','auth/network-request-failed':'Sem internet. Tente de novo quando a conexão voltar.','auth/user-disabled':'Este login foi desativado pelo dono.','auth/operation-not-allowed':'O login por e-mail e senha ainda não foi ativado no Firebase.'};
+$('#auEntrar').onclick=async()=>{
+ const em=$('#auEmail').value.trim(),pw=$('#auSenha').value;
+ if(!em||!pw){dlgAlert('Informe o e-mail e a senha.');return}
+ const b=$('#auEntrar');b.disabled=true;b.textContent='Entrando…';CY.msg='';
+ try{const a=await auInit();await a.signInWithEmailAndPassword(em,pw);$('#auSenha').value=''}
+ catch(e){CY.msg=AU_ERR[e.code]||('Não foi possível entrar: '+(e.code||e.message))}
+ finally{b.disabled=false;b.textContent='Entrar';auUI()}
+};
+$('#auSenha').onkeydown=e=>{if(e.key==='Enter')$('#auEntrar').click()};
+$('#auEsqueci').onclick=async()=>{
+ const em=$('#auEmail').value.trim();if(!em){dlgAlert('Digite o seu e-mail no campo acima.');return}
+ try{const a=await auInit();await a.sendPasswordResetEmail(em);dlgAlert('Se o e-mail estiver cadastrado, chegará uma mensagem para criar uma nova senha.')}
+ catch(e){dlgAlert(AU_ERR[e.code]||'Não foi possível enviar agora.')}
+};
+$('#auSair').onclick=async()=>{
+ if(!await dlgConfirm('Sair deste login?\n\nOs clientes deixam de sincronizar neste aparelho (continuam salvos aqui).',{ok:'Sair',no:'Voltar'}))return;
+ cyPara();try{await auObj.signOut()}catch(e){}
+};
+$('#auPede').onclick=async()=>{
+ const u=CY.user;if(!u||!SY.code)return;
+ try{await acessoRef(SY.code).doc(u.uid).set({email:String(u.email||''),nome:String(S.config.titulo||''),em:Date.now()});dlgAlert('Pedido enviado.\n\nPeça ao dono da loja para aprovar em Ajustes → Sincronizar aparelhos.')}
+ catch(e){dlgAlert('Não foi possível enviar o pedido: '+(e.code||e.message))}
+};
+document.querySelector('#cGrid [data-sec=sincronizar]').addEventListener('click',()=>{auUI()});
 
 })();
 </script>
