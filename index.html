@@ -542,6 +542,11 @@ main>*{animation:subir .28s ease both}
 @keyframes subir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){main>*{animation:none}}
 body{padding-bottom:92px}
+#iniDlg{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.65)}
+#iniDlg.hide{display:none}
+#iniDlg .card{width:min(340px,100%);margin:0;text-align:center}
+#iniDlg .btn{margin-top:12px;font-size:18px;padding:16px}
+#ataLista{margin-top:12px;font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
 </style>
 </head>
 <body class="home">
@@ -870,6 +875,7 @@ body{padding-bottom:92px}
 <button type="button" class="ctile" data-sec="planilha"><svg viewBox="0 0 96 96" width="46" height="46" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="14" width="68" height="68" rx="8"/><path d="M14 36h68M14 58h68M38 36v46"/></svg><b>Planilha</b></button>
 <button type="button" class="ctile" data-sec="sincronizar"><svg viewBox="0 0 96 96" width="46" height="46" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M26 74a16 16 0 0 1-2-32 24 24 0 0 1 46-6 18 18 0 0 1 2 38z"/><path d="M48 60V44M41 51l7-7 7 7"/></svg><b>Sincronizar aparelhos</b></button>
 <button type="button" class="ctile" data-sec="senha"><svg viewBox="0 0 96 96" width="46" height="46" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="18" y="42" width="60" height="42" rx="8"/><path d="M30 42V32a18 18 0 0 1 36 0v10"/><circle cx="48" cy="62" r="4.5" fill="#111"/></svg><b>Senha do gerente</b></button>
+<button type="button" class="ctile" data-sec="ata"><svg viewBox="0 0 96 96" width="46" height="46" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="22" y="12" width="56" height="72" rx="8"/><path d="M36 32h28M36 48h28M36 64h18M14 28h14M14 48h14M14 68h14"/></svg><b>Ata do dia</b></button>
 <button type="button" class="ctile" data-sec="zero"><svg viewBox="0 0 96 96" width="46" height="46" fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 28h64M36 28V16h24v12M24 28l5 54h38l5-54M40 44v26M56 44v26"/></svg><b>Começar do zero</b></button>
 </div>
 <div id="cPgBar" class="hide"><button type="button" id="cPgVolta">← Ajustes</button><b id="cPgT"></b></div>
@@ -985,6 +991,14 @@ body{padding-bottom:92px}
   <button class="btn blu sm" id="iTeste">Imprimir teste</button>
  </div>
 </details>
+<details class="cfgs" data-sec-d="ata"><summary>📒 Ata do dia</summary>
+ <label>Dia</label><input type="date" id="ataDia">
+ <p class="hintbox" id="ataRes"></p>
+ <button class="btn blu full" id="ataBaixar" type="button">Baixar TXT</button>
+ <button class="btn sec full" id="ataEnviar" type="button" style="margin-top:6px">Compartilhar</button>
+ <div id="ataLista"></div>
+ <p class="hintbox">A ata guarda os últimos 60 dias.</p>
+</details>
 <details class="cfgs" data-sec-d="zero"><summary>🗑 Começar do zero</summary>
  <p class="hintbox">Para limpar tudo antes de abrir a loja. Apaga todos os pedidos e comandas (e da nuvem, se a sincronização estiver ligada). Faça um backup antes se quiser guardar.</p>
  <button class="btn dng full" id="limpaTudo" type="button">🗑 Apagar TODOS os pedidos e comandas</button>
@@ -1027,6 +1041,7 @@ body{padding-bottom:92px}
  </div>
 </div></div>
 
+<div id="iniDlg" class="hide" role="dialog" aria-modal="true"><div class="card"><h2>O que deseja iniciar?</h2><button class="btn grn full" id="iniAt" type="button">▶ Atendimento</button><button class="btn blu full" id="iniTe" type="button">🧪 Teste</button></div></div>
 <div id="dlg" class="hide"><div class="dlgCard"><div class="dlgIc" id="dlgIc"></div><b id="dlgT"></b><p id="dlgM"></p><input id="dlgIn" class="hide" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="dlgBt"><button type="button" id="dlgNo"></button><button type="button" id="dlgOk"></button></div></div></div>
 <div id="tstOv" class="hide"><div class="tstBox"><div id="tstT"></div><div id="tstN"></div></div></div>
 
@@ -1110,6 +1125,7 @@ function migra(){
  if(!Array.isArray(S.comandas))S.comandas=[];
  if(!Array.isArray(S.estoque))S.estoque=[];
  if(!Array.isArray(S.clientes))S.clientes=[];
+ if(!Array.isArray(S.log))S.log=[];
  if(!S.icons||typeof S.icons!=='object')S.icons={};
  (S.orders||[]).forEach(o=>{
   if(o.pag==='Fiado / a pagar')o.pag=APAGAR;
@@ -1121,9 +1137,10 @@ function load(){
  if(!S||!S.menu){S=JSON.parse(JSON.stringify(seed))}
  migra();
 }
-let memOnly=false,syHook=null,shHook=null;
+let memOnly=false,syHook=null,shHook=null,ataHook=null;
 function save(clean){
  S.meta=S.meta||{};S.meta.dirty=!clean;
+ if(ataHook)ataHook();
  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){if(!memOnly){memOnly=true;dlgAlert('Atenção: não foi possível salvar no aparelho (espaço cheio ou navegação anônima). Os dados serão perdidos ao fechar a página.')}}
  if(syHook)syHook();
  if(shHook)shHook();
@@ -1250,7 +1267,7 @@ window.addEventListener('popstate',e=>{
   if(dx>80&&Math.abs(dy)<Math.abs(dx)*0.5){if(soCfg)cfgBack();else history.back()}
  },{passive:true});
 })();
-document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{if(t.dataset.modal){if(!S.config.teste&&S.turno&&!S.turno.fim){dlgAlert('Não é possível iniciar um teste com um atendimento aberto.\n\nPara testar, primeiro encerre o atendimento (botão ■ Encerrar, no topo da tela). Depois toque em Pedido teste de novo.',{img:icoSrc('home:teste'),ok:'Entendi',tema:'vidro'});return}const novo=!S.config.teste;if(novo){S.config.teste=true;save();atualizaTodasTelas()}catAberta=false;vaiPara('pedido');if(novo)tstAnim('Iniciando teste em');return}if(t.dataset.go==='pedido')catAberta=false;if(t.dataset.go==='fila'){filtroFila=t.dataset.fin?'todos':(filtroFila==='todos'?'ativos':filtroFila);fChips()}vaiPara(t.dataset.go)});
+document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{if(t.dataset.modal){if(!S.config.teste&&S.turno&&!S.turno.fim){dlgAlert('Não é possível iniciar um teste com um atendimento aberto.\n\nPara testar, primeiro encerre o atendimento (botão ■ Encerrar, no topo da tela). Depois toque em Pedido teste de novo.',{img:icoSrc('home:teste'),ok:'Entendi',tema:'vidro'});return}const novo=!S.config.teste;if(novo){S.config.teste=true;save();atualizaTodasTelas()}catAberta=false;vaiPara('pedido');if(novo)tstAnim('Iniciando teste em');return}if(t.dataset.go==='pedido')catAberta=false;if(t.dataset.go==='fila'){filtroFila=t.dataset.fin?'todos':(filtroFila==='todos'?'ativos':filtroFila);fChips()}if(t.dataset.go==='pedido'&&precisaIniciar()){$('#iniDlg').classList.remove('hide');return}vaiPara(t.dataset.go)});
 $('.brand').onclick=()=>vaiPara('home');
 $('#hoje').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'});
 
@@ -2589,7 +2606,7 @@ $('#fImp').onchange=e=>{
  const r=new FileReader();
  r.onload=async()=>{
   try{const d=JSON.parse(r.result);if(!d.menu||!d.orders)throw 0;
-   if(await dlgConfirm('Isso substitui TODOS os dados atuais pelo backup. Continuar?')){S=d;migra();save();saiEdicao();renderHeader();renderProds();renderMenu();renderResumo();updBadge();dlgAlert('Backup restaurado.')}
+   if(await dlgConfirm('Isso substitui TODOS os dados atuais pelo backup. Continuar?')){S=d;migra();ataReset();ataReg('Backup restaurado');save();saiEdicao();renderHeader();renderProds();renderMenu();renderResumo();updBadge();dlgAlert('Backup restaurado.')}
   }catch(x){dlgAlert('Arquivo de backup inválido.')}
   e.target.value='';
  };
@@ -3143,6 +3160,111 @@ function dlgConfirm(msg,o){return dlgShow(Object.assign({msg,perigo:dlgPerigo(ms
 function dlgAlert(msg,o){return dlgShow(Object.assign({msg,alerta:1},o||{}))}
 function dlgPrompt(msg,o){return dlgShow(Object.assign({msg,campo:1},o||{}))}
 
+/* ===== INICIAR PELO "NOVO PEDIDO" ===== */
+function precisaIniciar(){return !(S.turno&&!S.turno.fim)&&!(S.config&&S.config.teste)}
+$('#iniDlg').onclick=e=>{if(e.target.id==='iniDlg')$('#iniDlg').classList.add('hide')};
+$('#iniAt').onclick=()=>{
+ $('#iniDlg').classList.add('hide');
+ if(precisaIniciar()){S.turno={id:uid(),dia:dkey(),ini:hhmm(),ts:Date.now(),fim:null};save();renderTurno();shFlush()}
+ vaiPara('pedido');
+};
+$('#iniTe').onclick=()=>{$('#iniDlg').classList.add('hide');S.config.teste=true;save();atualizaTodasTelas();vaiPara('pedido')};
+
+/* ===== ATA DO DIA: registra o que mudou a cada gravação ===== */
+const ATA_DIAS=60,ATA_MAX=3000;
+function ataReg(txt){
+ if(!Array.isArray(S.log))S.log=[];
+ S.log.push({id:uid(),ts:Date.now(),txt});
+ const lim=Date.now()-ATA_DIAS*864e5;
+ if(S.log.length>ATA_MAX||S.log[0].ts<lim)S.log=S.log.filter(e=>e.ts>=lim).slice(-ATA_MAX);
+}
+function ataFoto(){
+ const c=S.config||{},tu=S.turno;
+ const m=(l,f)=>new Map((l||[]).map(x=>[x.id||x.pid,f(x)]));
+ const its=l=>{const q={};(l||[]).forEach(i=>{const n=String(i.nome).replace(/\s+/g,' ').trim();q[n]=(q[n]||0)+(i.kg?1:i.qtd)});return q};
+ return {
+  turno:tu?{id:tu.id,fim:tu.fim}:null,teste:!!c.teste,
+  orders:m(S.orders,o=>({num:o.num,ref:o.ref||'',comanda:!!o.comanda,teste:!!o.teste,tipo:o.tipo,status:o.status,total:o.total,pago:pagoDe(o),pag:o.pag,itens:its(o.itens)})),
+  comandas:m(S.comandas,x=>({num:x.num,nome:x.nome,itens:its(x.itens)})),
+  produtos:m(S.menu,x=>({nome:String(x.nome).replace(/\s+/g,' '),v:brl(x.preco)})),
+  clientes:m(S.clientes,x=>({nome:x.nome,v:[x.tel,x.loc,x.km].join('|')})),
+  estoque:m(S.estoque,x=>({nome:String(x.nome).replace(/\s+/g,' '),v:String(x.ini)})),
+  cfg:{'Taxas de entrega':JSON.stringify(c.faixas||null),'Local da loja':c.loja||'','Senha do gerente':String(c.pin===undefined?'':c.pin),'Chave Pix':JSON.stringify(c.pix||null),'Nome do estabelecimento':c.titulo||''},
+  backup:(S.meta&&S.meta.lastBackup)||0
+ };
+}
+function ataItens(a,b){
+ return [...new Set([...Object.keys(a),...Object.keys(b)])].map(n=>{const d=(b[n]||0)-(a[n]||0);return d?(d>0?'+':'-')+Math.abs(d)+'x '+n:''}).filter(Boolean).join(', ');
+}
+/* cardápio, clientes e estoque: incluído, alterado ou removido */
+function ataLista(a,b,rotulo){
+ const l=[];
+ b.forEach((x,id)=>{const y=a.get(id);if(!y)l.push(rotulo+' incluído: '+x.nome);else if(y.v!==x.v||y.nome!==x.nome)l.push(rotulo+' alterado: '+x.nome)});
+ a.forEach((x,id)=>{if(!b.has(id))l.push(rotulo+' removido: '+x.nome)});
+ if(l.length>5)ataReg(rotulo+': '+l.length+' alterações');else l.forEach(ataReg);
+}
+let ataAnt=ataFoto();
+function ataReset(){ataAnt=ataFoto()}
+function ataDiff(){
+ const a=ataAnt,b=ataFoto();ataAnt=b;
+ if(b.turno&&!b.turno.fim&&(!a.turno||a.turno.id!==b.turno.id))ataReg('ATENDIMENTO INICIADO');
+ else if(a.turno&&b.turno&&a.turno.id===b.turno.id&&!a.turno.fim&&b.turno.fim)ataReg('ATENDIMENTO ENCERRADO');
+ if(a.teste!==b.teste)ataReg(b.teste?'TESTE INICIADO':'TESTE ENCERRADO');
+ const nome=o=>(o.teste?'[TESTE] ':'')+(o.comanda?'Comanda':'Pedido')+' #'+nn(o.num)+(o.ref?' · '+o.ref:'');
+ b.orders.forEach((o,id)=>{
+  const x=a.orders.get(id);
+  if(!x){ataReg(nome(o)+(o.comanda?' fechada':' registrado')+' · '+(o.comanda?'':tipoLabel[o.tipo]+' · ')+brl(o.total)+' · '+ataItens({},o.itens));return}
+  if(x.status!==o.status)ataReg(nome(o)+': '+stLabel[x.status]+' → '+stLabel[o.status]);
+  const it=ataItens(x.itens,o.itens);
+  if(it||x.total!==o.total)ataReg(nome(o)+' editado'+(it?' · '+it:'')+(x.total!==o.total?' · '+brl(x.total)+' → '+brl(o.total):''));
+  if(o.pago>x.pago)ataReg(nome(o)+': recebido '+brl(o.pago-x.pago)+' ('+o.pag+')');
+ });
+ const fora=[...a.orders].filter(([id])=>!b.orders.has(id)).map(([,o])=>o);
+ if(fora.length>5)ataReg(fora.length+' pedidos apagados');else fora.forEach(o=>ataReg(nome(o)+' excluído'));
+ const cm=c=>'Comanda #'+nn(c.num)+' · '+c.nome;
+ b.comandas.forEach((c,id)=>{
+  const x=a.comandas.get(id);
+  if(!x)ataReg(cm(c)+' aberta');
+  const it=ataItens(x?x.itens:{},c.itens);if(it)ataReg(cm(c)+': '+it);
+ });
+ a.comandas.forEach((c,id)=>{
+  if(!b.comandas.has(id)&&![...b.orders].some(([oid,o])=>o.comanda&&o.num===c.num&&!a.orders.has(oid)))ataReg(cm(c)+' apagada');
+ });
+ ataLista(a.produtos,b.produtos,'Produto');
+ ataLista(a.clientes,b.clientes,'Cliente');
+ ataLista(a.estoque,b.estoque,'Estoque');
+ Object.keys(b.cfg).forEach(k=>{if(a.cfg[k]!==b.cfg[k])ataReg('Ajuste alterado: '+k)});
+ if(b.backup>a.backup)ataReg('Backup dos dados feito');
+}
+ataHook=ataDiff;
+$('#pinOk').addEventListener('click',()=>{ataReg($('#pinModal').classList.contains('hide')?'Área do gerente aberta':'Senha do gerente incorreta');save(!(S.meta&&S.meta.dirty))});
+
+function ataDoDia(){const d=$('#ataDia').value||dkey();return (S.log||[]).filter(e=>dkey(new Date(e.ts))===d).sort((a,b)=>a.ts-b.ts)}
+function ataResumo(l){
+ const h=e=>new Date(e.ts).toTimeString().slice(0,5);
+ const q=(txt,r)=>{const x=l.filter(e=>e.txt===txt);return r+': '+x.length+(x.length?' ('+x.map(h).join(', ')+')':'')};
+ return [q('ATENDIMENTO INICIADO','Atendimentos iniciados'),q('ATENDIMENTO ENCERRADO','Atendimentos encerrados'),q('TESTE INICIADO','Testes iniciados'),q('TESTE ENCERRADO','Testes encerrados'),'Ações registradas: '+l.length].join('\n');
+}
+function ataLinhas(l){return l.map(e=>new Date(e.ts).toTimeString().slice(0,8)+'  '+e.txt)}
+function ataRender(){
+ const l=ataDoDia();
+ $('#ataRes').style.whiteSpace='pre-line';$('#ataRes').textContent=ataResumo(l);
+ $('#ataLista').textContent=l.length?ataLinhas(l).join('\n'):'Nada registrado neste dia.';
+}
+function ataArquivo(){
+ const d=$('#ataDia').value||dkey(),l=ataDoDia();
+ const txt=['ATA DO DIA '+dbr(d),S.config.titulo||TITULO_PADRAO,'',ataResumo(l),'',...ataLinhas(l)].join('\n').replace(/\n/g,'\r\n');
+ return {nome:'ata-'+d+'.txt',blob:new Blob(['\ufeff'+txt],{type:'text/plain;charset=utf-8'})};
+}
+document.querySelector('#cGrid [data-sec=ata]').addEventListener('click',()=>{$('#ataDia').value=dkey();ataRender()});
+$('#ataDia').onchange=ataRender;
+$('#ataBaixar').onclick=()=>{const a=ataArquivo();baixar(a.blob,a.nome)};
+$('#ataEnviar').onclick=async()=>{
+ const a=ataArquivo(),f=new File([a.blob],a.nome,{type:'text/plain'});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(e){}}
+ else baixar(a.blob,a.nome);
+};
+
 /* modo teste e limpeza */
 function atualizaTodasTelas(){
  try{renderHeader();updBadge();
@@ -3198,6 +3320,7 @@ function syUnits(){
  S.orders.forEach(o=>put('orders',o.id,o));
  S.comandas.forEach(c=>put('comandas',c.id,c));
  (S.clientes||[]).forEach(c=>put('clientes',c.id,c));
+ (S.log||[]).forEach(e=>put('log',e.id,e));
  S.estoque.forEach((e,i)=>put('estoque',e.id||e.pid,Object.assign({},e,{_o:i})));
  Object.keys(S.icons||{}).forEach(k=>put('icons',k,S.icons[k]));
  CFG_SYNC.forEach(k=>{if(S.config&&S.config[k]!==undefined)put('cfg',k,S.config[k])});
@@ -3246,6 +3369,7 @@ function syApply(t,k,v,id){
  if(t==='menu'||t==='estoque'){SY.ord[id]=v._o;delete v._o;up(t==='menu'?S.menu:S.estoque,v);return}
  if(t==='orders'){up(S.orders,v);return}
  if(t==='comandas'){up(S.comandas,v);return}
+ if(t==='log'){S.log=S.log||[];up(S.log,v);return}
  if(t==='clientes'){S.clientes=S.clientes||[];up(S.clientes,v);return}
  if(t==='icons'){S.icons[k]=v;return}
  if(t==='cfg'){S.config[k]=v;return}
@@ -3257,6 +3381,7 @@ function syRemove(t,k){
  else if(t==='estoque')S.estoque=S.estoque.filter(x=>(x.id||x.pid)!==k);
  else if(t==='orders')S.orders=S.orders.filter(x=>x.id!==k);
  else if(t==='comandas')S.comandas=S.comandas.filter(x=>x.id!==k);
+ else if(t==='log')S.log=(S.log||[]).filter(x=>x.id!==k);
  else if(t==='clientes')S.clientes=(S.clientes||[]).filter(x=>x.id!==k);
  else if(t==='icons')delete S.icons[k];
  else if(t==='cfg')delete S.config[k];
@@ -3264,7 +3389,7 @@ function syRemove(t,k){
 function syRefresh(){
  try{
   S.menu.sort(byOrd('menu'));S.estoque.sort(byOrd('estoque'));
-  syPersistS();renderHeader();updBadge();
+  ataReset();syPersistS();renderHeader();updBadge();
   const on=document.querySelector('nav button.on'),v=on&&on.dataset.v;
   if(v==='fila')renderFila();else if(v==='comanda')renderComanda();else if(v==='estoque')renderEstoque();
   else if(v==='pedido')renderProds();else if(v==='cardapio')renderMenu();else if(v==='resumo')renderResumo();else if(v==='clientes')renderClientes();
