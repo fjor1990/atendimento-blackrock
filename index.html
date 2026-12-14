@@ -700,10 +700,9 @@ body{padding-bottom:92px}
  <div class="card">
   <h2>Estoque do dia</h2>
   <div style="background:#e06a1f;color:#111;font-weight:800;border-radius:12px;padding:10px 12px;margin:0 0 10px;text-align:center">🍗 Exclusivo para os assados de domingo</div>
-  <p class="hintbox" style="margin-top:0">Informe quanto tem de cada assado, sempre em <b>unidades</b>, mesmo os vendidos por quilo. O estoque baixa sozinho a cada pedido ou item de comanda. Nos vendidos por quilo, a unidade só é fracionada (pelo peso vendido) quando o pedido é finalizado. Aviso quando restarem 3 unidades ou menos.</p>
+  <p class="hintbox" style="margin-top:0">Informe quanto tem de cada assado. O estoque baixa sozinho a cada pedido ou item de comanda. Aviso quando restarem 3 unidades ou menos, ou menos de 1 kg.</p>
   <label>Assado</label><input id="esBusca" placeholder="Digite o nome do assado" autocomplete="off"><input type="hidden" id="esProd"><div id="esSug"></div>
   <label id="esLbl">Quantidade (unidades)</label><input id="esQtd" inputmode="decimal" placeholder="0">
-  <div id="esPmBox" class="hide"><label>Peso médio de cada unidade (kg) — ex.: 1,2</label><input id="esPm" inputmode="decimal" placeholder="0"><p class="hintbox">Vendido por quilo: ao finalizar um pedido, o app tira do estoque a fração da unidade (peso vendido ÷ peso médio).</p></div>
   <button class="btn full" id="esAdd" style="margin-top:12px">Adicionar ao estoque</button>
  </div>
  <div class="card"><h2>Estoque atual</h2><div id="esLista"></div>
@@ -2200,15 +2199,14 @@ const tsDe=o=>o.ts||parseInt(String(o.id).slice(0,8),36)||0;
 const nomeEst=e=>{const m=S.menu.find(x=>x.id===e.pid);return m?m.nome:e.nome};
 function vendidoEst(e){
  let u=0,g=0;const nome=nomeEst(e);
- const fr=e.frac&&e.pm>0;
- const add=i=>{if(i.nome!==nome)return;if(i.kg){if(fr)u+=i.gramas/e.pm;else g+=i.gramas}else u+=i.qtd};
+ const add=i=>{if(i.nome!==nome)return;if(i.kg)g+=i.gramas;else u+=i.qtd};
  S.orders.forEach(o=>{if(o.teste||o.status==='cancelado'||tsDe(o)<e.desde)return;o.itens.forEach(add)});
- S.comandas.forEach(c=>{if((c.ts||0)<e.desde)return;c.itens.forEach(i=>{if(fr&&i.kg)return;add(i)})});
+ S.comandas.forEach(c=>{if((c.ts||0)<e.desde)return;c.itens.forEach(add)});
  return {u,g};
 }
-function restoDe(e){const v=vendidoEst(e);return e.kg?r2(e.ini-v.g):r2(e.ini-v.u)}
+function restoDe(e){const v=vendidoEst(e);return e.kg?r2(e.ini-v.g):e.ini-v.u}
 function stEst(e){const r=restoDe(e);if(r<=0)return 'out';return (e.kg?r<LIM_KG:r<=LIM_UN)?'low':'ok'}
-const fmtEst=(e,r)=>e.kg?fmtPeso(Math.max(r,0)):String(r2(Math.max(r,0))).replace('.',',')+' un'+(e.frac&&e.pm>0&&r>0?' (≈ '+fmtKg(r*e.pm/1000)+')':'');
+const fmtEst=(e,r)=>e.kg?fmtPeso(Math.max(r,0)):Math.max(r,0)+' un';
 function restTxt(m){
  const e=S.estoque.find(x=>x.pid===m.id);if(!e)return '';
  const st=stEst(e);
@@ -2245,7 +2243,7 @@ function renderEstoque(){
  $('#esZera').classList.toggle('hide',!l.length);
  const get=id=>S.estoque.find(x=>x.id===id);
  const un=e=>e.kg?'kg':'unidades';
- const lerQ=async(e,t)=>{const r=await dlgPrompt(t+' ('+un(e)+')',{tipo:'num',icone:'📦',ok:'Confirmar',ph:'0'});if(r===null)return NaN;const v=num(r);return e.kg?Math.round(v*1000):(e.frac?r2(v):Math.round(v))};
+ const lerQ=async(e,t)=>{const r=await dlgPrompt(t+' ('+un(e)+')',{tipo:'num',icone:'📦',ok:'Confirmar',ph:'0'});if(r===null)return NaN;const v=num(r);return e.kg?Math.round(v*1000):Math.round(v)};
  $('#esLista').querySelectorAll('[data-er]').forEach(b=>b.onclick=async()=>{
   const e=get(b.dataset.er),v=await lerQ(e,'Quanto adicionar?');if(!(v>0))return;
   e.ini=Math.max(restoDe(e),0)+v;e.desde=Date.now();save();renderEstoque();updAvisos();
@@ -2274,16 +2272,14 @@ function esSugere(){
 $('#esBusca').oninput=()=>{$('#esProd').value='';ajustaEsLbl();esSugere()};
 function ajustaEsLbl(){
  const m=S.menu.find(x=>x.id===$('#esProd').value);
- $('#esLbl').textContent='Quantidade (unidades)'+(m&&m.venda==='kg'?' — ex.: 5':'');$('#esPmBox').classList.toggle('hide',!(m&&m.venda==='kg'));
+ $('#esLbl').textContent=m&&m.venda==='kg'?'Peso total (kg) — ex.: 5,5':'Quantidade (unidades)';
 }
 $('#esAdd').onclick=()=>{
  const m=S.menu.find(x=>x.id===$('#esProd').value);if(!m){dlgAlert('Digite e escolha um produto da lista.');return}
  const v=num($('#esQtd').value);if(!(v>0)){dlgAlert('Digite a quantidade.');return}
- if(m.venda==='kg'){
-  const pm=num($('#esPm').value);if(!(pm>0)){dlgAlert('Informe o peso médio de cada unidade (em kg), para fracionar na venda.');return}
-  S.estoque.push({id:uid(),pid:m.id,nome:m.nome,kg:false,frac:true,pm:Math.round(pm*1000),ini:r2(v),desde:Date.now()});
- }else S.estoque.push({id:uid(),pid:m.id,nome:m.nome,kg:false,ini:Math.round(v),desde:Date.now()});
- save();$('#esPm').value='';$('#esQtd').value='';$('#esBusca').value='';$('#esProd').value='';renderEstoque();updAvisos();
+ const kg=m.venda==='kg';
+ S.estoque.push({id:uid(),pid:m.id,nome:m.nome,kg,ini:kg?Math.round(v*1000):Math.round(v),desde:Date.now()});
+ save();$('#esQtd').value='';$('#esBusca').value='';$('#esProd').value='';renderEstoque();updAvisos();
 };
 $('#esZera').onclick=async()=>{if(!await dlgConfirm('Limpar todo o estoque do dia?'))return;S.estoque=[];save();renderEstoque();updAvisos()};
 
