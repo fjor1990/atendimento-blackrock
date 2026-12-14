@@ -542,10 +542,12 @@ main>*{animation:subir .28s ease both}
 @keyframes subir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){main>*{animation:none}}
 body{padding-bottom:92px}
-#iniDlg{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(0,0,0,.65)}
+#iniDlg{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;padding:22px;background:rgba(0,0,0,.28);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);animation:dlgFade .18s ease both}
 #iniDlg.hide{display:none}
-#iniDlg .card{width:min(340px,100%);margin:0;text-align:center}
-#iniDlg .btn{margin-top:12px;font-size:18px;padding:16px}
+#iniDlg .dlgCard{background:rgba(20,20,20,.38);-webkit-backdrop-filter:blur(18px) saturate(1.2);backdrop-filter:blur(18px) saturate(1.2);color:#fff;border-color:rgba(224,106,31,.9);box-shadow:0 18px 50px rgba(0,0,0,.4),0 0 0 4px rgba(224,106,31,.16)}
+#iniDlg b{display:block;font-size:19px;font-weight:800;line-height:1.25;letter-spacing:-.01em}
+#iniTe{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.5);box-shadow:none}
+#iniAt{background:#e06a1f;color:#111;border-color:#e06a1f}
 #ataLista{margin-top:12px;font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
 </style>
 </head>
@@ -1041,7 +1043,7 @@ body{padding-bottom:92px}
  </div>
 </div></div>
 
-<div id="iniDlg" class="hide" role="dialog" aria-modal="true"><div class="card"><h2>O que deseja iniciar?</h2><button class="btn grn full" id="iniAt" type="button">▶ Atendimento</button><button class="btn blu full" id="iniTe" type="button">🧪 Teste</button></div></div>
+<div id="iniDlg" class="hide" role="dialog" aria-modal="true"><div class="dlgCard"><div class="dlgIc img"><img id="iniIc" alt=""></div><b>O que deseja iniciar?</b><div class="dlgBt"><button type="button" id="iniTe">Teste</button><button type="button" id="iniAt">Atendimento</button></div></div></div>
 <div id="dlg" class="hide"><div class="dlgCard"><div class="dlgIc" id="dlgIc"></div><b id="dlgT"></b><p id="dlgM"></p><input id="dlgIn" class="hide" autocomplete="off" autocapitalize="off" spellcheck="false"><div class="dlgBt"><button type="button" id="dlgNo"></button><button type="button" id="dlgOk"></button></div></div></div>
 <div id="tstOv" class="hide"><div class="tstBox"><div id="tstT"></div><div id="tstN"></div></div></div>
 
@@ -1237,6 +1239,7 @@ function cfgBack(){
 }
 window.addEventListener('popstate',e=>{
  lastPop=Date.now();
+ if(!$('#iniDlg').classList.contains('hide')){try{history.pushState({v:curV},'')}catch(x){}$('#iniDlg').classList.add('hide');return}
  if(!$('#dlg').classList.contains('hide')){try{history.pushState({v:curV},'')}catch(x){}$('#dlgNo').classList.contains('hide')?$('#dlgOk').click():$('#dlgNo').click();return}
  const aberto=[...document.querySelectorAll('.modal:not(.hide)')].pop();
  if(aberto&&aberto.id==='cfgModal'){
@@ -1267,7 +1270,7 @@ window.addEventListener('popstate',e=>{
   if(dx>80&&Math.abs(dy)<Math.abs(dx)*0.5){if(soCfg)cfgBack();else history.back()}
  },{passive:true});
 })();
-document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{if(t.dataset.modal){if(!S.config.teste&&S.turno&&!S.turno.fim){dlgAlert('Não é possível iniciar um teste com um atendimento aberto.\n\nPara testar, primeiro encerre o atendimento (botão ■ Encerrar, no topo da tela). Depois toque em Pedido teste de novo.',{img:icoSrc('home:teste'),ok:'Entendi',tema:'vidro'});return}const novo=!S.config.teste;if(novo){S.config.teste=true;save();atualizaTodasTelas()}catAberta=false;vaiPara('pedido');if(novo)tstAnim('Iniciando teste em');return}if(t.dataset.go==='pedido')catAberta=false;if(t.dataset.go==='fila'){filtroFila=t.dataset.fin?'todos':(filtroFila==='todos'?'ativos':filtroFila);fChips()}if(t.dataset.go==='pedido'&&precisaIniciar()){$('#iniDlg').classList.remove('hide');return}vaiPara(t.dataset.go)});
+document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{if(t.dataset.modal){if(!S.config.teste&&S.turno&&!S.turno.fim){dlgAlert('Não é possível iniciar um teste com um atendimento aberto.\n\nPara testar, primeiro encerre o atendimento (botão ■ Encerrar, no topo da tela). Depois toque em Pedido teste de novo.',{img:icoSrc('home:teste'),ok:'Entendi',tema:'vidro'});return}const novo=!S.config.teste;if(novo){S.config.teste=true;save();atualizaTodasTelas()}catAberta=false;vaiPara('pedido');if(novo)tstAnim('Iniciando teste em');return}if(t.dataset.go==='pedido')catAberta=false;if(t.dataset.go==='fila'){filtroFila=t.dataset.fin?'todos':(filtroFila==='todos'?'ativos':filtroFila);fChips()}if(t.dataset.go==='pedido'&&precisaIniciar()){$('#iniIc').src=icoSrc('home:pedido');$('#iniDlg').classList.remove('hide');return}vaiPara(t.dataset.go)});
 $('.brand').onclick=()=>vaiPara('home');
 $('#hoje').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'});
 
