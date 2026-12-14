@@ -549,6 +549,28 @@ body{padding-bottom:92px}
 #iniTe{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.5);box-shadow:none}
 #iniAt{background:#e06a1f;color:#111;border-color:#e06a1f}
 #ataLista{margin-top:12px;font-size:13px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+/* cadastro de produtos e clientes no desenho do app */
+:is(#v-cardapio,#v-clientes) .card{border:1.5px solid rgba(224,106,31,.55);border-radius:26px;padding:18px 16px}
+:is(#v-cardapio,#v-clientes)>.card:first-child{margin-top:34px;padding-top:0;box-shadow:0 14px 34px rgba(0,0,0,.18),0 0 0 4px rgba(224,106,31,.12)}
+.fhIc{width:66px;height:66px;margin:-32px auto 8px;border-radius:20px;background:#e06a1f;color:#111;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:34px;box-shadow:0 8px 20px rgba(224,106,31,.4)}
+.fhIc img{width:100%;height:100%;object-fit:cover;border-radius:20px}.fhIc svg{width:36px;height:36px}
+:is(#v-cardapio,#v-clientes) h2{text-align:center;font-size:19px;font-weight:800;margin:0 0 6px}
+:is(#v-cardapio,#v-clientes) label{font-weight:700;margin:12px 4px 5px}
+:is(#v-cardapio,#v-clientes) input:not([type=file]),:is(#v-cardapio,#v-clientes) select,:is(#v-cardapio,#v-clientes) textarea{border-radius:15px;border:1.5px solid rgba(224,106,31,.35);padding:12px 14px}
+:is(#v-cardapio,#v-clientes) input:focus,:is(#v-cardapio,#v-clientes) select:focus,:is(#v-cardapio,#v-clientes) textarea:focus{border-color:#e06a1f;box-shadow:0 0 0 3px rgba(224,106,31,.22)}
+#v-cardapio .row:has(>div>#mPreco){flex-direction:column;align-items:stretch;gap:0}
+#mCatDel{border-radius:15px}
+:is(#v-cardapio,#v-clientes) .btn{border-radius:15px;font-weight:800}
+:is(#v-cardapio,#v-clientes) .btn.sec{background:#fff;color:#111;border:1.5px solid #e06a1f}
+#mSalvar,#clSalvar,#mCatCriar{background:#e06a1f;color:#111;border:1.5px solid #e06a1f;box-shadow:0 4px 14px rgba(224,106,31,.35)}
+#mSalvar,#clSalvar{padding:15px;font-size:16px}
+#v-cardapio .thumb{border-radius:18px;border:1.5px dashed #e06a1f;background:rgba(224,106,31,.12)}
+#clBusca{margin-bottom:4px}
+:is(#v-cardapio,#v-clientes) #listaMenu .item,:is(#v-cardapio,#v-clientes) #clLista .item{margin-top:10px;padding:10px;border:1.5px solid rgba(224,106,31,.3);border-radius:18px;background:rgba(224,106,31,.08);gap:10px}
+:is(#v-cardapio,#v-clientes) .item .btn.sm{flex:none;padding:8px 11px}
+:is(#v-cardapio,#v-clientes) .item .btn[data-d],:is(#v-cardapio,#v-clientes) .item .btn[data-cl]{color:#e53935;border-color:#e53935}
+:is(#v-cardapio,#v-clientes) .item img.mini,:is(#v-cardapio,#v-clientes) .item .mini{width:52px;height:52px;border-radius:15px}
+.clAv{flex:none;width:46px;height:46px;border-radius:15px;background:#e06a1f;color:#111;display:flex;align-items:center;justify-content:center;font:800 20px system-ui,sans-serif;text-transform:uppercase}
 </style>
 </head>
 <body class="home">
@@ -675,6 +697,7 @@ body{padding-bottom:92px}
 <!-- CARDÁPIO -->
 <section id="v-cardapio" class="hide">
  <div class="card">
+  <div class="fhIc" id="mIc" aria-hidden="true"></div>
   <h2 id="tCard">Novo produto</h2>
   <label>Nome <span style="font-weight:400">(Enter = nova linha)</span></label><textarea id="mNome" rows="2"></textarea>
   <div class="row">
@@ -753,6 +776,7 @@ body{padding-bottom:92px}
 
 <section id="v-clientes" class="hide">
  <div class="card">
+  <div class="fhIc" id="clIc" aria-hidden="true"></div>
   <h2 id="clTit">Novo cliente</h2>
   <label>Nome *</label><input id="clNome" autocomplete="off">
   <label>Telefone (WhatsApp)</label><input id="clTel" inputmode="tel" autocomplete="off">
@@ -1632,9 +1656,10 @@ function entCfgRender(){
 let clId=null;
 function clLimpa(){clId=null;['#clNome','#clTel','#clLoc','#clKm'].forEach(s=>$(s).value='');$('#clTit').textContent='Novo cliente';$('#clCancel').classList.add('hide')}
 function renderClientes(){
+ const ti=document.querySelector('.tile[data-go="clientes"] .ti');if(ti)$('#clIc').innerHTML=ti.innerHTML;
  const f=norm($('#clBusca').value),d=digitos(f);
  const l=(S.clientes||[]).filter(c=>!f||norm(c.nome).includes(f)||(d&&digitos(c.tel).includes(d))).sort((a,b)=>String(a.nome).localeCompare(String(b.nome)));
- $('#clLista').innerHTML=l.length?l.map(c=>`<div class="item"><div class="nm"><b>${esc(c.nome)}</b><br><span style="color:var(--mut);font-size:13px">${esc([c.tel,c.km?c.km+' km':'',c.loc].filter(Boolean).join(' · '))}</span></div><button class="btn sm sec" type="button" data-ce="${c.id}">Editar</button><button class="btn sm sec" type="button" data-cl="${c.id}">✕</button></div>`).join(''):'<div class="empty">'+(f?'Nenhum cliente encontrado':'Nenhum cliente cadastrado ainda')+'</div>';
+ $('#clLista').innerHTML=l.length?l.map(c=>`<div class="item"><span class="clAv">${esc(String(c.nome||'?').trim().charAt(0))}</span><div class="nm"><b>${esc(c.nome)}</b><br><span style="color:var(--mut);font-size:13px">${esc([c.tel,c.km?c.km+' km':'',c.loc].filter(Boolean).join(' · '))}</span></div><button class="btn sm sec" type="button" data-ce="${c.id}">Editar</button><button class="btn sm sec" type="button" data-cl="${c.id}">✕</button></div>`).join(''):'<div class="empty">'+(f?'Nenhum cliente encontrado':'Nenhum cliente cadastrado ainda')+'</div>';
 }
 $('#clBusca').oninput=renderClientes;
 $('#clCancel').onclick=clLimpa;
@@ -2540,6 +2565,8 @@ $('#mCatCriar').onclick=criaCat;
 $('#mCatNova').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();criaCat()}};
 $('#mVenda').onchange=ajustaVenda;
 function renderMenu(){
+ const sv=document.querySelector('#gCard svg');
+ if(sv){const c=sv.cloneNode(true);c.querySelectorAll('[stroke]').forEach(e=>{if(e.getAttribute('stroke')!=='none')e.setAttribute('stroke','currentColor')});if(c.getAttribute('stroke'))c.setAttribute('stroke','currentColor');$('#mIc').replaceChildren(c)}
  fillCatSelect();
  const l=S.menu.slice().sort((a,b)=>(a.cat||'').localeCompare(b.cat||'')||a.nome.localeCompare(b.nome));
  $('#listaMenu').innerHTML=l.length?l.map(m=>`<div class="item">${m.foto?`<img class="mini" src="${esc(m.foto)}" alt="">`:'<div class="mini">🍔</div>'}<div class="nm"><b>${esc(m.nome)}</b><br><span style="color:var(--mut);font-size:13px">${esc(m.cat||'Outros')} · ${precoTxt(m)}</span></div><button class="btn sm sec" data-e="${m.id}">Editar</button><button class="btn sm sec" data-d="${m.id}">✕</button></div>`).join(''):'<div class="empty">Nenhum produto</div>';
