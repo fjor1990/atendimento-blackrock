@@ -1853,7 +1853,7 @@ function ticketLines(o){
  else if(o.total>0)L.push({k:'c',t:'** PAGO **',bold:1});
  const pxp=pixPayload(o);if(pxp&&falta>0&&QRC.make(pxp))L.push({k:'hr'},{k:'c',t:'PAGUE COM PIX',bold:1},{k:'qr',v:pxp},{k:'c',t:'Valor: '+brl(falta>0?falta:o.total),bold:1});
  if(o.obs){L.push({k:'hr'});L.push({k:'t',t:'Obs: '+o.obs})}
- L.push({k:'hr'},{k:'c',t:'Obrigado pela preferência!',bold:1,it:1},{k:'c',t:'Bom apetite!',bold:1,it:1});
+ L.push({k:'hr'},{k:'c',t:'Obrigado pela preferência!',bold:1,it:1},{k:'c',t:'Bom apetite!',bold:1,it:1},{k:'sp'},{k:'c',t:'***Esse ticket não é documento fiscal***'});
  return L;
 }
 function ticketHtml(o){
@@ -1891,7 +1891,7 @@ function ticketPdf(o){
    if(l.k==='moto'){doc.addImage(motoUrl(true),'PNG',24,y-3,32,19.76);y+=21;return}
    if(l.k==='qr'){doc.addImage(qrCanvas(l.v,360).toDataURL('image/png'),'PNG',20,y-3,40,40);y+=42;return}
    doc.setFont('courier',l.bold&&l.it?'bolditalic':(l.bold?'bold':(l.it?'italic':'normal')));
-   if(l.k==='c'){if(l.big){doc.setFontSize(17);y+=2;doc.text(T(l.t),40,y,{align:'center'});doc.setFontSize(9);y+=6.4;return}doc.text(T(l.t),40,y,{align:'center'});y+=4.4;return}
+   if(l.k==='c'){if(l.big){doc.setFontSize(17);y+=2;doc.text(T(l.t),40,y,{align:'center'});doc.setFontSize(9);y+=6.4;return}doc.splitTextToSize(T(l.t),72).forEach(p=>{doc.text(p,40,y,{align:'center'});y+=4.4});return}
    if(l.k==='t'){doc.splitTextToSize(T(l.t),72).forEach(p=>{doc.text(p,4,y);y+=4.4});return}
    const lw=doc.getTextWidth(T(l.r))+2,parts=doc.splitTextToSize(T(l.q?l.q+' '+l.a:l.a),72-lw);
    parts.forEach((p,i)=>{if(l.q&&i===0){const ql=T(l.q).length;doc.setFont('courier','bold');const qw=doc.getTextWidth(p.slice(0,ql));doc.text(p.slice(0,ql),4,y);doc.setFont('courier',l.bold?'bold':'normal');doc.text(p.slice(ql),4+qw,y)}else doc.text(p,4,y);if(i===parts.length-1)doc.text(T(l.r),76,y,{align:'right'});y+=4.4});
