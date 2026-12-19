@@ -544,7 +544,7 @@ label.fx:has(input:checked)::after{content:"✓";position:absolute;top:4px;right
 body.portaOn{overflow:hidden}
 #porta{position:fixed;inset:0;z-index:110;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none;-webkit-user-select:none;
  background:#292a2c repeating-linear-gradient(#2c2d30 0 12px,#0e0f10 12px 14px,#3b3c40 14px 16px);
- transition:transform 3.6s cubic-bezier(.5,.02,.3,1);will-change:transform;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+ transition:transform 5s cubic-bezier(.5,.02,.3,1);will-change:transform;box-shadow:0 14px 40px rgba(0,0,0,.6)}
 #porta.sobe{transform:translateY(-104%)}
 #porta.some{display:none}
 #porta .pImg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
@@ -1333,7 +1333,7 @@ function portaAbre(){
  portaToca('sobe');requestAnimationFrame(()=>requestAnimationFrame(()=>PORTA.classList.add('sobe')));
  const fim=()=>{PORTA.removeEventListener('transitionend',tf);clearTimeout(tm);portaMudo();PORTA.classList.remove('mov','fechada');PORTA.classList.add('some');document.body.classList.remove('portaOn');portaBusy=false};
  const tf=e=>{if(e.target===PORTA&&e.propertyName==='transform')fim()};
- const tm=setTimeout(fim,4000);
+ const tm=setTimeout(fim,5500);
  PORTA.addEventListener('transitionend',tf);
 }
 function portaFecha(){
@@ -1344,7 +1344,7 @@ function portaFecha(){
  portaToca('desce');requestAnimationFrame(()=>requestAnimationFrame(()=>PORTA.classList.remove('sobe')));
  const fim=()=>{PORTA.removeEventListener('transitionend',tf);clearTimeout(tm);portaMudo();PORTA.classList.remove('mov');PORTA.classList.add('fechada');portaBusy=false};
  const tf=e=>{if(e.target===PORTA&&e.propertyName==='transform')fim()};
- const tm=setTimeout(fim,4000);
+ const tm=setTimeout(fim,5500);
  PORTA.addEventListener('transitionend',tf);
 }
 PORTA.classList.add('fechada');
