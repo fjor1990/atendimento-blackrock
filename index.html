@@ -540,6 +540,23 @@ label.fx:has(input:checked){filter:none;opacity:1;border-color:#e06a1f;backgroun
 label.fx:has(input:checked)::after{content:"✓";position:absolute;top:4px;right:8px;color:#e06a1f;font-weight:800}
 .gear{font-size:0!important;padding:0;display:flex;align-items:center;justify-content:center}
 .gear::before{content:"";width:28px;height:28px;background:currentColor;-webkit-mask:url(icones/engrenagem.png) center/contain no-repeat;mask:url(icones/engrenagem.png) center/contain no-repeat}
+/* Porta de enrolar */
+body.portaOn{overflow:hidden}
+#porta{position:fixed;inset:0;z-index:110;overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:none;user-select:none;-webkit-user-select:none;
+ background:#292a2c repeating-linear-gradient(#2c2d30 0 12px,#0e0f10 12px 14px,#3b3c40 14px 16px);
+ transition:transform 1.9s cubic-bezier(.6,.02,.25,1);will-change:transform;box-shadow:0 14px 40px rgba(0,0,0,.6)}
+#porta.sobe{transform:translateY(-104%)}
+#porta.some{display:none}
+#porta .pImg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#porta img{flex:none;width:max(100vw,min(150vh,190vw));height:auto;pointer-events:none;
+ -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 86%,transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,#000 14%,#000 86%,transparent 100%)}
+#porta.mov .pImg{animation:portaTrep .09s linear infinite}
+@keyframes portaTrep{0%{transform:translateX(0)}25%{transform:translateX(-1.2px)}75%{transform:translateX(1.2px)}100%{transform:translateX(0)}}
+#portaTxt{position:absolute;top:max(26px,env(safe-area-inset-top));left:0;right:0;text-align:center;color:#fff;font:800 clamp(17px,4.4vw,26px) system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;text-shadow:0 2px 10px rgba(0,0,0,.9),0 0 18px rgba(224,106,31,.7);animation:portaPisca 2.6s ease-in-out infinite;transition:opacity .4s}
+#porta.mov #portaTxt,#porta.sobe #portaTxt{opacity:0;animation:none}
+@keyframes portaPisca{0%,100%{opacity:.25}50%{opacity:1}}
+#porta .pBarra{position:absolute;left:0;right:0;bottom:0;height:22px;background:linear-gradient(#4a4c51,#1a1b1d 55%,#08090a);border-top:2px solid #6a6c72;box-shadow:0 -4px 14px rgba(0,0,0,.5)}
+#porta .pBarra i{position:absolute;left:50%;top:5px;width:46px;height:9px;margin-left:-23px;border-radius:6px;background:#0a0a0b;box-shadow:inset 0 1px 2px #000,0 1px 0 #6a6c72}
 main>*{animation:subir .28s ease both}
 @keyframes subir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){main>*{animation:none}}
@@ -575,7 +592,8 @@ body{padding-bottom:92px}
 .clAv{flex:none;width:46px;height:46px;border-radius:15px;background:#e06a1f;color:#111;display:flex;align-items:center;justify-content:center;font:800 20px system-ui,sans-serif;text-transform:uppercase}
 </style>
 </head>
-<body class="home">
+<body class="home portaOn">
+<div id="porta" role="button" aria-label="Toque para abrir a loja"><div class="pImg"><img src="icones/porta.jpg" alt="" draggable="false"></div><div id="portaTxt">toque para abrir a loja</div><div class="pBarra"><i></i></div></div>
 <header id="topo">
  <canvas id="fag" class="hide"></canvas>
  <div class="brand">
@@ -1297,7 +1315,35 @@ window.addEventListener('popstate',e=>{
  },{passive:true});
 })();
 document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{if(t.dataset.modal){if(!S.config.teste&&S.turno&&!S.turno.fim){dlgAlert('Não é possível iniciar um teste com um atendimento aberto.\n\nPara testar, primeiro encerre o atendimento (botão ■ Encerrar, no topo da tela). Depois toque em Pedido teste de novo.',{img:icoSrc('home:teste'),ok:'Entendi',tema:'vidro'});return}const novo=!S.config.teste;if(novo){S.config.teste=true;save();atualizaTodasTelas()}catAberta=false;vaiPara('pedido');if(novo)tstAnim('Iniciando teste em');return}if(t.dataset.go==='pedido')catAberta=false;if(t.dataset.go==='fila'){filtroFila=t.dataset.fin?'todos':(filtroFila==='todos'?'ativos':filtroFila);fChips()}if(t.dataset.go==='pedido'&&precisaIniciar()){$('#iniIc').src=icoSrc('home:pedido');$('#iniDlg').classList.remove('hide');return}vaiPara(t.dataset.go)});
-$('.brand').onclick=()=>vaiPara('home');
+$('.brand').onclick=async()=>{
+ if(!await dlgConfirm('Deseja fechar a porta?',{icone:'🚪',ok:'Sim',no:'Não',tema:'vidro'}))return;
+ if(curV!=='home')vaiPara('home');
+ portaFecha();
+};
+/* PORTA DE ENROLAR */
+const PORTA=$('#porta');let portaBusy=false;
+function portaAbre(){
+ if(portaBusy||!PORTA.classList.contains('fechada'))return;portaBusy=true;
+ PORTA.classList.add('mov');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>PORTA.classList.add('sobe')));
+ const fim=()=>{PORTA.removeEventListener('transitionend',tf);clearTimeout(tm);PORTA.classList.remove('mov','fechada');PORTA.classList.add('some');document.body.classList.remove('portaOn');portaBusy=false};
+ const tf=e=>{if(e.target===PORTA&&e.propertyName==='transform')fim()};
+ const tm=setTimeout(fim,2300);
+ PORTA.addEventListener('transitionend',tf);
+}
+function portaFecha(){
+ if(portaBusy||PORTA.classList.contains('fechada'))return;portaBusy=true;
+ document.body.classList.add('portaOn');
+ PORTA.classList.remove('some');PORTA.classList.add('sobe');void PORTA.offsetWidth;
+ PORTA.classList.add('mov');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>PORTA.classList.remove('sobe')));
+ const fim=()=>{PORTA.removeEventListener('transitionend',tf);clearTimeout(tm);PORTA.classList.remove('mov');PORTA.classList.add('fechada');portaBusy=false};
+ const tf=e=>{if(e.target===PORTA&&e.propertyName==='transform')fim()};
+ const tm=setTimeout(fim,2300);
+ PORTA.addEventListener('transitionend',tf);
+}
+PORTA.classList.add('fechada');
+PORTA.onclick=portaAbre;
 $('#hoje').textContent=new Date().toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'});
 
 /* CATEGORIAS COMO BOTÕES + ÍCONES PERSONALIZADOS */
