@@ -574,6 +574,11 @@ body.portaOn{overflow:hidden}
 #dvLista .dvp{display:flex;justify-content:space-between;gap:10px;padding:9px 11px;margin-top:6px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(224,106,31,.5);font-size:14px}
 #dvLista .dvp small{display:block;color:rgba(255,255,255,.65);font-size:12px;margin-top:2px}
 #dvLista .dvp b{white-space:nowrap}
+.dvBox{margin:4px 0 6px}
+.dvBox .dvp{display:flex;justify-content:space-between;gap:10px;padding:9px 11px;margin-top:6px;border-radius:12px;border:1px solid rgba(224,106,31,.45);font-size:14px}
+.dvBox .dvp ul{margin:4px 0 0;padding-left:18px}.dvBox .dvp small{display:block;color:var(--mut);margin-top:3px}
+.dvBox .dvp>b{white-space:nowrap}
+.dvTotal{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:8px 11px;font-size:17px;font-weight:800;border-top:2px solid #e06a1f}
 main>*{animation:subir .28s ease both}
 @keyframes subir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){main>*{animation:none}}
@@ -1748,6 +1753,11 @@ const cliMatch=(c,o)=>{if(o.cnum&&c.num)return o.cnum===c.num;const a=digitos(c.
 const cliPedidos=c=>S.orders.filter(o=>!o.teste&&o.status==='entregue'&&faltaDe(o)>0&&cliMatch(c,o)).sort((a,b)=>tsDe(a)-tsDe(b));
 const cliDevido=c=>r2(cliPedidos(c).reduce((s,o)=>s+faltaDe(o),0));
 let clSoDev=false;const dvAb=new Set();
+function dvPainel(c,tot){
+ const ab=dvAb.has(c.id);
+ const ped=cliPedidos(c).map(o=>`<div class="dvp"><span><b>${o.comanda?'Comanda':'Pedido'} #${nn(o.num)}</b> · ${esc(dbr(o.dia))}<ul>${o.itens.map(i=>`<li>${esc(itemTxt(i))} <span class="obs">${brl(i.kg?i.preco:i.preco*i.qtd)}</span></li>`).join('')}</ul>${pagoDe(o)>0?`<small>Já pagou ${brl(pagoDe(o))} de ${brl(o.total)}</small>`:''}</span><b>${brl(faltaDe(o))}</b></div>`).join('');
+ return `<button type="button" class="resTg" data-dvn="${c.id}" aria-expanded="${ab}"><span>Dívida do cliente</span><svg class="resCh" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 5l6 6 6-6M6 12l6 6 6-6"/></svg></button><div class="resBox dvBox${ab?'':' hide'}">${ped}<div class="dvTotal"><span>Total devido</span><b>${brl(tot)}</b></div><button class="btn grn full" type="button" data-dv="${c.id}" style="margin-top:8px">💰 Acertar dívida</button></div>`;
+}
 function renderClientes(){
  const ti=document.querySelector('.tile[data-go="clientes"] .ti');if(ti)$('#clIc').innerHTML=ti.innerHTML;
  cliNumera();const f=norm($('#clBusca').value),d=digitos(f);
@@ -1757,7 +1767,7 @@ function renderClientes(){
  if(devs.length)bx.innerHTML='<span data-dvt="1" style="cursor:pointer">A receber: <b>'+(dvAb.has('tot')?brl(totDev):'R$ ••••')+'</b> · '+devs.length+(devs.length===1?' cliente':' clientes')+'</span><button type="button" id="clSoDev" class="'+(clSoDev?'on':'')+'">'+(clSoDev?'Ver todos':'Só devedores')+'</button>';
  else clSoDev=false;
  const l=(S.clientes||[]).filter(c=>(!clSoDev||dv[c.id]>0)&&(!f||norm(c.nome).includes(f)||String(c.num)===f.replace('#','')||(d&&digitos(c.tel).includes(d)))).sort((a,b)=>String(a.nome).localeCompare(String(b.nome)));
- $('#clLista').innerHTML=l.length?l.map(c=>`<div class="item"><span class="clAv">${esc(String(c.nome||'?').trim().charAt(0))}</span><div class="nm"><b data-dvn="${c.id}" style="cursor:${dv[c.id]>0?'pointer':'default'}">#${c.num} · ${esc(c.nome)}</b><br><span style="color:var(--mut);font-size:13px">${esc([c.tel,c.km?c.km+' km':'',c.loc].filter(Boolean).join(' · '))}</span>${c.obs?`<br><span style="font-size:13px;font-style:italic">📝 ${esc(String(c.obs).slice(0,90))}</span>`:''}${dv[c.id]>0?`<br><span class="dvTag" data-dvn="${c.id}" style="cursor:pointer">Deve ${dvAb.has(c.id)?brl(dv[c.id]):'R$ ••••'}</span>`:''}</div>${dv[c.id]>0?`<button class="btn sm grn" type="button" data-dv="${c.id}">💰 Acertar</button>`:''}<button class="btn sm sec" type="button" data-ce="${c.id}">Editar</button><button class="btn sm sec" type="button" data-cl="${c.id}">✕</button></div>`).join(''):'<div class="empty">'+(f?'Nenhum cliente encontrado':'Nenhum cliente cadastrado ainda')+'</div>';
+ $('#clLista').innerHTML=l.length?l.map(c=>`<div class="cliBox"><div class="item"><span class="clAv">${esc(String(c.nome||'?').trim().charAt(0))}</span><div class="nm"><b data-dvn="${c.id}" style="cursor:${dv[c.id]>0?'pointer':'default'}">#${c.num} · ${esc(c.nome)}</b><br><span style="color:var(--mut);font-size:13px">${esc([c.tel,c.km?c.km+' km':'',c.loc].filter(Boolean).join(' · '))}</span>${c.obs?`<br><span style="font-size:13px;font-style:italic">📝 ${esc(String(c.obs).slice(0,90))}</span>`:''}${dv[c.id]>0?`<br><span class="dvTag" data-dvn="${c.id}" style="cursor:pointer">Deve</span>`:''}</div><button class="btn sm sec" type="button" data-ce="${c.id}">Editar</button><button class="btn sm sec" type="button" data-cl="${c.id}">✕</button></div>${dv[c.id]>0?dvPainel(c,dv[c.id]):''}</div>`).join(''):'<div class="empty">'+(f?'Nenhum cliente encontrado':'Nenhum cliente cadastrado ainda')+'</div>';
 }
 $('#clBusca').oninput=renderClientes;
 $('#clDev').onclick=e=>{if(e.target.closest('#clSoDev')){clSoDev=!clSoDev;renderClientes()}else if(e.target.closest('[data-dvt]')){dvAb.has('tot')?dvAb.delete('tot'):dvAb.add('tot');renderClientes()}};
