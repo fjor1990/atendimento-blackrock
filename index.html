@@ -1747,20 +1747,20 @@ function clLimpa(){clId=null;['#clNome','#clTel','#clLoc','#clKm','#clObs'].forE
 const cliMatch=(c,o)=>{if(o.cnum&&c.num)return o.cnum===c.num;const a=digitos(c.tel),b=digitos(o.tel);if(a&&b)return a===b;const n=norm(c.nome);return !!n&&n===norm(o.ref)};
 const cliPedidos=c=>S.orders.filter(o=>!o.teste&&o.status==='entregue'&&faltaDe(o)>0&&cliMatch(c,o)).sort((a,b)=>tsDe(a)-tsDe(b));
 const cliDevido=c=>r2(cliPedidos(c).reduce((s,o)=>s+faltaDe(o),0));
-let clSoDev=false;
+let clSoDev=false;const dvAb=new Set();
 function renderClientes(){
  const ti=document.querySelector('.tile[data-go="clientes"] .ti');if(ti)$('#clIc').innerHTML=ti.innerHTML;
  cliNumera();const f=norm($('#clBusca').value),d=digitos(f);
  const dv={};(S.clientes||[]).forEach(c=>{dv[c.id]=cliDevido(c)});
  const devs=(S.clientes||[]).filter(c=>dv[c.id]>0),totDev=r2(devs.reduce((s,c)=>s+dv[c.id],0));
  const bx=$('#clDev');bx.classList.toggle('hide',!devs.length);
- if(devs.length)bx.innerHTML='<span>A receber: <b>'+brl(totDev)+'</b> · '+devs.length+(devs.length===1?' cliente':' clientes')+'</span><button type="button" id="clSoDev" class="'+(clSoDev?'on':'')+'">'+(clSoDev?'Ver todos':'Só devedores')+'</button>';
+ if(devs.length)bx.innerHTML='<span data-dvt="1" style="cursor:pointer">A receber: <b>'+(dvAb.has('tot')?brl(totDev):'R$ ••••')+'</b> · '+devs.length+(devs.length===1?' cliente':' clientes')+'</span><button type="button" id="clSoDev" class="'+(clSoDev?'on':'')+'">'+(clSoDev?'Ver todos':'Só devedores')+'</button>';
  else clSoDev=false;
  const l=(S.clientes||[]).filter(c=>(!clSoDev||dv[c.id]>0)&&(!f||norm(c.nome).includes(f)||String(c.num)===f.replace('#','')||(d&&digitos(c.tel).includes(d)))).sort((a,b)=>String(a.nome).localeCompare(String(b.nome)));
- $('#clLista').innerHTML=l.length?l.map(c=>`<div class="item"><span class="clAv">${esc(String(c.nome||'?').trim().charAt(0))}</span><div class="nm"><b>#${c.num} · ${esc(c.nome)}</b><br><span style="color:var(--mut);font-size:13px">${esc([c.tel,c.km?c.km+' km':'',c.loc].filter(Boolean).join(' · '))}</span>${c.obs?`<br><span style="font-size:13px;font-style:italic">📝 ${esc(String(c.obs).slice(0,90))}</span>`:''}${dv[c.id]>0?`<br><span class="dvTag">Deve ${brl(dv[c.id])}</span>`:''}</div>${dv[c.id]>0?`<button class="btn sm grn" type="button" data-dv="${c.id}">💰 Acertar</button>`:''}<button class="btn sm sec" type="button" data-ce="${c.id}">Editar</button><button class="btn sm sec" type="button" data-cl="${c.id}">✕</button></div>`).join(''):'<div class="empty">'+(f?'Nenhum cliente encontrado':'Nenhum cliente cadastrado ainda')+'</div>';
+ $('#clLista').innerHTML=l.length?l.map(c=>`<div class="item"><span class="clAv">${esc(String(c.nome||'?').trim().charAt(0))}</span><div class="nm"><b data-dvn="${c.id}" style="cursor:${dv[c.id]>0?'pointer':'default'}">#${c.num} · ${esc(c.nome)}</b><br><span style="color:var(--mut);font-size:13px">${esc([c.tel,c.km?c.km+' km':'',c.loc].filter(Boolean).join(' · '))}</span>${c.obs?`<br><span style="font-size:13px;font-style:italic">📝 ${esc(String(c.obs).slice(0,90))}</span>`:''}${dv[c.id]>0?`<br><span class="dvTag" data-dvn="${c.id}" style="cursor:pointer">Deve ${dvAb.has(c.id)?brl(dv[c.id]):'R$ ••••'}</span>`:''}</div>${dv[c.id]>0?`<button class="btn sm grn" type="button" data-dv="${c.id}">💰 Acertar</button>`:''}<button class="btn sm sec" type="button" data-ce="${c.id}">Editar</button><button class="btn sm sec" type="button" data-cl="${c.id}">✕</button></div>`).join(''):'<div class="empty">'+(f?'Nenhum cliente encontrado':'Nenhum cliente cadastrado ainda')+'</div>';
 }
 $('#clBusca').oninput=renderClientes;
-$('#clDev').onclick=e=>{if(e.target.closest('#clSoDev')){clSoDev=!clSoDev;renderClientes()}};
+$('#clDev').onclick=e=>{if(e.target.closest('#clSoDev')){clSoDev=!clSoDev;renderClientes()}else if(e.target.closest('[data-dvt]')){dvAb.has('tot')?dvAb.delete('tot'):dvAb.add('tot');renderClientes()}};
 /* acerto de dívida */
 let dvId=null;
 function dvAbre(id){
@@ -1805,7 +1805,8 @@ $('#clSalvar').onclick=()=>{
  save();clLimpa();renderClientes();
 };
 $('#clLista').onclick=async e=>{
- const ed=e.target.closest('[data-ce]'),ap=e.target.closest('[data-cl]'),dvb=e.target.closest('[data-dv]');
+ const ed=e.target.closest('[data-ce]'),ap=e.target.closest('[data-cl]'),dvb=e.target.closest('[data-dv]'),dvn=e.target.closest('[data-dvn]');
+ if(dvn){const id=dvn.dataset.dvn;dvAb.has(id)?dvAb.delete(id):dvAb.add(id);renderClientes();return}
  if(dvb){dvAbre(dvb.dataset.dv);return}
  if(ed){
   const c=S.clientes.find(x=>x.id===ed.dataset.ce);if(!c)return;
