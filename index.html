@@ -661,7 +661,7 @@ body{padding-bottom:92px}
   <div class="row">
    <div><label>Tipo</label>
     <select id="tipo"><option value="balcao">Retirada no local</option><option value="delivery">Delivery</option></select></div>
-   <div><label id="lblRef">Nome do cliente *</label><input id="ref" placeholder="Obrigatório" list="dlCli" autocomplete="off"></div>
+   <div><label id="lblRef">Nome do cliente *</label><input id="ref" placeholder="Obrigatório" list="dlCli" autocomplete="off"><div id="cliObs" class="hintbox hide"></div></div>
   </div>
   <div id="boxEnd" class="hide"><label>Telefone (WhatsApp)</label><input id="tel" inputmode="tel" autocomplete="off"><div class="hide"><label>Endereço</label><input id="end" autocomplete="off"></div><label>Localização do WhatsApp</label><input id="loc" autocomplete="off" placeholder="Cole o link ou as coordenadas"><button class="btn sec sm full" id="btnRota" type="button" style="margin-top:6px">🗺️ Ver rota no Maps</button><div class="row"><div><label>Distância (km)</label><input id="km" inputmode="decimal"></div><div><label>Faixa de entrega</label><select id="faixa"></select></div></div><div class="hintbox hide" id="kmHint"></div><label>Taxa de entrega (R$)</label><input id="taxa" inputmode="decimal" placeholder="0,00"><datalist id="dlCli"></datalist></div>
   <div class="row hide">
@@ -819,6 +819,7 @@ body{padding-bottom:92px}
   <label>Telefone (WhatsApp)</label><input id="clTel" inputmode="tel" autocomplete="off">
   <label>Localização</label><input id="clLoc" autocomplete="off" placeholder="Cole o link ou as coordenadas">
   <label>Distância (km)</label><input id="clKm" inputmode="decimal">
+  <label>Particularidades</label><textarea id="clObs" rows="3" placeholder="Ex.: sem cebola, alérgico a amendoim, paga só no fim do mês" autocomplete="off"></textarea>
   <button class="btn grn full" id="clSalvar" type="button" style="margin-top:12px">Salvar cliente</button>
   <button class="btn sec full hide" id="clCancel" type="button" style="margin-top:6px">Cancelar edição</button>
  </div>
@@ -1200,6 +1201,7 @@ function migra(){
  if(!Array.isArray(S.comandas))S.comandas=[];
  if(!Array.isArray(S.estoque))S.estoque=[];
  if(!Array.isArray(S.clientes))S.clientes=[];
+ cliNumera();
  if(!Array.isArray(S.log))S.log=[];
  if(!S.icons||typeof S.icons!=='object')S.icons={};
  (S.orders||[]).forEach(o=>{
@@ -1687,9 +1689,14 @@ function achaCliente(nome,tel){
  if(!n)return null;
  return l.filter(x=>norm(x.nome)===n&&(!d||!x.tel)).sort((a,b)=>(b.ts||0)-(a.ts||0))[0]||null;
 }
+function proxCli(){const mx=Math.max(S.seqCli||0,...(S.clientes||[]).map(c=>c.num||0));S.seqCli=mx+1;return S.seqCli}
+function cliNumera(){(S.clientes||[]).filter(c=>!c.num).sort((a,b)=>String(a.nome).localeCompare(String(b.nome))).forEach(c=>{c.num=proxCli()})}
+function cliPorRef(){const v=$('#ref').value.trim(),m=v.match(/^#?(\d+)$/);if(m){const c=(S.clientes||[]).find(x=>x.num===+m[1]);if(c)return c}return achaCliente(v,$('#tel').value)}
+function mostraCliObs(c){const b=$('#cliObs');if(!c){b.classList.add('hide');return}b.innerHTML='👤 Cliente <b>nº '+c.num+'</b>'+(c.obs?'<br>📝 '+esc(c.obs):'');b.classList.remove('hide')}
 function gravaCliente(o){
  if(o.teste||(o.tipo!=='delivery'&&!(faltaDe(o)>0)))return;
- let c=achaCliente(o.ref,o.tel);if(!c){c={id:uid()};S.clientes.push(c)}
+ let c=achaCliente(o.ref,o.tel);if(!c){c={id:uid(),num:proxCli()};S.clientes.push(c)}
+ if(!c.num)c.num=proxCli();o.cnum=c.num;
  Object.assign(c,{nome:o.ref,tel:o.tel||c.tel||'',end:o.end||c.end||'',loc:o.loc||c.loc||'',km:o.km||c.km||'',ts:Date.now()});
 }
 /* desfaz o preenchimento automático que não foi alterado à mão */
@@ -1699,15 +1706,18 @@ function limpaAuto(){
  cliAuto=null;$('#kmHint').classList.add('hide');updTot();
 }
 function preencheCliente(){
+ const c=cliPorRef();mostraCliObs(c);
+ if(c&&/^#?\d+$/.test($('#ref').value.trim()))$('#ref').value=c.nome;
  if($('#tipo').value!=='delivery')return;
- const c=achaCliente($('#ref').value,$('#tel').value);if(!c)return;
+ if(!c)return;
  const a={},poe=k=>{if(c[k]&&!$('#'+k).value){$('#'+k).value=c[k];a[k]=c[k]}};
  poe('tel');
  if(!$('#end').value&&!$('#loc').value){poe('loc');poe('km')}
  if(Object.keys(a).length)cliAuto=Object.assign(cliAuto||{},a);
  if(a.km)usaFaixa(faixaDe(num(a.km)));
 }
-$('#ref').onfocus=()=>{$('#dlCli').innerHTML=(S.clientes||[]).map(c=>`<option value="${esc(c.nome)}">${esc([c.tel,c.end].filter(Boolean).join(' · '))}</option>`).join('')};
+$('#ref').onfocus=()=>{$('#dlCli').innerHTML=(S.clientes||[]).map(c=>`<option value="${esc(c.nome)}">${esc(['#'+c.num,c.tel,c.end].filter(Boolean).join(' · '))}</option>`).join('')+(S.clientes||[]).map(c=>`<option value="#${c.num}">${esc(c.nome)}</option>`).join('')};
+$('#ref').addEventListener('input',()=>$('#cliObs').classList.add('hide'));
 $('#ref').onchange=()=>{limpaAuto();preencheCliente()};
 $('#tel').onchange=preencheCliente;
 /* endereço digitado à mão: a localização guardada do cliente deixa de valer */
@@ -1733,21 +1743,21 @@ function entCfgRender(){
 }
 /* tela Clientes: cadastro direto, sem precisar de um pedido */
 let clId=null;
-function clLimpa(){clId=null;['#clNome','#clTel','#clLoc','#clKm'].forEach(s=>$(s).value='');$('#clTit').textContent='Novo cliente';$('#clCancel').classList.add('hide')}
-const cliMatch=(c,o)=>{const a=digitos(c.tel),b=digitos(o.tel);if(a&&b)return a===b;const n=norm(c.nome);return !!n&&n===norm(o.ref)};
+function clLimpa(){clId=null;['#clNome','#clTel','#clLoc','#clKm','#clObs'].forEach(s=>$(s).value='');$('#clTit').textContent='Novo cliente';$('#clCancel').classList.add('hide')}
+const cliMatch=(c,o)=>{if(o.cnum&&c.num)return o.cnum===c.num;const a=digitos(c.tel),b=digitos(o.tel);if(a&&b)return a===b;const n=norm(c.nome);return !!n&&n===norm(o.ref)};
 const cliPedidos=c=>S.orders.filter(o=>!o.teste&&o.status==='entregue'&&faltaDe(o)>0&&cliMatch(c,o)).sort((a,b)=>tsDe(a)-tsDe(b));
 const cliDevido=c=>r2(cliPedidos(c).reduce((s,o)=>s+faltaDe(o),0));
 let clSoDev=false;
 function renderClientes(){
  const ti=document.querySelector('.tile[data-go="clientes"] .ti');if(ti)$('#clIc').innerHTML=ti.innerHTML;
- const f=norm($('#clBusca').value),d=digitos(f);
+ cliNumera();const f=norm($('#clBusca').value),d=digitos(f);
  const dv={};(S.clientes||[]).forEach(c=>{dv[c.id]=cliDevido(c)});
  const devs=(S.clientes||[]).filter(c=>dv[c.id]>0),totDev=r2(devs.reduce((s,c)=>s+dv[c.id],0));
  const bx=$('#clDev');bx.classList.toggle('hide',!devs.length);
  if(devs.length)bx.innerHTML='<span>A receber: <b>'+brl(totDev)+'</b> · '+devs.length+(devs.length===1?' cliente':' clientes')+'</span><button type="button" id="clSoDev" class="'+(clSoDev?'on':'')+'">'+(clSoDev?'Ver todos':'Só devedores')+'</button>';
  else clSoDev=false;
- const l=(S.clientes||[]).filter(c=>(!clSoDev||dv[c.id]>0)&&(!f||norm(c.nome).includes(f)||(d&&digitos(c.tel).includes(d)))).sort((a,b)=>String(a.nome).localeCompare(String(b.nome)));
- $('#clLista').innerHTML=l.length?l.map(c=>`<div class="item"><span class="clAv">${esc(String(c.nome||'?').trim().charAt(0))}</span><div class="nm"><b>${esc(c.nome)}</b><br><span style="color:var(--mut);font-size:13px">${esc([c.tel,c.km?c.km+' km':'',c.loc].filter(Boolean).join(' · '))}</span>${dv[c.id]>0?`<br><span class="dvTag">Deve ${brl(dv[c.id])}</span>`:''}</div>${dv[c.id]>0?`<button class="btn sm grn" type="button" data-dv="${c.id}">💰 Acertar</button>`:''}<button class="btn sm sec" type="button" data-ce="${c.id}">Editar</button><button class="btn sm sec" type="button" data-cl="${c.id}">✕</button></div>`).join(''):'<div class="empty">'+(f?'Nenhum cliente encontrado':'Nenhum cliente cadastrado ainda')+'</div>';
+ const l=(S.clientes||[]).filter(c=>(!clSoDev||dv[c.id]>0)&&(!f||norm(c.nome).includes(f)||String(c.num)===f.replace('#','')||(d&&digitos(c.tel).includes(d)))).sort((a,b)=>String(a.nome).localeCompare(String(b.nome)));
+ $('#clLista').innerHTML=l.length?l.map(c=>`<div class="item"><span class="clAv">${esc(String(c.nome||'?').trim().charAt(0))}</span><div class="nm"><b>#${c.num} · ${esc(c.nome)}</b><br><span style="color:var(--mut);font-size:13px">${esc([c.tel,c.km?c.km+' km':'',c.loc].filter(Boolean).join(' · '))}</span>${c.obs?`<br><span style="font-size:13px;font-style:italic">📝 ${esc(String(c.obs).slice(0,90))}</span>`:''}${dv[c.id]>0?`<br><span class="dvTag">Deve ${brl(dv[c.id])}</span>`:''}</div>${dv[c.id]>0?`<button class="btn sm grn" type="button" data-dv="${c.id}">💰 Acertar</button>`:''}<button class="btn sm sec" type="button" data-ce="${c.id}">Editar</button><button class="btn sm sec" type="button" data-cl="${c.id}">✕</button></div>`).join(''):'<div class="empty">'+(f?'Nenhum cliente encontrado':'Nenhum cliente cadastrado ainda')+'</div>';
 }
 $('#clBusca').oninput=renderClientes;
 $('#clDev').onclick=e=>{if(e.target.closest('#clSoDev')){clSoDev=!clSoDev;renderClientes()}};
@@ -1790,8 +1800,8 @@ $('#clSalvar').onclick=()=>{
  if(!nome){dlgAlert('Informe o nome do cliente.');$('#clNome').focus();return}
  const igual=S.clientes.find(x=>x.id!==clId&&(d?digitos(x.tel)===d:norm(x.nome)===norm(nome)));
  if(igual){dlgAlert('Já existe um cadastro de '+igual.nome+' com '+(d?'esse telefone':'esse nome')+'. Toque em Editar nele.');return}
- let c=S.clientes.find(x=>x.id===clId);if(!c){c={id:uid(),end:''};S.clientes.push(c)}
- Object.assign(c,{nome,tel,loc:$('#clLoc').value.trim(),km:$('#clKm').value.trim(),ts:Date.now()});
+ let c=S.clientes.find(x=>x.id===clId);if(!c){c={id:uid(),end:'',num:proxCli()};S.clientes.push(c)}
+ Object.assign(c,{nome,tel,obs:$('#clObs').value.trim(),loc:$('#clLoc').value.trim(),km:$('#clKm').value.trim(),ts:Date.now()});
  save();clLimpa();renderClientes();
 };
 $('#clLista').onclick=async e=>{
@@ -1799,8 +1809,8 @@ $('#clLista').onclick=async e=>{
  if(dvb){dvAbre(dvb.dataset.dv);return}
  if(ed){
   const c=S.clientes.find(x=>x.id===ed.dataset.ce);if(!c)return;
-  clLimpa();clId=c.id;$('#clNome').value=c.nome||'';$('#clTel').value=c.tel||'';$('#clLoc').value=c.loc||'';$('#clKm').value=c.km||'';
-  $('#clTit').textContent='Editar cliente';$('#clCancel').classList.remove('hide');window.scrollTo(0,0);
+  clLimpa();clId=c.id;$('#clNome').value=c.nome||'';$('#clTel').value=c.tel||'';$('#clLoc').value=c.loc||'';$('#clKm').value=c.km||'';$('#clObs').value=c.obs||'';
+  $('#clTit').textContent='Editar cliente #'+c.num;$('#clCancel').classList.remove('hide');window.scrollTo(0,0);
  }else if(ap&&await dlgConfirm((()=>{const c=S.clientes.find(x=>x.id===ap.dataset.cl),d=c?cliDevido(c):0;return d>0?'Este cliente deve '+brl(d)+'. Apagar o cadastro mesmo assim?\n\nOs pedidos continuam guardados, mas a dívida deixa de aparecer aqui.':'Apagar este cliente?'})())){
   S.clientes=S.clientes.filter(c=>c.id!==ap.dataset.cl);if(clId===ap.dataset.cl)clLimpa();save();renderClientes();
  }
@@ -1882,7 +1892,7 @@ function montaDados(){
  syncPaga();const sub=subtotal(),tx=r2(taxa()),total=r2(sub+tx),pag=editPed?$('#pag').value:APAGAR,rec=0,c=pagoBase(total);
  const dados={tipo,ref:$('#ref').value.trim(),end:ent('end'),tel:ent('tel'),loc:ent('loc'),km:ent('km'),
   itens:cart.map(x=>x.kg?{nome:x.nome,preco:x.preco,qtd:1,obs:x.obs.trim(),kg:1,gramas:x.gramas,precoKg:x.precoKg}:{nome:x.nome,preco:x.preco,qtd:x.qtd,obs:x.obs.trim()}),
-  sub,taxa:tx,total,pag,rec,pago:c.pago,troco:c.troco,obs:$('#obsPed').value.trim()};
+  cnum:(cliPorRef()||{}).num||0,sub,taxa:tx,total,pag,rec,pago:c.pago,troco:c.troco,obs:$('#obsPed').value.trim()};
  return dados;
 }
 function finalizarPedido(){
