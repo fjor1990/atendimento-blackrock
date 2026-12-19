@@ -643,7 +643,7 @@ body{padding-bottom:92px}
   <div id="cart"></div>
   <div class="row">
    <div><label>Tipo</label>
-    <select id="tipo"><option value="balcao">Consumo/Retirada no local</option><option value="delivery">Delivery</option></select></div>
+    <select id="tipo"><option value="balcao">Retirada no local</option><option value="delivery">Delivery</option></select></div>
    <div><label id="lblRef">Nome do cliente *</label><input id="ref" placeholder="Obrigatório" list="dlCli" autocomplete="off"></div>
   </div>
   <div id="boxEnd" class="hide"><label>Telefone (WhatsApp)</label><input id="tel" inputmode="tel" autocomplete="off"><div class="hide"><label>Endereço</label><input id="end" autocomplete="off"></div><label>Localização do WhatsApp</label><input id="loc" autocomplete="off" placeholder="Cole o link ou as coordenadas"><button class="btn sec sm full" id="btnRota" type="button" style="margin-top:6px">🗺️ Ver rota no Maps</button><div class="row"><div><label>Distância (km)</label><input id="km" inputmode="decimal"></div><div><label>Faixa de entrega</label><select id="faixa"></select></div></div><div class="hintbox hide" id="kmHint"></div><label>Taxa de entrega (R$)</label><input id="taxa" inputmode="decimal" placeholder="0,00"><datalist id="dlCli"></datalist></div>
@@ -1122,7 +1122,7 @@ const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').trim().toLow
 const isAss=c=>{const n=norm(c);return n==='assados'||n==='assado'};
 const APAGAR='A pagar';
 const stLabel={novo:'Novo',preparo:'Em preparo',pronto:'Pronto',saiu:'Saiu para entrega',entregue:'Entregue',cancelado:'Cancelado'};
-const tipoLabel={balcao:'Consumo/Retirada no local',delivery:'Delivery'};
+const tipoLabel={balcao:'Retirada no local',delivery:'Delivery'};
 const nn=n=>String(n).padStart(2,'0');
 const nomeDe=o=>o.comanda?'Comanda':(o.teste?'Pedido teste':'Pedido');
 const numTxt=o=>nomeDe(o)+' #'+nn(o.num);
