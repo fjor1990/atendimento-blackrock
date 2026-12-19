@@ -1323,11 +1323,15 @@ async function perguntaPorta(){
 $('.brand').onclick=perguntaPorta;
 /* PORTA DE ENROLAR */
 const PORTA=$('#porta');let portaBusy=false;
+const portaSom={sobe:new Audio('icones/porta-sobe.mp3'),desce:new Audio('icones/porta-desce.mp3')};
+Object.values(portaSom).forEach(a=>{a.preload='auto';a.volume=.9});
+function portaToca(k){try{const a=portaSom[k];a.currentTime=0;const r=a.play();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+function portaMudo(){Object.values(portaSom).forEach(a=>{try{a.pause()}catch(e){}})}
 function portaAbre(){
  if(portaBusy||!PORTA.classList.contains('fechada'))return;portaBusy=true;
  PORTA.classList.add('mov');
- requestAnimationFrame(()=>requestAnimationFrame(()=>PORTA.classList.add('sobe')));
- const fim=()=>{PORTA.removeEventListener('transitionend',tf);clearTimeout(tm);PORTA.classList.remove('mov','fechada');PORTA.classList.add('some');document.body.classList.remove('portaOn');portaBusy=false};
+ portaToca('sobe');requestAnimationFrame(()=>requestAnimationFrame(()=>PORTA.classList.add('sobe')));
+ const fim=()=>{PORTA.removeEventListener('transitionend',tf);clearTimeout(tm);portaMudo();PORTA.classList.remove('mov','fechada');PORTA.classList.add('some');document.body.classList.remove('portaOn');portaBusy=false};
  const tf=e=>{if(e.target===PORTA&&e.propertyName==='transform')fim()};
  const tm=setTimeout(fim,2300);
  PORTA.addEventListener('transitionend',tf);
@@ -1337,8 +1341,8 @@ function portaFecha(){
  document.body.classList.add('portaOn');
  PORTA.classList.remove('some');PORTA.classList.add('sobe');void PORTA.offsetWidth;
  PORTA.classList.add('mov');
- requestAnimationFrame(()=>requestAnimationFrame(()=>PORTA.classList.remove('sobe')));
- const fim=()=>{PORTA.removeEventListener('transitionend',tf);clearTimeout(tm);PORTA.classList.remove('mov');PORTA.classList.add('fechada');portaBusy=false};
+ portaToca('desce');requestAnimationFrame(()=>requestAnimationFrame(()=>PORTA.classList.remove('sobe')));
+ const fim=()=>{PORTA.removeEventListener('transitionend',tf);clearTimeout(tm);portaMudo();PORTA.classList.remove('mov');PORTA.classList.add('fechada');portaBusy=false};
  const tf=e=>{if(e.target===PORTA&&e.propertyName==='transform')fim()};
  const tm=setTimeout(fim,2300);
  PORTA.addEventListener('transitionend',tf);
