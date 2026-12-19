@@ -557,6 +557,23 @@ body.portaOn{overflow:hidden}
 @keyframes portaPisca{0%,100%{opacity:.25}50%{opacity:1}}
 #porta .pBarra{position:absolute;left:0;right:0;bottom:0;height:22px;background:linear-gradient(#4a4c51,#1a1b1d 55%,#08090a);border-top:2px solid #6a6c72;box-shadow:0 -4px 14px rgba(0,0,0,.5)}
 #porta .pBarra i{position:absolute;left:50%;top:5px;width:46px;height:9px;margin-left:-23px;border-radius:6px;background:#0a0a0b;box-shadow:inset 0 1px 2px #000,0 1px 0 #6a6c72}
+/* Dívida de clientes */
+.dvTag{display:inline-block;margin-top:3px;padding:2px 9px;border-radius:20px;background:#e53935;color:#fff;font:800 12.5px system-ui,sans-serif}
+#clDev{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:0 0 10px;padding:10px 12px;border-radius:14px;background:rgba(229,57,53,.12);border:1.5px solid #e53935;font-weight:700;font-size:14px}
+#clDev.hide{display:none}
+#clDev button{flex:none;border:1.5px solid #e06a1f;background:#fff;color:#111;border-radius:12px;padding:7px 11px;font:800 13px system-ui,sans-serif;cursor:pointer}
+#clDev button.on{background:#e06a1f}
+#dvModal{background:rgba(0,0,0,.35)!important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#dvModal .sheet{background:rgba(24,20,17,.78)!important;color:#fff!important;border:1.5px solid #e06a1f;box-shadow:0 22px 60px rgba(0,0,0,.55),0 0 0 4px rgba(224,106,31,.14)}
+#dvModal .sheet h2,#dvModal .sheet label,#dvModal .sheet .r{color:#fff}
+#dvModal .sheet input,#dvModal .sheet select{background:rgba(255,255,255,.1)!important;color:#fff!important;border:1.5px solid rgba(224,106,31,.8)!important;border-radius:14px}
+#dvModal .sheet select option{color:#111}
+#dvModal .btn.sec{background:#fff!important;color:#111!important;border:1.5px solid #e06a1f!important}
+#dvModal .btn.grn{background:#e06a1f!important;color:#111!important}
+#dvLista{max-height:34vh;overflow:auto;margin:8px 0}
+#dvLista .dvp{display:flex;justify-content:space-between;gap:10px;padding:9px 11px;margin-top:6px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(224,106,31,.5);font-size:14px}
+#dvLista .dvp small{display:block;color:rgba(255,255,255,.65);font-size:12px;margin-top:2px}
+#dvLista .dvp b{white-space:nowrap}
 main>*{animation:subir .28s ease both}
 @keyframes subir{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){main>*{animation:none}}
@@ -805,7 +822,7 @@ body{padding-bottom:92px}
   <button class="btn grn full" id="clSalvar" type="button" style="margin-top:12px">Salvar cliente</button>
   <button class="btn sec full hide" id="clCancel" type="button" style="margin-top:6px">Cancelar edição</button>
  </div>
- <div class="card"><h2>Clientes cadastrados</h2><input id="clBusca" autocomplete="off" placeholder="Buscar por nome ou telefone"><div id="clLista"></div></div>
+ <div class="card"><h2>Clientes cadastrados</h2><div id="clDev" class="hide"></div><input id="clBusca" autocomplete="off" placeholder="Buscar por nome ou telefone"><div id="clLista"></div></div>
 </section>
 </main>
 
@@ -862,6 +879,18 @@ body{padding-bottom:92px}
  <button class="btn grn full" id="pgBaixa" style="margin-top:12px">💰 Dar baixa e finalizar</button>
  <button class="btn sec full" id="pgDepois" style="margin-top:8px">Finalizar sem baixa (pagar depois)</button>
  <button class="btn sec full" id="pgFimX" style="margin-top:8px">← Voltar</button>
+</div></div>
+
+<!-- DÍVIDA DO CLIENTE -->
+<div class="modal hide z25" id="dvModal"><div class="sheet">
+ <h2><span id="dvT">Dívida</span></h2>
+ <div class="sum" style="border:0;margin:0"><div class="r tot"><span>Total devido</span><span id="dvTot"></span></div></div>
+ <div id="dvLista"></div>
+ <label>Valor a receber agora</label><input id="dvVal" inputmode="decimal" placeholder="0,00" autocomplete="off">
+ <label>Forma de pagamento</label>
+ <select id="dvPag"><option>Dinheiro</option><option>Pix</option><option>Cartão débito</option><option>Cartão crédito</option></select>
+ <button class="btn grn full" id="dvOk" style="margin-top:12px">💰 Receber</button>
+ <button class="btn sec full" id="dvX" style="margin-top:8px">← Voltar</button>
 </div></div>
 
 <!-- COMPROVANTE -->
@@ -1659,7 +1688,7 @@ function achaCliente(nome,tel){
  return l.filter(x=>norm(x.nome)===n&&(!d||!x.tel)).sort((a,b)=>(b.ts||0)-(a.ts||0))[0]||null;
 }
 function gravaCliente(o){
- if(o.tipo!=='delivery'||o.teste)return;
+ if(o.teste||(o.tipo!=='delivery'&&!(faltaDe(o)>0)))return;
  let c=achaCliente(o.ref,o.tel);if(!c){c={id:uid()};S.clientes.push(c)}
  Object.assign(c,{nome:o.ref,tel:o.tel||c.tel||'',end:o.end||c.end||'',loc:o.loc||c.loc||'',km:o.km||c.km||'',ts:Date.now()});
 }
@@ -1705,13 +1734,49 @@ function entCfgRender(){
 /* tela Clientes: cadastro direto, sem precisar de um pedido */
 let clId=null;
 function clLimpa(){clId=null;['#clNome','#clTel','#clLoc','#clKm'].forEach(s=>$(s).value='');$('#clTit').textContent='Novo cliente';$('#clCancel').classList.add('hide')}
+const cliMatch=(c,o)=>{const a=digitos(c.tel),b=digitos(o.tel);if(a&&b)return a===b;const n=norm(c.nome);return !!n&&n===norm(o.ref)};
+const cliPedidos=c=>S.orders.filter(o=>!o.teste&&o.status==='entregue'&&faltaDe(o)>0&&cliMatch(c,o)).sort((a,b)=>tsDe(a)-tsDe(b));
+const cliDevido=c=>r2(cliPedidos(c).reduce((s,o)=>s+faltaDe(o),0));
+let clSoDev=false;
 function renderClientes(){
  const ti=document.querySelector('.tile[data-go="clientes"] .ti');if(ti)$('#clIc').innerHTML=ti.innerHTML;
  const f=norm($('#clBusca').value),d=digitos(f);
- const l=(S.clientes||[]).filter(c=>!f||norm(c.nome).includes(f)||(d&&digitos(c.tel).includes(d))).sort((a,b)=>String(a.nome).localeCompare(String(b.nome)));
- $('#clLista').innerHTML=l.length?l.map(c=>`<div class="item"><span class="clAv">${esc(String(c.nome||'?').trim().charAt(0))}</span><div class="nm"><b>${esc(c.nome)}</b><br><span style="color:var(--mut);font-size:13px">${esc([c.tel,c.km?c.km+' km':'',c.loc].filter(Boolean).join(' · '))}</span></div><button class="btn sm sec" type="button" data-ce="${c.id}">Editar</button><button class="btn sm sec" type="button" data-cl="${c.id}">✕</button></div>`).join(''):'<div class="empty">'+(f?'Nenhum cliente encontrado':'Nenhum cliente cadastrado ainda')+'</div>';
+ const dv={};(S.clientes||[]).forEach(c=>{dv[c.id]=cliDevido(c)});
+ const devs=(S.clientes||[]).filter(c=>dv[c.id]>0),totDev=r2(devs.reduce((s,c)=>s+dv[c.id],0));
+ const bx=$('#clDev');bx.classList.toggle('hide',!devs.length);
+ if(devs.length)bx.innerHTML='<span>A receber: <b>'+brl(totDev)+'</b> · '+devs.length+(devs.length===1?' cliente':' clientes')+'</span><button type="button" id="clSoDev" class="'+(clSoDev?'on':'')+'">'+(clSoDev?'Ver todos':'Só devedores')+'</button>';
+ else clSoDev=false;
+ const l=(S.clientes||[]).filter(c=>(!clSoDev||dv[c.id]>0)&&(!f||norm(c.nome).includes(f)||(d&&digitos(c.tel).includes(d)))).sort((a,b)=>String(a.nome).localeCompare(String(b.nome)));
+ $('#clLista').innerHTML=l.length?l.map(c=>`<div class="item"><span class="clAv">${esc(String(c.nome||'?').trim().charAt(0))}</span><div class="nm"><b>${esc(c.nome)}</b><br><span style="color:var(--mut);font-size:13px">${esc([c.tel,c.km?c.km+' km':'',c.loc].filter(Boolean).join(' · '))}</span>${dv[c.id]>0?`<br><span class="dvTag">Deve ${brl(dv[c.id])}</span>`:''}</div>${dv[c.id]>0?`<button class="btn sm grn" type="button" data-dv="${c.id}">💰 Acertar</button>`:''}<button class="btn sm sec" type="button" data-ce="${c.id}">Editar</button><button class="btn sm sec" type="button" data-cl="${c.id}">✕</button></div>`).join(''):'<div class="empty">'+(f?'Nenhum cliente encontrado':'Nenhum cliente cadastrado ainda')+'</div>';
 }
 $('#clBusca').oninput=renderClientes;
+$('#clDev').onclick=e=>{if(e.target.closest('#clSoDev')){clSoDev=!clSoDev;renderClientes()}};
+/* acerto de dívida */
+let dvId=null;
+function dvAbre(id){
+ const c=S.clientes.find(x=>x.id===id);if(!c)return;dvId=id;
+ const l=cliPedidos(c),tot=cliDevido(c);
+ $('#dvT').textContent='Dívida · '+c.nome;$('#dvTot').textContent=brl(tot);
+ $('#dvLista').innerHTML=l.map(o=>`<div class="dvp"><span>${o.comanda?'Comanda':'Pedido'} #${nn(o.num)} · ${esc(dbr(o.dia))}<small>${esc(o.itens.map(i=>i.nome).join(', ').slice(0,70))}</small></span><b>${brl(faltaDe(o))}</b></div>`).join('');
+ $('#dvVal').value=String(tot).replace('.',',');
+ $('#dvModal').classList.remove('hide');
+}
+function dvFecha(){$('#dvModal').classList.add('hide');dvId=null}
+$('#dvX').onclick=dvFecha;
+$('#dvOk').onclick=async()=>{
+ const c=S.clientes.find(x=>x.id===dvId);if(!c)return;
+ const l=cliPedidos(c),tot=cliDevido(c),v=r2(num($('#dvVal').value)),pag=$('#dvPag').value;
+ if(!(v>0)){dlgAlert('Digite o valor recebido.');return}
+ if(v>tot){dlgAlert('O valor é maior que a dívida ('+brl(tot)+'). Digite até '+brl(tot)+'.');return}
+ let rest=v;
+ l.forEach(o=>{if(rest<=0)return;const x=Math.min(faltaDe(o),rest);o.pag=pag;o.pago=r2(pagoDe(o)+x);o.rec=o.pago;rest=r2(rest-x)});
+ const sobra=r2(tot-v);
+ ataReg('Dívida de '+c.nome+': recebido '+brl(v)+' ('+pag+')'+(sobra>0?' · ainda deve '+brl(sobra):' · quitada'));
+ save();renderClientes();updBadge();
+ if(!$('#v-fila').classList.contains('hide'))renderFila();
+ if(sobra>0){dvAbre(c.id);dlgAlert('Recebido '+brl(v)+'.\n\nAinda deve '+brl(sobra)+'.',{icone:'💰',ok:'Ok',tema:'vidro'})}
+ else{dvFecha();dlgAlert('Dívida de '+c.nome+' quitada. ✅',{icone:'✅',ok:'Ok',tema:'vidro'})}
+};
 $('#clCancel').onclick=clLimpa;
 $('#clLoc').oninput=()=>{const a=coordsDe(S.config.loja),b=coordsDe($('#clLoc').value);if(a&&b)$('#clKm').value=dec(kmEstimado(a,b))};
 $('#clLoc').onpaste=e=>{
@@ -1730,12 +1795,13 @@ $('#clSalvar').onclick=()=>{
  save();clLimpa();renderClientes();
 };
 $('#clLista').onclick=async e=>{
- const ed=e.target.closest('[data-ce]'),ap=e.target.closest('[data-cl]');
+ const ed=e.target.closest('[data-ce]'),ap=e.target.closest('[data-cl]'),dvb=e.target.closest('[data-dv]');
+ if(dvb){dvAbre(dvb.dataset.dv);return}
  if(ed){
   const c=S.clientes.find(x=>x.id===ed.dataset.ce);if(!c)return;
   clLimpa();clId=c.id;$('#clNome').value=c.nome||'';$('#clTel').value=c.tel||'';$('#clLoc').value=c.loc||'';$('#clKm').value=c.km||'';
   $('#clTit').textContent='Editar cliente';$('#clCancel').classList.remove('hide');window.scrollTo(0,0);
- }else if(ap&&await dlgConfirm('Apagar este cliente?')){
+ }else if(ap&&await dlgConfirm((()=>{const c=S.clientes.find(x=>x.id===ap.dataset.cl),d=c?cliDevido(c):0;return d>0?'Este cliente deve '+brl(d)+'. Apagar o cadastro mesmo assim?\n\nOs pedidos continuam guardados, mas a dívida deixa de aparecer aqui.':'Apagar este cliente?'})())){
   S.clientes=S.clientes.filter(c=>c.id!==ap.dataset.cl);if(clId===ap.dataset.cl)clLimpa();save();renderClientes();
  }
 };
@@ -2459,7 +2525,7 @@ async function fechaComanda(baixa){
  const o={id:uid(),ts:c.ts||Date.now(),num:c.num,dia:hoje,hora:new Date().toTimeString().slice(0,5),status:'entregue',tipo:'balcao',ref:c.nome,end:'',
   itens:c.itens.map(x=>x.kg?{nome:x.nome,preco:x.preco,qtd:1,obs:(x.obs||'').trim(),kg:1,gramas:x.gramas,precoKg:x.precoKg}:{nome:x.nome,preco:x.preco,qtd:x.qtd,obs:(x.obs||'').trim()}),
   sub:t,taxa:0,total:t,pag,rec,pago:r2(pago),troco,obs:(c.fis?'Cartão nº '+c.fis+' · ':'')+'Comanda aberta às '+c.hora+(cmDivOn?' · '+cmDivInfo(t).txt:''),comanda:1};
- S.orders.push(o);
+ S.orders.push(o);gravaCliente(o);
  S.comandas=S.comandas.filter(x=>x.id!==c.id);save();
  $('#cmFim').classList.add('hide');cmId=null;renderComanda();updBadge();
  if(!$('#v-fila').classList.contains('hide'))renderFila();
